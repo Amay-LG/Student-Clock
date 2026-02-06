@@ -24,6 +24,10 @@ public class AddCourseView extends GridPane {
         ButtonBar btnBar = new ButtonBar();
         btnBar.getButtons().addAll(addBtn, cancelBtn);
 
+        cancelBtn.setOnAction(e->{
+            this.hide();
+        });
+        
         this.setStyle("-fx-background-color: #FFFFFF;");
 
         GridPane grid = new GridPane();
@@ -47,6 +51,11 @@ public class AddCourseView extends GridPane {
     public void show() {
         stage.show();
     }
+
+    public void hide() {
+        stage.hide();
+    }
+
 
     public Button getAddBtn() {
         return addBtn;

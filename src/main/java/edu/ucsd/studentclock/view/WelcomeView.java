@@ -10,6 +10,7 @@ import javafx.scene.layout.VBox;
 public class WelcomeView extends BorderPane {
     private Button courseButton;
     private Button assignmentButton;
+    private Button seriesButton;
 
     public WelcomeView() {
         VBox headerBox = new VBox(10);
@@ -18,10 +19,11 @@ public class WelcomeView extends BorderPane {
 
         courseButton = new Button("Add Course");
         assignmentButton = new Button("Add Assignment");
+        seriesButton = new Button("Add Series");
 
         HBox buttonRow = new HBox(10);
         buttonRow.setAlignment(Pos.CENTER);
-        buttonRow.getChildren().addAll(courseButton, assignmentButton);
+        buttonRow.getChildren().addAll(courseButton, assignmentButton, seriesButton);
 
         headerBox.getChildren().addAll(buttonRow);
 
@@ -34,5 +36,9 @@ public class WelcomeView extends BorderPane {
 
     public Button getAssignmentButton() {
         return assignmentButton;
+    }
+
+    public Button getSeriesButton() {
+        return seriesButton;
     }
 }
