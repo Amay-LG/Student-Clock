@@ -4,8 +4,8 @@ import javafx.stage.Stage;
 
 public class PresenterManager {
     public void defineInteractions(Stage stage, String appName,
-            ExamplePresenter1 example1,
-            ExamplePresenter2 example2) {
+            FullViewPresenter example1,
+            PriorityPresenter example2) {
 
         PresenterSwitcher switcher = new PresenterSwitcher(stage, appName);
 
