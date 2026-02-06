@@ -11,7 +11,6 @@ public class ExampleView2 extends VBox {
         this.setAlignment(Pos.CENTER);
         this.setSpacing(20);
         this.setStyle("-fx-background-color: #FFFFFF;");
-
         this.getChildren().addAll(backButton);
     }
 

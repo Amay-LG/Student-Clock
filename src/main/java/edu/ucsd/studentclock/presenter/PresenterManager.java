@@ -5,7 +5,8 @@ import javafx.stage.Stage;
 public class PresenterManager {
     public void defineInteractions(Stage stage, String appName,
             ExamplePresenter1 example1,
-            ExamplePresenter2 example2) {
+            ExamplePresenter2 example2, 
+            AddAssignPresenter example3) {
 
         PresenterSwitcher switcher = new PresenterSwitcher(stage, appName);
 
@@ -18,7 +19,7 @@ public class PresenterManager {
             switcher.switchTo(example1);
         });
 
-        switcher.switchTo(example1);
+        switcher.switchTo(example3);
     }
 }
 
