@@ -13,8 +13,11 @@ import javafx.stage.Stage;
 public class AddAssignView extends GridPane {
     private Button addBtn = new Button("Add assignment");
     private Button cancelBtn = new Button("Cancel");
+    // made a private member variable for stage
+    private Stage stage;
 
-    public AddAssignView (Stage stage) {
+    public AddAssignView(Stage stage) {
+        this.stage = stage;
 
         Text lblAssignName = new Text("Assignment name");
         TextField txtAssignName = new TextField();
@@ -25,12 +28,12 @@ public class AddAssignView extends GridPane {
         Text lblEndDate = new Text("Due date");
         TextField txtEndDate = new TextField();
         ButtonBar btnBar = new ButtonBar();
-        btnBar.getButtons().addAll(addBtn, cancelBtn); 
+        btnBar.getButtons().addAll(addBtn, cancelBtn);
 
         this.setStyle("-fx-background-color: #FFFFFF;");
 
         GridPane grid = new GridPane();
-        grid.setMinSize(400, 200); 
+        grid.setMinSize(400, 200);
         grid.setAlignment(Pos.CENTER);
         grid.setHgap(10);
         grid.setVgap(10);
@@ -47,19 +50,22 @@ public class AddAssignView extends GridPane {
         grid.add(btnBar, 1, 4);
 
         Scene scene = new Scene(grid);
-        stage.setTitle("Add Assignment"); 
-        stage.setScene(scene);          
-        stage.show(); 
+        stage.setTitle("Add Assignment");
+        stage.setScene(scene);
+        // stage.show();
+    }
+
+    // made method to explicitly show the stage when we want to
+    public void show() {
+        stage.show();
     }
 
     public Button getAddBtn() {
         return addBtn;
     }
+
     public Button getCancelBtn() {
         return cancelBtn;
     }
-
-
-
 
 }
