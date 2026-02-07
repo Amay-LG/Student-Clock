@@ -58,6 +58,7 @@ public class AddSeriesView extends GridPane {
 
     // made method to explicitly show the stage when we want to
     public void show() {
+        
         stage.show();
     }
 
