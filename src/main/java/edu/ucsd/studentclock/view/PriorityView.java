@@ -4,10 +4,10 @@ import javafx.geometry.Pos;
 import javafx.scene.control.Button;
 import javafx.scene.layout.VBox;
 
-public class ExampleView2 extends VBox {
+public class PriorityView extends VBox {
     private Button backButton = new Button("Switch back");
 
-    public ExampleView2() {
+    public PriorityView() {
         this.setAlignment(Pos.CENTER);
         this.setSpacing(20);
         this.setStyle("-fx-background-color: #FFFFFF;");
