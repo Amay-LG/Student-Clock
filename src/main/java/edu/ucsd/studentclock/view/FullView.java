@@ -15,6 +15,7 @@ import java.util.List;
 
 public class FullView extends BorderPane {
     private Button switchButton;
+    private VBox coursesContainer;
 
     public FullView() {
         HBox headerBox = new HBox(10);
@@ -25,9 +26,11 @@ public class FullView extends BorderPane {
         headerBox.getChildren().addAll(switchButton);
         this.setTop(headerBox);
 
+        coursesContainer = new VBox();
+        this.setCenter(coursesContainer);
         // TODO: Delete this once we get add assignments working
         addCoursePane("cse110", Arrays.asList("abc", "def"));
-        
+        addCoursePane("cse120", Arrays.asList("ham", "burger"));
     }
 
     public Button getSwitchButton() {
@@ -40,6 +43,6 @@ public class FullView extends BorderPane {
             assignContainer.getChildren().add(new Label(assignName));
         }
         TitledPane coursePane = new TitledPane(courseName, assignContainer);
-        this.setCenter(coursePane);
+        coursesContainer.getChildren().add(coursePane);
     }
 }
