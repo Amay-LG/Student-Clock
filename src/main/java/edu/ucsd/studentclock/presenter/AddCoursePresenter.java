@@ -1,5 +1,10 @@
 package edu.ucsd.studentclock.presenter;
 
+import java.util.ArrayList;
+import java.util.List;
+
+import edu.ucsd.studentclock.model.Assignment;
+import edu.ucsd.studentclock.model.Course;
 import edu.ucsd.studentclock.model.Model;
 import edu.ucsd.studentclock.view.AddCourseView;
 
@@ -11,15 +16,19 @@ public class AddCoursePresenter extends AbstractPresenter<AddCourseView> {
     public AddCoursePresenter(Model model, AddCourseView view) {
         super(model, view);
         this.view.getAddBtn().setOnAction(e -> {
-            if (onAdd != null)
-                onAdd.run();
+            // id is set by the db, regardless of what is passed to the constructor
+            Course newCourse = new Course(0,view.getCourseName());
+            model.addCourse(newCourse);
+            view.hide();
+            if (onAdd != null) { onAdd.run(); }
+                
         });
         this.view.getCancelBtn().setOnAction(e -> {
-            if (onCancel != null)
-                onCancel.run();
+            view.eraseText();
+            view.hide();
         });
 
-        // updateView();
+        updateView();
     }
 
     @Override
@@ -27,18 +36,7 @@ public class AddCoursePresenter extends AbstractPresenter<AddCourseView> {
         return "Add Assignment";
     }
 
-    /**
-     * Updates the view with data from the model. This method is
-     * intended to be overridden by subclasses to update the view
-     * with data from the model.
-     * 
-     * @throws UnsupportedOperationException if the method is not implemented
-     */
-    @Override
-    public void updateView() {
-        // TODO: get data from Model
-        throw new UnsupportedOperationException("Unimplemented method 'updateView'");
-    }
+
 
     public void setOnAdd(Runnable action) {
         this.onAdd = action;
@@ -46,6 +44,11 @@ public class AddCoursePresenter extends AbstractPresenter<AddCourseView> {
 
     public void setOnCancel(Runnable action) {
         this.onCancel = action;
+    }
+
+    public void updateView() {
+        //get data from model
+
     }
 
 }

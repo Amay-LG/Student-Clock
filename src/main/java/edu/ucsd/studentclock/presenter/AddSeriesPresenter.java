@@ -1,6 +1,10 @@
 package edu.ucsd.studentclock.presenter;
 
+import java.util.List;
+
+import edu.ucsd.studentclock.model.Course;
 import edu.ucsd.studentclock.model.Model;
+import edu.ucsd.studentclock.model.Series;
 import edu.ucsd.studentclock.view.AddSeriesView;
 
 public class AddSeriesPresenter extends AbstractPresenter<AddSeriesView> {
@@ -10,13 +14,24 @@ public class AddSeriesPresenter extends AbstractPresenter<AddSeriesView> {
 
     public AddSeriesPresenter(Model model, AddSeriesView view) {
         super(model, view);
+
+        List<Course> courses = model.getCourses();
+        view.setCourses(courses);
+
         this.view.getAddBtn().setOnAction(e -> {
-            if (onAdd != null)
-                onAdd.run();
+            Course course = view.getSelectedCourse();
+            if (course == null) {
+                return;
+            }
+            Series newSeries = new Series(view.getSeriesName(), 0, course);
+            model.addSeries(newSeries, course.getId());
+            view.hide();
+            if (onAdd != null) { onAdd.run(); }
+
         });
         this.view.getCancelBtn().setOnAction(e -> {
-            if (onCancel != null)
-                onCancel.run();
+            view.eraseText();
+            view.hide();
         });
 
         // updateView();

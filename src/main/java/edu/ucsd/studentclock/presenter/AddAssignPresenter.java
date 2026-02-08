@@ -1,5 +1,10 @@
 package edu.ucsd.studentclock.presenter;
 
+import java.util.List;
+
+import edu.ucsd.studentclock.model.Assignment;
+import edu.ucsd.studentclock.model.Course;
+import edu.ucsd.studentclock.model.Series;
 import edu.ucsd.studentclock.model.Model;
 import edu.ucsd.studentclock.view.AddAssignView;
 
@@ -10,16 +15,42 @@ public class AddAssignPresenter extends AbstractPresenter<AddAssignView> {
 
     public AddAssignPresenter(Model model, AddAssignView view) {
         super(model, view);
-        this.view.getAddBtn().setOnAction(e -> {
-            if (onAdd != null)
-                onAdd.run();
-        });
-        this.view.getCancelBtn().setOnAction(e -> {
-            if (onCancel != null)
-                onCancel.run();
+
+        List<Course> courses = model.getCourses();
+        view.setCourses(courses);
+
+        // Add listener to course combo box to update series when course changes
+        view.getCourseComboBox().setOnAction(e -> {
+            Course selectedCourse = view.getSelectedCourse();
+            if (selectedCourse != null) {
+                List<Series> series = selectedCourse.getSeries();
+                view.setSeries(series);
+            } else {
+                view.setSeries(List.of());
+            }
         });
 
-        // updateView();
+        this.view.getAddBtn().setOnAction(e -> {
+
+            Course course = view.getSelectedCourse();
+            if (course == null) {
+                return;
+            }
+
+            Integer seriesId = view.getSelectedSeriesId();
+            Series series = view.getSelectedSeries();
+
+            Assignment newAssign = new Assignment(view.getAssignName(), 0, view.getStartDate(), view.getDueDate(), null, series, course);
+            model.addAssignment(newAssign, seriesId, course.getId());
+            view.hide();
+            if (onAdd != null) { onAdd.run(); }
+        });
+        this.view.getCancelBtn().setOnAction(e -> {
+            view.eraseText();
+            view.hide();
+        });
+
+        updateView();
     }
 
     @Override
@@ -37,7 +68,7 @@ public class AddAssignPresenter extends AbstractPresenter<AddAssignView> {
     @Override
     public void updateView() {
         // TODO: get data from Model
-        throw new UnsupportedOperationException("Unimplemented method 'updateView'");
+        
     }
 
     public void setOnAdd(Runnable action) {

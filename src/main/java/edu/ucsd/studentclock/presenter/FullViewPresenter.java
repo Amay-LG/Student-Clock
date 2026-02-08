@@ -17,6 +17,9 @@ public class FullViewPresenter extends AbstractPresenter<FullView> {
     private AddCourseView addCourseView;
     private AddSeriesView addSeriesView;
     private AddAssignView addAssignView;
+    private AddCoursePresenter addCoursePresenter;
+    private AddSeriesPresenter addSeriesPresenter;
+    private AddAssignPresenter addAssignPresenter;
 
     public FullViewPresenter(Model model, FullView view) {
         super(model, view);
@@ -29,9 +32,29 @@ public class FullViewPresenter extends AbstractPresenter<FullView> {
         Stage popUpAssignment = new Stage();
         Stage popUpSeries = new Stage();
 
-            addCourseView = new AddCourseView(popUpCourse);
-            addSeriesView = new AddSeriesView(popUpSeries);
-            addAssignView = new AddAssignView(popUpAssignment);
+        addCourseView = new AddCourseView(popUpCourse);
+        addSeriesView = new AddSeriesView(popUpSeries);
+        addAssignView = new AddAssignView(popUpAssignment);
+
+        addCoursePresenter = new AddCoursePresenter(model, addCourseView);
+        addCoursePresenter.setOnAdd(()->{
+            updateView();
+            List<Course> updatedCourses = model.getCourses();
+            addAssignView.setCourses(updatedCourses);
+            addSeriesView.setCourses(updatedCourses);
+        });
+
+        addSeriesPresenter = new AddSeriesPresenter(model, addSeriesView);
+        addSeriesPresenter.setOnAdd(() -> {
+            updateView();
+            List<Course> updatedCourses = model.getCourses();
+            addAssignView.setCourses(updatedCourses);
+            addSeriesView.setCourses(updatedCourses);
+        });
+        addAssignPresenter = new AddAssignPresenter(model, addAssignView);
+        addAssignPresenter.setOnAdd(() -> {
+            updateView();
+        });
 
         this.view.getCoursesBtn().setOnAction(e -> {
             addCourseView.show();
@@ -42,6 +65,7 @@ public class FullViewPresenter extends AbstractPresenter<FullView> {
         this.view.getSeriesBtn().setOnAction(e -> {
             addSeriesView.show();
         });
+
 
         updateView();
     }
@@ -60,14 +84,20 @@ public class FullViewPresenter extends AbstractPresenter<FullView> {
         updateCourses();
     }
 
+    private void updateSeries(){
+
+    }
+
     private void updateCourses() {
+        System.out.println("updateCourses called");
+        this.view.clearCourses();
         List<Course> courses = model.getCourses();
+        System.out.println("Got " + courses.size() + " courses");
         for (Course course : courses) {
-            List<String> assignNames = new ArrayList<>();
-            for (Assignment a : course.getAssignments()) {
-                assignNames.add(a.getName());
-            }
-            this.view.addCoursePane(course.getName(), assignNames);
+            System.out.println("Course: " + course.getName() +
+                             " has " + course.getSeries().size() + " series and " +
+                             course.getAssignments().size() + " assignments");
+            this.view.addCoursePaneWithSeries(course);
         }
     }
 }

@@ -36,7 +36,7 @@ public class SQLDataSource {
                                           + "name TEXT NOT NULL, "
                                           + "start_date TEXT NOT NULL, "
                                           + "end_date TEXT NOT NULL, "
-                                          + "late_date TEXT NOT NULL, "
+                                          + "late_date TEXT, "
                                           + "series_id INTEGER, "
                                           + "course_id INTEGER NOT NULL, "
                                           + "FOREIGN KEY(course_id) REFERENCES courses(id) ON DELETE CASCADE, "
@@ -89,7 +89,7 @@ public class SQLDataSource {
                     int id = resultSet.getInt("id");
                     String name = resultSet.getString("name");
 
-                    Series series = new Series(id, name, course);
+                    Series series = new Series(name, id, course);
                     seriesList.add(series);
                 }
             }
@@ -112,8 +112,15 @@ public class SQLDataSource {
                     String startDate = resultSet.getString("start_date");
                     String endDate = resultSet.getString("end_date");
                     String lateDate = resultSet.getString("late_date");
+                    int seriesId = resultSet.getInt("series_id");
 
-                    Assignment assignment = new Assignment(id, name, startDate, endDate, lateDate, null, course);
+                    // Look up the series object if series_id is not null
+                    Series series = null;
+                    if (!resultSet.wasNull()) {
+                        series = getSeriesById(seriesId);
+                    }
+
+                    Assignment assignment = new Assignment(name, id, startDate, endDate, lateDate, series, course);
                     assignmentsList.add(assignment);
                 }
             }
@@ -181,7 +188,7 @@ public class SQLDataSource {
                 String name = resultSet.getString("name");
                 Course course = getCourseById(resultSet.getInt("course_id"));
 
-                Series series = new Series(id, name, course);
+                Series series = new Series(name, id, course);
                 series.setAssignments(getAssignmentsBySeriesId(series, course, connection));
 
                 seriesList.add(series);
@@ -208,7 +215,7 @@ public class SQLDataSource {
                     String endDate = resultSet.getString("end_date");
                     String lateDate = resultSet.getString("late_date");
 
-                    Assignment assignment = new Assignment(id, name, startDate, endDate, lateDate, series, course);
+                    Assignment assignment = new Assignment(name, id, startDate, endDate, lateDate, series, course);
                     assignmentsList.add(assignment);
                 }
             }
@@ -229,7 +236,7 @@ public class SQLDataSource {
                     String name = resultSet.getString("name");
                     Course course = getCourseById(resultSet.getInt("course_id"));
 
-                    return new Series(id, name, course);
+                    return new Series(name, id, course);
                 }
             } catch (SQLException e) {
                 e.printStackTrace();
@@ -283,7 +290,7 @@ public class SQLDataSource {
                 Series series = (!resultSet.wasNull()) ? getSeriesById(seriesId) : null;
                 Course course = getCourseById(resultSet.getInt("course_id"));
 
-                Assignment assignment = new Assignment(id, name, startDate, endDate, lateDate, series, course);
+                Assignment assignment = new Assignment(name, id, startDate, endDate, lateDate, series, course);
 
                 assignments.add(assignment);
             }
@@ -311,7 +318,7 @@ public class SQLDataSource {
                     Series series = (!resultSet.wasNull()) ? getSeriesById(seriesId) : null;
                     Course course = getCourseById(resultSet.getInt("course_id"));
 
-                    return new Assignment(id, name, startDate, endDate, lateDate, series, course);
+                    return new Assignment(name, id, startDate, endDate, lateDate, series, course);
                 }
             } catch (SQLException e) {
                 e.printStackTrace();
