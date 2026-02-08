@@ -1,45 +1,48 @@
 package edu.ucsd.studentclock.model;
 
-import java.util.*;
+import java.util.List;
+import java.util.ArrayList;
 
 public class Course {
+    
     private String name;
     private int id;
-    private List<Assignment> assignments;
-    private List<Series> series;
+    private List<Assignment> assignmentList;
+    private List<Series> seriesList;
 
-    public Course(String name, int id) {
+    public Course(String name, int id){
         this.name = name;
         this.id = id;
+
+        assignmentList = new ArrayList<Assignment>();
+        seriesList = new ArrayList<Series>();
     }
 
-    public int getId() {
-        return this.id;
+    public int getID() {
+        return id;
     }
 
-    public void setId(int id) {
+    public void setID(int id) {
         this.id = id;
     }
 
     public String getName() {
-        return this.name;
+        return name;
     }
 
     public List<Assignment> getAssignments() {
-        return this.assignments;
-    }
-
-    public boolean addAssignment(Assignment a) {
-        this.assignments.add(a);
-        return false;
+        return assignmentList;
     }
 
     public List<Series> getSeries() {
-        return this.series;
+        return seriesList;
     }
 
-    public boolean addSeries(Series s) {
-        this.series.add(s);
-        return false;
+    public void addAssignment(Assignment assignment){
+        assignmentList.add(assignment);
+    }
+
+    public void addSeries(Series series){
+        seriesList.add(series);
     }
 }

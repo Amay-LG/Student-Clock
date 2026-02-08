@@ -1,7 +1,5 @@
 package edu.ucsd.studentclock.model;
 
-import java.time.*;
-
 public class Assignment {
     private String name;
     private int id;
@@ -11,42 +9,53 @@ public class Assignment {
     private Series series;
     private Course course;
 
-    public Assignment(int id, String startDate, String endDate, String lateDate) {
-        this.id = id;
-        this.startDate = startDate;
-        this.endDate = endDate;
-        this.lateDate = lateDate;
+    public Assignment(
+        String name,
+        int id,
+        String startDate,
+        String endDate,
+        String lateDate,
+        Series series,
+        Course course){
+            this.name = name;
+            this.id = id;
+            this.startDate = startDate;
+            this.endDate = endDate;
+            this.lateDate = lateDate;
+            this.series = series;
+            this.course = course;
+
     }
 
     public String getName() {
-        return this.name;
+        return name;
     }
 
-    public int getId() {
-        return this.id;
+    public int getID() {
+        return id;
     }
 
-    public void setId(int id) {
+    public void setID(int id){
         this.id = id;
     }
 
-    public LocalDateTime getStartDate() {
-        return null;
+    public String getStartDate() {
+        return startDate;
     }
 
-    public LocalDateTime getEndDate() {
-        return null;
+    public String getEndDate() {
+        return endDate;
     }
 
-    public LocalDateTime getLateDate() {
-        return null;
+    public String getLateDate() {
+        return lateDate;
     }
 
     public Series getSeries() {
-        return this.series;
+        return series;
     }
 
     public Course getCourse() {
-        return this.course;
+        return course;
     }
 }
