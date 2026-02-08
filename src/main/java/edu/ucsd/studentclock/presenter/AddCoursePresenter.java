@@ -20,14 +20,17 @@ public class AddCoursePresenter extends AbstractPresenter<AddCourseView> {
             Course newCourse = new Course(0,view.getCourseName());
             if (!model.addCourse(newCourse)) {
                 System.out.println("Error adding course: Course " + view.getCourseName() + " already exists");
+                view.showErrorMsg();
             }
             else {
+                view.hideErrorMsg();
                 view.hide();
                 if (onAdd != null) { onAdd.run(); }
             }
                 
         });
         this.view.getCancelBtn().setOnAction(e -> {
+            view.hideErrorMsg();
             view.eraseText();
             view.hide();
         });

@@ -6,6 +6,7 @@ import javafx.scene.Scene;
 import javafx.scene.control.Button;
 import javafx.scene.control.ButtonBar;
 import javafx.scene.control.TextField;
+import javafx.scene.control.Label;
 import javafx.scene.layout.GridPane;
 import javafx.scene.text.Text;
 import javafx.stage.Stage;
@@ -13,6 +14,7 @@ import javafx.stage.Stage;
 public class AddCourseView extends GridPane {
     private Button addBtn = new Button("Add course");
     private Button cancelBtn = new Button("Cancel");
+    private Label errorLabel = new Label("Error: Course already exists");
     // made a private member variable for stage
     private Stage stage;
     private TextField txtCourseName;
@@ -40,6 +42,8 @@ public class AddCourseView extends GridPane {
 
         grid.add(lblCourseName, 0, 0);
         grid.add(txtCourseName, 1, 0);
+        grid.add(errorLabel, 1, 1);
+        errorLabel.setVisible(false);
         grid.add(btnBar, 1, 2);
 
         Scene scene = new Scene(grid);
@@ -65,6 +69,13 @@ public class AddCourseView extends GridPane {
         txtCourseName.setText("");
     }
 
+    public void showErrorMsg() {
+        errorLabel.setVisible(true);
+    }
+
+    public void hideErrorMsg() {
+        errorLabel.setVisible(false);
+    }
 
     public Button getAddBtn() {
         return addBtn;
