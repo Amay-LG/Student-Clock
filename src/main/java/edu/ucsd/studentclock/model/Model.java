@@ -11,8 +11,23 @@ public class Model {
         this.repo = repo;
     }
 
-    public void addCourse(Course course){
-        repo.addCourse(course);
+    public boolean addCourse(Course course) {
+        // Check if course name already exists
+        List<Course> courses = repo.getCourses();
+        boolean found = false;
+        if (courses != null) {
+            for (Course c : courses) {
+                if (c.getName().equals(course.getName())) {
+                    found = true;
+                    break;
+                }
+            }
+        }
+        if (!found) {
+            repo.addCourse(course);
+            return true;
+        }
+        return false;
     }
 
     public Course getCourseById(int id) {
