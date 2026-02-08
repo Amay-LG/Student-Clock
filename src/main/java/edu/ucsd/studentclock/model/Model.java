@@ -5,30 +5,34 @@ import java.util.List;
 import edu.ucsd.studentclock.repository.*;
 
 public class Model {
-    private ExampleRepository /* TODO: */ repo;
+    private Repository repo;
     
-    public Model(/* TODO: */ExampleRepository repo){
+    public Model(Repository repo){
         this.repo = repo;
     }
 
-    public void addCourse(){
-        repo.addCourse();
+    public void addCourse(Course course){
+        repo.addCourse(course);
+    }
+
+    public Course getCourseById(int id) {
+        return repo.getCourseById(id);
     }
 
     public List<Course> getCourses() {
         return repo.getCourses();
     }
 
-    public void addAssignment(Assignment assignment) {
-        repo.addAssignment(assignment);
+    public void addAssignment(Assignment assignment, Integer seriesId, int courseId) {
+        repo.addAssignment(assignment, seriesId, courseId);
     }
 
     public void deleteAssignment(int assignId) {
         repo.deleteAssignment(assignId);
     }
 
-    public void addSeries(Series series) {
-        repo.addSeries(series);
+    public void addSeries(Series series, int courseId) {
+        repo.addSeries(series, courseId);
     }
 
     public void deleteSeries(int seriesId) {
@@ -36,15 +40,13 @@ public class Model {
     }
 
 
-    //TODO: 
-    public int studyHrsRemaining() {
+    //TODO: For iteration 2...
+    // public int studyHrsRemaining() {
         
-    }
+    // }
+    // public int behindSchedule(Assignment assignment) {
 
-    //TODO:
-    public int behindSchedule(Assignment assignment) {
-
-    }
+    // }
 
     /*
      * I was thinking of adding a few more methods

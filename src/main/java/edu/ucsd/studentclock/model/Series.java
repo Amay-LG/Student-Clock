@@ -18,15 +18,19 @@ public class Series {
         assignmentList = new ArrayList<Assignment>();
     }
 
+    public void setAssignments(List<Assignment> input) {
+        this.assignmentList = input;
+    }
+
     public void addAssignment(Assignment assignment) {
         assignmentList.add(assignment);
     }
 
-    public void setID(int id) {
+    public void setId(int id) {
         this.id = id;
     }
 
-    public int getID() {
+    public int getId() {
         return id;
     }
 

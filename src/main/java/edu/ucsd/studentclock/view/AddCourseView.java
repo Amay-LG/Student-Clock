@@ -15,12 +15,13 @@ public class AddCourseView extends GridPane {
     private Button cancelBtn = new Button("Cancel");
     // made a private member variable for stage
     private Stage stage;
+    private TextField txtCourseName;
 
     public AddCourseView(Stage stage) {
         this.stage = stage;
 
         Text lblCourseName = new Text("Course name");
-        TextField txtCourseName = new TextField();
+        txtCourseName = new TextField();
         ButtonBar btnBar = new ButtonBar();
         btnBar.getButtons().addAll(addBtn, cancelBtn);
 
@@ -54,6 +55,14 @@ public class AddCourseView extends GridPane {
 
     public void hide() {
         stage.hide();
+    }
+
+    public String getCourseName(){
+        return txtCourseName.getText();
+    }
+
+    public void eraseText() {
+        txtCourseName.setText("");
     }
 
 
