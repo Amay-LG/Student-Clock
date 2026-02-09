@@ -1,10 +1,11 @@
 package edu.ucsd.studentclock;
 
+import edu.ucsd.studentclock.datasource.SQLDataSource;
 import edu.ucsd.studentclock.model.Model;
 import edu.ucsd.studentclock.presenter.ExamplePresenter1;
 import edu.ucsd.studentclock.presenter.ExamplePresenter2;
 import edu.ucsd.studentclock.presenter.PresenterManager;
-import edu.ucsd.studentclock.repository.ExampleRepository;
+import edu.ucsd.studentclock.repository.Repository;
 import edu.ucsd.studentclock.view.ExampleView1;
 import edu.ucsd.studentclock.view.ExampleView2;
 import javafx.application.Application;
@@ -13,9 +14,10 @@ import javafx.stage.Stage;
 public class App extends Application {
     @Override
     public void start(Stage primaryStage) {
-        ExampleRepository repository = new ExampleRepository();
+        SQLDataSource dataSource = new SQLDataSource();
+        Repository repository = new Repository(dataSource);
 
-        Model sharedModel = new Model();
+        Model sharedModel = new Model(repository);
 
         ExampleView1 view1 = new ExampleView1();
         ExampleView2 view2 = new ExampleView2();

@@ -3,7 +3,6 @@ package edu.ucsd.studentclock.model;
 import java.util.List;
 import java.util.ArrayList;
 
-
 public class Series {
     private String name;
     private int id;
@@ -22,11 +21,17 @@ public class Series {
         assignmentList.add(assignment);
     }
 
+    public void setAssignments(List<Assignment> assignments) {
+        for (Assignment assignment : assignments) {
+            assignmentList.add(assignment);
+        }
+    }
+
     public void setID(int id) {
         this.id = id;
     }
 
-    public int getID() {
+    public int getId() {
         return id;
     }
 
@@ -37,5 +42,4 @@ public class Series {
     public Course getCourse() {
         return course;
     }
-
 }

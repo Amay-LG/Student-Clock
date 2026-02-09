@@ -18,11 +18,11 @@ public class Course {
         seriesList = new ArrayList<Series>();
     }
 
-    public int getID() {
+    public int getId() {
         return id;
     }
 
-    public void setID(int id) {
+    public void setId(int id) {
         this.id = id;
     }
 
@@ -42,7 +42,19 @@ public class Course {
         assignmentList.add(assignment);
     }
 
+    public void setAssignments(List<Assignment> assignments) {
+        for (Assignment assignment : assignments) {
+            assignmentList.add(assignment);
+        }
+    }
+
     public void addSeries(Series series){
         seriesList.add(series);
+    }
+
+    public void setSeries(List<Series> seriesList) {
+        for (Series series : seriesList) {
+            this.seriesList.add(series);
+        }
     }
 }
