@@ -1,5 +1,6 @@
 package edu.ucsd.studentclock.presenter;
 
+import java.time.LocalDate;
 import java.util.List;
 
 import edu.ucsd.studentclock.model.Assignment;
@@ -15,6 +16,8 @@ public class AddAssignPresenter extends AbstractPresenter<AddAssignView> {
 
     public AddAssignPresenter(Model model, AddAssignView view) {
         super(model, view);
+
+        view.hideErrorMsg();
 
         List<Course> courses = model.getCourses();
         view.setCourses(courses);
@@ -37,15 +40,25 @@ public class AddAssignPresenter extends AbstractPresenter<AddAssignView> {
                 return;
             }
 
+            String startDate = view.constructStartDate();
+            String dueDate = view.constructDueDate();
+
             Integer seriesId = view.getSelectedSeriesId();
             Series series = view.getSelectedSeries();
+            Assignment newAssign = new Assignment(view.getAssignName(), 0, startDate, dueDate, null, series, course);
+            if (!model.addAssignment(newAssign, seriesId, course.getId())) {
+                System.out.println("Error adding course: Course " + view.getAssignName() + " already exists");
+                view.showErrorMsg();
+            }
+            else {
+                view.hideErrorMsg();
+                view.hide();
+                if (onAdd != null) { onAdd.run(); }
+            }
 
-            Assignment newAssign = new Assignment(view.getAssignName(), 0, view.getStartDate(), view.getDueDate(), null, series, course);
-            model.addAssignment(newAssign, seriesId, course.getId());
-            view.hide();
-            if (onAdd != null) { onAdd.run(); }
         });
         this.view.getCancelBtn().setOnAction(e -> {
+            view.hideErrorMsg();
             view.eraseText();
             view.hide();
         });

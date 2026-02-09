@@ -1,5 +1,7 @@
 package edu.ucsd.studentclock.model;
 
+import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.List;
 
 import edu.ucsd.studentclock.repository.*;
@@ -38,8 +40,20 @@ public class Model {
         return repo.getCourses();
     }
 
-    public void addAssignment(Assignment assignment, Integer seriesId, int courseId) {
+    public boolean validateAssignmentDate(Assignment assignment) {
+        LocalDateTime start = LocalDateTime.parse(assignment.getStartDate());
+        LocalDateTime end = LocalDateTime.parse(assignment.getEndDate());
+
+        return start.isBefore(end);
+    }
+
+    public boolean addAssignment(Assignment assignment, Integer seriesId, int courseId) {
+        if (!validateAssignmentDate(assignment)) {
+            return false;
+        }
         repo.addAssignment(assignment, seriesId, courseId);
+        return true;
+
     }
 
     public void deleteAssignment(int assignId) {
