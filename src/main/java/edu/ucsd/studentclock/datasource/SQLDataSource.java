@@ -20,14 +20,15 @@ public class SQLDataSource {
 
         String createCoursesTable = "CREATE TABLE IF NOT EXISTS courses (" 
                                       + "id INTEGER PRIMARY KEY AUTOINCREMENT, " 
-                                      + "name TEXT NOT NULL" 
+                                      + "name TEXT NOT NULL UNIQUE" 
                                   + ");";
         
         String createSeriesTable = "CREATE TABLE IF NOT EXISTS series ("
                                      + "id INTEGER PRIMARY KEY AUTOINCREMENT, "
                                      + "name TEXT NOT NULL, "
                                      + "course_id INTEGER NOT NULL, "
-                                     + "FOREIGN KEY(course_id) REFERENCES courses(id) ON DELETE CASCADE"
+                                     + "FOREIGN KEY(course_id) REFERENCES courses(id) ON DELETE CASCADE, "
+                                     + "UNIQUE(name, course_id)"
                                  + ");";
         
         String createAssignmentsTable = "CREATE TABLE IF NOT EXISTS assignments ("
@@ -39,7 +40,8 @@ public class SQLDataSource {
                                           + "series_id INTEGER, "
                                           + "course_id INTEGER NOT NULL, "
                                           + "FOREIGN KEY(course_id) REFERENCES courses(id) ON DELETE CASCADE, "
-                                          + "FOREIGN KEY(series_id) REFERENCES series(id) ON DELETE CASCADE"
+                                          + "FOREIGN KEY(series_id) REFERENCES series(id) ON DELETE CASCADE, "
+                                          + "UNIQUE(name, course_id)"
                                       + ");";
      
         try (Connection connection = DriverManager.getConnection(url);
@@ -151,15 +153,18 @@ public class SQLDataSource {
         return assignmentsList;
     }
 
-    public void addCourse(Course course) {
+    public boolean addCourse(Course course) {
         String query = "INSERT INTO courses(name) VALUES(?);";
 
         try (Connection connection = DriverManager.getConnection(url);
              PreparedStatement preparedStatement = connection.prepareStatement(query)) {
             preparedStatement.setString(1, course.getName());
             preparedStatement.executeUpdate();
+
+            return true;
         } catch(SQLException e) {
             e.printStackTrace();
+            return false;
         }
     }
 
@@ -251,7 +256,7 @@ public class SQLDataSource {
         return assignmentsList;
     }
 
-    public void addSeries(Series series, int courseId) {
+    public boolean addSeries(Series series, int courseId) {
         String query = "INSERT INTO series(name, course_id) VALUES(?, ?);";
 
         try (Connection connection = DriverManager.getConnection(url);
@@ -259,8 +264,11 @@ public class SQLDataSource {
             preparedStatement.setString(1, series.getName());
             preparedStatement.setInt(2, courseId);
             preparedStatement.executeUpdate();
+
+            return true;
         } catch(SQLException e) {
             e.printStackTrace();
+            return false;
         }
     }
     
@@ -333,7 +341,7 @@ public class SQLDataSource {
         return null;
     }
 
-    public void addAssignment(Assignment assignment, Integer seriesId, int courseId) {
+    public boolean addAssignment(Assignment assignment, Integer seriesId, int courseId) {
         String query = "INSERT INTO assignments(name, start_date, end_date, late_date, series_id, course_id) VALUES(?, ?, ?, ?, ?, ?);";
 
         try (Connection connection = DriverManager.getConnection(url);
@@ -350,10 +358,12 @@ public class SQLDataSource {
             }
 
             preparedStatement.setInt(6, courseId);
-
             preparedStatement.executeUpdate();
+
+            return true;
         } catch(SQLException e) {
             e.printStackTrace();
+            return false;
         }
     }
 
