@@ -3,7 +3,6 @@ package edu.ucsd.studentclock.datasource;
 import edu.ucsd.studentclock.model.Course;
 import edu.ucsd.studentclock.model.Series;
 import edu.ucsd.studentclock.model.Assignment;
-
 import java.sql.*;
 import java.util.List;
 import java.util.ArrayList;
@@ -12,7 +11,7 @@ public class SQLDataSource {
     private final String url = "jdbc:sqlite:studentclock.db";
 
     public SQLDataSource() {
-        try (Connection connection = DriverManager.getConnection(url); 
+        try (Connection connection = DriverManager.getConnection(url);
              Statement statement = connection.createStatement()) {
             statement.execute("PRAGMA foreign_keys = ON;");
         } catch (SQLException e) {
@@ -36,14 +35,14 @@ public class SQLDataSource {
                                           + "name TEXT NOT NULL, "
                                           + "start_date TEXT NOT NULL, "
                                           + "end_date TEXT NOT NULL, "
-                                          + "late_date TEXT NOT NULL, "
+                                          + "late_date TEXT, "
                                           + "series_id INTEGER, "
                                           + "course_id INTEGER NOT NULL, "
                                           + "FOREIGN KEY(course_id) REFERENCES courses(id) ON DELETE CASCADE, "
                                           + "FOREIGN KEY(series_id) REFERENCES series(id) ON DELETE CASCADE"
                                       + ");";
      
-        try (Connection connection = DriverManager.getConnection(url); 
+        try (Connection connection = DriverManager.getConnection(url);
              Statement statement = connection.createStatement()) {
             statement.execute(createCoursesTable);
             statement.execute(createSeriesTable);
@@ -57,14 +56,14 @@ public class SQLDataSource {
         String query = "SELECT * FROM courses;";
         List<Course> courses = new ArrayList<>();
 
-        try (Connection connection = DriverManager.getConnection(url); 
-             Statement statement = connection.createStatement(); 
+        try (Connection connection = DriverManager.getConnection(url);
+             Statement statement = connection.createStatement();
              ResultSet resultSet = statement.executeQuery(query)) {
             while (resultSet.next()) {
-                int id = resultSet.getInt("id");
                 String name = resultSet.getString("name");
+                int id = resultSet.getInt("id");
 
-                Course course = new Course(id, name);
+                Course course = new Course(name, id);
                 course.setSeries(getSeriesByCourse(course, connection));
                 course.setAssignments(getAssignmentsByCourse(course, connection));
 
@@ -77,6 +76,33 @@ public class SQLDataSource {
         return courses;
     }
 
+    public Course getCourseById(int id) {
+        String query = "SELECT * FROM courses WHERE id = ?;";
+
+        try (Connection connection = DriverManager.getConnection(url);
+             PreparedStatement preparedStatement = connection.prepareStatement(query)) {
+            preparedStatement.setInt(1, id);
+
+            try (ResultSet resultSet = preparedStatement.executeQuery()) {
+                if (resultSet.next()) {
+                    String name = resultSet.getString("name");
+
+                    Course course = new Course(name, id);
+                    course.setSeries(getSeriesByCourse(course, connection));
+                    course.setAssignments(getAssignmentsByCourse(course, connection));
+
+                    return course;
+                }
+            } catch (SQLException e) {
+                e.printStackTrace();
+            }
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+
+        return null;
+    }
+
     private List<Series> getSeriesByCourse(Course course, Connection connection) throws SQLException {
         String query = "SELECT * FROM series WHERE course_id = ?;";
         List<Series> seriesList = new ArrayList<>();
@@ -86,10 +112,11 @@ public class SQLDataSource {
 
             try (ResultSet resultSet = preparedStatement.executeQuery()) {
                 while (resultSet.next()) {
-                    int id = resultSet.getInt("id");
                     String name = resultSet.getString("name");
+                    int id = resultSet.getInt("id");
 
-                    Series series = new Series(id, name, course);
+                    Series series = new Series(name, id, course);
+
                     seriesList.add(series);
                 }
             }
@@ -107,13 +134,15 @@ public class SQLDataSource {
 
             try (ResultSet resultSet = preparedStatement.executeQuery()) {
                 while (resultSet.next()) {
-                    int id = resultSet.getInt("id");
                     String name = resultSet.getString("name");
+                    int id = resultSet.getInt("id");
                     String startDate = resultSet.getString("start_date");
                     String endDate = resultSet.getString("end_date");
                     String lateDate = resultSet.getString("late_date");
+                    Series series = null;
 
-                    Assignment assignment = new Assignment(id, name, startDate, endDate, lateDate, null, course);
+                    Assignment assignment = new Assignment(name, id, startDate, endDate, lateDate, series, course);
+
                     assignmentsList.add(assignment);
                 }
             }
@@ -122,33 +151,10 @@ public class SQLDataSource {
         return assignmentsList;
     }
 
-    public Course getCourseById(int id) {
-        String query = "SELECT * FROM courses WHERE id = ?;";
-
-        try (Connection connection = DriverManager.getConnection(url); 
-             PreparedStatement preparedStatement = connection.prepareStatement(query)) {
-            preparedStatement.setInt(1, id);
-
-            try (ResultSet resultSet = preparedStatement.executeQuery()) {
-                if (resultSet.next()) {
-                    String name = resultSet.getString("name");
-
-                    return new Course(id, name);
-                }
-            } catch (SQLException e) {
-                e.printStackTrace();
-            }
-        } catch (SQLException e) {
-            e.printStackTrace();
-        }
-
-        return null;
-    }
-
     public void addCourse(Course course) {
         String query = "INSERT INTO courses(name) VALUES(?);";
 
-        try (Connection connection = DriverManager.getConnection(url); 
+        try (Connection connection = DriverManager.getConnection(url);
              PreparedStatement preparedStatement = connection.prepareStatement(query)) {
             preparedStatement.setString(1, course.getName());
             preparedStatement.executeUpdate();
@@ -160,7 +166,7 @@ public class SQLDataSource {
     public void deleteCourse(int id) {
         String query = "DELETE FROM courses WHERE id = ?;";
 
-        try (Connection connection = DriverManager.getConnection(url); 
+        try (Connection connection = DriverManager.getConnection(url);
              PreparedStatement preparedStatement = connection.prepareStatement(query)) {
             preparedStatement.setInt(1, id);
             preparedStatement.executeUpdate();
@@ -173,15 +179,15 @@ public class SQLDataSource {
         String query = "SELECT * FROM series;";
         List<Series> seriesList = new ArrayList<>();
 
-        try (Connection connection = DriverManager.getConnection(url); 
-             Statement statement = connection.createStatement(); 
+        try (Connection connection = DriverManager.getConnection(url);
+             Statement statement = connection.createStatement();
              ResultSet resultSet = statement.executeQuery(query)) {
             while (resultSet.next()) {
-                int id = resultSet.getInt("id");
                 String name = resultSet.getString("name");
+                int id = resultSet.getInt("id");
                 Course course = getCourseById(resultSet.getInt("course_id"));
 
-                Series series = new Series(id, name, course);
+                Series series = new Series(name, id, course);
                 series.setAssignments(getAssignmentsBySeriesId(series, course, connection));
 
                 seriesList.add(series);
@@ -193,34 +199,10 @@ public class SQLDataSource {
         return seriesList;
     }
 
-    private List<Assignment> getAssignmentsBySeriesId(Series series, Course course, Connection connection) throws SQLException {
-        String query = "SELECT * FROM assignments WHERE series_id = ?;";
-        List<Assignment> assignmentsList = new ArrayList<>();
-
-        try (PreparedStatement preparedStatement = connection.prepareStatement(query)) {
-            preparedStatement.setInt(1, series.getId());
-
-            try (ResultSet resultSet = preparedStatement.executeQuery()) {
-                while (resultSet.next()) {
-                    int id = resultSet.getInt("id");
-                    String name = resultSet.getString("name");
-                    String startDate = resultSet.getString("start_date");
-                    String endDate = resultSet.getString("end_date");
-                    String lateDate = resultSet.getString("late_date");
-
-                    Assignment assignment = new Assignment(id, name, startDate, endDate, lateDate, series, course);
-                    assignmentsList.add(assignment);
-                }
-            }
-        }
-
-        return assignmentsList;
-    }
-
     public Series getSeriesById(int id) {
         String query = "SELECT * FROM series WHERE id = ?;";
 
-        try (Connection connection = DriverManager.getConnection(url); 
+        try (Connection connection = DriverManager.getConnection(url);
              PreparedStatement preparedStatement = connection.prepareStatement(query)) {
             preparedStatement.setInt(1, id);
 
@@ -229,7 +211,10 @@ public class SQLDataSource {
                     String name = resultSet.getString("name");
                     Course course = getCourseById(resultSet.getInt("course_id"));
 
-                    return new Series(id, name, course);
+                    Series series = new Series(name, id, course);
+                    series.setAssignments(getAssignmentsBySeriesId(series, course, connection));
+
+                    return series;
                 }
             } catch (SQLException e) {
                 e.printStackTrace();
@@ -241,10 +226,35 @@ public class SQLDataSource {
         return null;
     }
 
+    private List<Assignment> getAssignmentsBySeriesId(Series series, Course course, Connection connection) throws SQLException {
+        String query = "SELECT * FROM assignments WHERE series_id = ?;";
+        List<Assignment> assignmentsList = new ArrayList<>();
+
+        try (PreparedStatement preparedStatement = connection.prepareStatement(query)) {
+            preparedStatement.setInt(1, series.getId());
+
+            try (ResultSet resultSet = preparedStatement.executeQuery()) {
+                while (resultSet.next()) {
+                    String name = resultSet.getString("name");
+                    int id = resultSet.getInt("id");
+                    String startDate = resultSet.getString("start_date");
+                    String endDate = resultSet.getString("end_date");
+                    String lateDate = resultSet.getString("late_date");
+
+                    Assignment assignment = new Assignment(name, id, startDate, endDate, lateDate, series, course);
+
+                    assignmentsList.add(assignment);
+                }
+            }
+        }
+
+        return assignmentsList;
+    }
+
     public void addSeries(Series series, int courseId) {
         String query = "INSERT INTO series(name, course_id) VALUES(?, ?);";
 
-        try (Connection connection = DriverManager.getConnection(url); 
+        try (Connection connection = DriverManager.getConnection(url);
              PreparedStatement preparedStatement = connection.prepareStatement(query)) {
             preparedStatement.setString(1, series.getName());
             preparedStatement.setInt(2, courseId);
@@ -257,7 +267,7 @@ public class SQLDataSource {
     public void deleteSeries(int id) {
         String query = "DELETE FROM series WHERE id = ?;";
 
-        try (Connection connection = DriverManager.getConnection(url); 
+        try (Connection connection = DriverManager.getConnection(url);
              PreparedStatement preparedStatement = connection.prepareStatement(query)) {
             preparedStatement.setInt(1, id);
             preparedStatement.executeUpdate();
@@ -270,12 +280,12 @@ public class SQLDataSource {
         String query = "SELECT * FROM assignments;";
         List<Assignment> assignments = new ArrayList<>();
 
-        try (Connection connection = DriverManager.getConnection(url); 
-             Statement statement = connection.createStatement(); 
+        try (Connection connection = DriverManager.getConnection(url);
+             Statement statement = connection.createStatement();
              ResultSet resultSet = statement.executeQuery(query)) {
             while (resultSet.next()) {
-                int id = resultSet.getInt("id");
                 String name = resultSet.getString("name");
+                int id = resultSet.getInt("id");
                 String startDate = resultSet.getString("start_date");
                 String endDate = resultSet.getString("end_date");
                 String lateDate = resultSet.getString("late_date");
@@ -283,7 +293,7 @@ public class SQLDataSource {
                 Series series = (!resultSet.wasNull()) ? getSeriesById(seriesId) : null;
                 Course course = getCourseById(resultSet.getInt("course_id"));
 
-                Assignment assignment = new Assignment(id, name, startDate, endDate, lateDate, series, course);
+                Assignment assignment = new Assignment(name, id, startDate, endDate, lateDate, series, course);
 
                 assignments.add(assignment);
             }
@@ -297,7 +307,7 @@ public class SQLDataSource {
     public Assignment getAssignmentById(int id) {
         String query = "SELECT * FROM assignments WHERE id = ?;";
 
-        try (Connection connection = DriverManager.getConnection(url); 
+        try (Connection connection = DriverManager.getConnection(url);
              PreparedStatement preparedStatement = connection.prepareStatement(query)) {
             preparedStatement.setInt(1, id);
 
@@ -311,7 +321,7 @@ public class SQLDataSource {
                     Series series = (!resultSet.wasNull()) ? getSeriesById(seriesId) : null;
                     Course course = getCourseById(resultSet.getInt("course_id"));
 
-                    return new Assignment(id, name, startDate, endDate, lateDate, series, course);
+                    return new Assignment(name, id, startDate, endDate, lateDate, series, course);
                 }
             } catch (SQLException e) {
                 e.printStackTrace();
@@ -326,7 +336,7 @@ public class SQLDataSource {
     public void addAssignment(Assignment assignment, Integer seriesId, int courseId) {
         String query = "INSERT INTO assignments(name, start_date, end_date, late_date, series_id, course_id) VALUES(?, ?, ?, ?, ?, ?);";
 
-        try (Connection connection = DriverManager.getConnection(url); 
+        try (Connection connection = DriverManager.getConnection(url);
              PreparedStatement preparedStatement = connection.prepareStatement(query)) {
             preparedStatement.setString(1, assignment.getName());
             preparedStatement.setString(2, assignment.getStartDate());
@@ -350,7 +360,7 @@ public class SQLDataSource {
     public void deleteAssignment(int id) {
         String query = "DELETE FROM assignments WHERE id = ?;";
 
-        try (Connection connection = DriverManager.getConnection(url); 
+        try (Connection connection = DriverManager.getConnection(url);
              PreparedStatement preparedStatement = connection.prepareStatement(query)) {
             preparedStatement.setInt(1, id);
             preparedStatement.executeUpdate();
