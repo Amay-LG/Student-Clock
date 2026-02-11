@@ -60,7 +60,9 @@ public class SQLDataSource {
 
                 Course course = new Course(name, id);
                 course.setSeries(getSeriesByCourse(course, connection));
-                course.setAssignments(getAssignmentsByCourse(course, connection));
+                List<Assignment> assignments = getAssignmentsByCourse(course, connection);
+                System.out.println("DEBUG: getAssignmentsByCourse for " + course.getName() + " returned " + assignments.size() + " assignments");
+                course.setAssignments(assignments);
 
                 courses.add(course);
             }
@@ -134,6 +136,7 @@ public class SQLDataSource {
                     Series series = new Series(name, id, course);
                     series.setAssignments(getAssignmentsBySeriesId(series, course, connection));
 
+
                     seriesList.add(series);
                 }
             }
@@ -143,12 +146,11 @@ public class SQLDataSource {
     }
 
     private List<Assignment> getAssignmentsByCourse(Course course, Connection connection) throws SQLException {
-        String query = "SELECT * FROM assignments WHERE course_id = ? AND series_id = ?;";
+        String query = "SELECT * FROM assignments WHERE course_id = ?;";
         List<Assignment> assignmentsList = new ArrayList<>();
 
         try (PreparedStatement preparedStatement = connection.prepareStatement(query)) {
             preparedStatement.setInt(1, course.getId());
-            preparedStatement.setNull(2, Types.INTEGER);
 
             try (ResultSet resultSet = preparedStatement.executeQuery()) {
                 while (resultSet.next()) {
@@ -157,10 +159,16 @@ public class SQLDataSource {
                     String startDate = resultSet.getString("start_date");
                     String endDate = resultSet.getString("end_date");
                     String lateDate = resultSet.getString("late_date");
+
+                    int seriesId = resultSet.getInt("series_id");
+
+                    // Look up the series object if series_id is not null
                     Series series = null;
+                    if (!resultSet.wasNull()) {
+                        series = getSeriesById(seriesId);
+                    }
 
                     Assignment assignment = new Assignment(name, id, startDate, endDate, lateDate, series, course);
-
                     assignmentsList.add(assignment);
                 }
             }
@@ -294,7 +302,6 @@ public class SQLDataSource {
                     String lateDate = resultSet.getString("late_date");
 
                     Assignment assignment = new Assignment(name, id, startDate, endDate, lateDate, series, course);
-
                     assignmentsList.add(assignment);
                 }
             }
@@ -304,6 +311,7 @@ public class SQLDataSource {
     }
 
     public int addSeries(Series series, int courseId) {
+
         String query = "INSERT INTO series(name, course_id) VALUES(?, ?);";
 
         try (Connection connection = DriverManager.getConnection(url);

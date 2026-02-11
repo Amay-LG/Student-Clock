@@ -158,6 +158,10 @@ public class BackendTest {
         model.deleteAssignment(as8);
         series4.getAssignments().remove(as8);
         listA.remove(as8);
+        model.deleteAssignment(as8);
+        series4.getAssignments().remove(as8);
+        course2.getAssignments().remove(as8);  // ← Add this!
+        listA.remove(as8);
 
         assertEquals(model.getAssignments().size(), listA.size());
         assertEquals(model.getAssignments().toString(), listA.toString());
@@ -171,6 +175,9 @@ public class BackendTest {
         listS.remove(series3);
         listA.remove(as5);
         listA.remove(as6);
+        course2.getAssignments().remove(as5);  
+        course2.getAssignments().remove(as6);  
+        assertEquals(model.getAssignments().size(), listA.size());
 
         assertEquals(model.getAssignments().size(), listA.size());
         assertEquals(model.getAssignments().toString(), listA.toString());

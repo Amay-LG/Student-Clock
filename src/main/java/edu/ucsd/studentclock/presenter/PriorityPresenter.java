@@ -1,12 +1,12 @@
 package edu.ucsd.studentclock.presenter;
 
 import edu.ucsd.studentclock.model.Model;
-import edu.ucsd.studentclock.view.ExampleView2;
+import edu.ucsd.studentclock.view.PriorityView;
 
-public class ExamplePresenter2 extends AbstractPresenter<ExampleView2> {
+public class PriorityPresenter extends AbstractPresenter<PriorityView> {
     private Runnable onBack;
 
-    public ExamplePresenter2(Model model, ExampleView2 view) {
+    public PriorityPresenter(Model model, PriorityView view) {
         super(model, view);
 
         this.view.getBackButton().setOnAction(e -> {
@@ -26,6 +26,6 @@ public class ExamplePresenter2 extends AbstractPresenter<ExampleView2> {
 
     @Override
     public String getViewTitle() {
-        return "Example2";
+        return "Priority View";
     }
 }

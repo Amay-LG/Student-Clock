@@ -1,17 +1,21 @@
 package edu.ucsd.studentclock.repository;
 
-import edu.ucsd.studentclock.datasource.SQLDataSource;
-import edu.ucsd.studentclock.model.Course;
-import edu.ucsd.studentclock.model.Series;
-import edu.ucsd.studentclock.model.Assignment;
+
 import java.util.List;
 
+import edu.ucsd.studentclock.datasource.SQLDataSource;
+import edu.ucsd.studentclock.model.Assignment;
+import edu.ucsd.studentclock.model.Course;
+import edu.ucsd.studentclock.model.Series;
+
+
+// every method is delegated to the SQLDataSource object
 public class Repository {
     private SQLDataSource dataSource;
-
     public Repository(SQLDataSource dataSource) {
         this.dataSource = dataSource;
     }
+
 
     public int addCourse(Course course) {
         return dataSource.addCourse(course);
@@ -43,7 +47,14 @@ public class Repository {
 
     public List<Series> getSeries() {
         return dataSource.getSeries();
+
     }
+
+    public Course getCourseById(int id) {
+      return dataSource.getCourseById(id);
+    }
+
+    
 
     public void deleteSeries(int seriesId) {
         dataSource.deleteSeries(seriesId);
@@ -53,3 +64,6 @@ public class Repository {
         dataSource.clearDatabase();
     }
 }
+
+
+

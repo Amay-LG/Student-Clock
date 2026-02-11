@@ -17,12 +17,18 @@ public class Series {
         assignmentList = new ArrayList<Assignment>();
     }
 
+
     public Series(String name, Course course){
         this.name = name;
         this.id = 0;
         this.course = course;
 
         assignmentList = new ArrayList<Assignment>();
+    
+    }
+
+    public void setAssignments(List<Assignment> input) {
+        this.assignmentList = input;
     }
 
     public void addAssignment(Assignment assignment) {
@@ -33,11 +39,6 @@ public class Series {
         return assignmentList;
     }
 
-    public void setAssignments(List<Assignment> assignments) {
-        for (Assignment assignment : assignments) {
-            assignmentList.add(assignment);
-        }
-    }
 
     public void setId(int id) {
         this.id = id;
