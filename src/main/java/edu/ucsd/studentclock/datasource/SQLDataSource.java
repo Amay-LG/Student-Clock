@@ -8,16 +8,9 @@ import java.util.List;
 import java.util.ArrayList;
 
 public class SQLDataSource {
-    private final String url = "jdbc:sqlite:studentclock.db";
+    private final String url = "jdbc:sqlite:studentclock.db?foreign_keys=on";
 
     public SQLDataSource() {
-        try (Connection connection = DriverManager.getConnection(url);
-             Statement statement = connection.createStatement()) {
-            statement.execute("PRAGMA foreign_keys = ON;");
-        } catch (SQLException e) {
-            e.printStackTrace();
-        }
-
         String createCoursesTable = "CREATE TABLE IF NOT EXISTS courses (" 
                                       + "id INTEGER PRIMARY KEY AUTOINCREMENT, " 
                                       + "name TEXT NOT NULL UNIQUE" 
@@ -139,6 +132,7 @@ public class SQLDataSource {
                     int id = resultSet.getInt("id");
 
                     Series series = new Series(name, id, course);
+                    series.setAssignments(getAssignmentsBySeriesId(series, course, connection));
 
                     seriesList.add(series);
                 }
@@ -149,11 +143,12 @@ public class SQLDataSource {
     }
 
     private List<Assignment> getAssignmentsByCourse(Course course, Connection connection) throws SQLException {
-        String query = "SELECT * FROM assignments WHERE course_id = ?;";
+        String query = "SELECT * FROM assignments WHERE course_id = ? AND series_id = ?;";
         List<Assignment> assignmentsList = new ArrayList<>();
 
         try (PreparedStatement preparedStatement = connection.prepareStatement(query)) {
             preparedStatement.setInt(1, course.getId());
+            preparedStatement.setNull(2, Types.INTEGER);
 
             try (ResultSet resultSet = preparedStatement.executeQuery()) {
                 while (resultSet.next()) {
@@ -174,19 +169,26 @@ public class SQLDataSource {
         return assignmentsList;
     }
 
-    public boolean addCourse(Course course) {
+    public int addCourse(Course course) {
         String query = "INSERT INTO courses(name) VALUES(?);";
 
         try (Connection connection = DriverManager.getConnection(url);
              PreparedStatement preparedStatement = connection.prepareStatement(query)) {
             preparedStatement.setString(1, course.getName());
-            preparedStatement.executeUpdate();
+            int affectedRows = preparedStatement.executeUpdate();
 
-            return true;
+            if (affectedRows > 0) {
+                try (ResultSet generatedKeys = preparedStatement.getGeneratedKeys()) {
+                    if (generatedKeys.next()) {
+                        return generatedKeys.getInt(1);
+                    }
+                }
+            }
         } catch(SQLException e) {
             e.printStackTrace();
-            return false;
         }
+
+        return -1;
     }
 
     public void deleteCourse(int id) {
@@ -301,20 +303,27 @@ public class SQLDataSource {
         return assignmentsList;
     }
 
-    public boolean addSeries(Series series, int courseId) {
+    public int addSeries(Series series, int courseId) {
         String query = "INSERT INTO series(name, course_id) VALUES(?, ?);";
 
         try (Connection connection = DriverManager.getConnection(url);
              PreparedStatement preparedStatement = connection.prepareStatement(query)) {
             preparedStatement.setString(1, series.getName());
             preparedStatement.setInt(2, courseId);
-            preparedStatement.executeUpdate();
+            int affectedRows = preparedStatement.executeUpdate();
 
-            return true;
+            if (affectedRows > 0) {
+                try (ResultSet generatedKeys = preparedStatement.getGeneratedKeys()) {
+                    if (generatedKeys.next()) {
+                        return generatedKeys.getInt(1);
+                    }
+                }
+            }
         } catch(SQLException e) {
             e.printStackTrace();
-            return false;
         }
+
+        return -1;
     }
     
     public void deleteSeries(int id) {
@@ -386,7 +395,7 @@ public class SQLDataSource {
         return null;
     }
 
-    public boolean addAssignment(Assignment assignment, Integer seriesId, int courseId) {
+    public int addAssignment(Assignment assignment, Integer seriesId, int courseId) {
         String query = "INSERT INTO assignments(name, start_date, end_date, late_date, series_id, course_id) VALUES(?, ?, ?, ?, ?, ?);";
 
         try (Connection connection = DriverManager.getConnection(url);
@@ -410,13 +419,20 @@ public class SQLDataSource {
             }
 
             preparedStatement.setInt(6, courseId);
-            preparedStatement.executeUpdate();
+            int affectedRows = preparedStatement.executeUpdate();
 
-            return true;
+            if (affectedRows > 0) {
+                try (ResultSet generatedKeys = preparedStatement.getGeneratedKeys()) {
+                    if (generatedKeys.next()) {
+                        return generatedKeys.getInt(1);
+                    }
+                }
+            }
         } catch(SQLException e) {
             e.printStackTrace();
-            return false;
         }
+
+        return -1;
     }
 
     public void deleteAssignment(int id) {
@@ -427,6 +443,26 @@ public class SQLDataSource {
             preparedStatement.setInt(1, id);
             preparedStatement.executeUpdate();
         } catch(SQLException e) {
+            e.printStackTrace();
+        }
+    }
+
+    public void clearDatabase() {
+        String deleteAssignments = "DELETE FROM assignments;";
+        String deleteSeries = "DELETE FROM series;";
+        String deleteCourses = "DELETE FROM courses;";
+
+        String resetSequences = "DELETE FROM sqlite_sequence;";
+    
+        try (Connection connection = DriverManager.getConnection(url);
+            Statement statement = connection.createStatement()) {
+
+            statement.execute(deleteAssignments);
+            statement.execute(deleteSeries);
+            statement.execute(deleteCourses);
+            statement.execute(resetSequences);
+            
+        } catch (SQLException e) {
             e.printStackTrace();
         }
     }

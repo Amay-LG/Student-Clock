@@ -27,6 +27,23 @@ public class Assignment {
 
     }
 
+    public Assignment(
+        String name,
+        String startDate,
+        String endDate,
+        String lateDate,
+        Series series,
+        Course course){
+            this.name = name;
+            this.id = 0;
+            this.startDate = startDate;
+            this.endDate = endDate;
+            this.lateDate = lateDate;
+            this.series = series;
+            this.course = course;
+
+    }
+
     public String getName() {
         return name;
     }
@@ -57,5 +74,11 @@ public class Assignment {
 
     public Course getCourse() {
         return course;
+    }
+
+    @Override
+    public String toString() {
+        return "Assignment [name=" + name + ", id=" + id + ", startDate=" + startDate + ", endDate=" + endDate
+                + ", lateDate=" + lateDate + ", series=" + (series == null ? "None" : series.getName()) + ", course=" + course.getName() + "]";
     }
 }

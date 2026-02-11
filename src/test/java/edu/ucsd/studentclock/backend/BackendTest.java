@@ -1,0 +1,194 @@
+package edu.ucsd.studentclock.backend;
+
+import edu.ucsd.studentclock.model.*;
+import edu.ucsd.studentclock.repository.Repository;
+import edu.ucsd.studentclock.datasource.SQLDataSource;
+
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.DisplayName;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+import java.util.ArrayList;
+
+public class BackendTest {
+    private Course course;
+    private Assignment assignment;
+    private Series series;
+    private SQLDataSource dataSource;
+    private Repository repo;
+    private Model model;
+
+    @BeforeEach
+    void setup() {
+        course = new Course("CSE 140", 0);
+        assignment = new Assignment("Midterm", 0, "today", "Monday", "Tuesday", null, course);
+        series = new Series("Quiz", 0, course);
+
+        dataSource = new SQLDataSource();
+        repo = new Repository(dataSource);
+        model = new Model(repo);
+
+        model.clearData();
+    }
+
+    @Test
+    @DisplayName("Test Assignment Functionality")
+    void testInitandGetAssignment(){
+        assertEquals(assignment.getCourse(), course);
+        assertEquals(assignment.getId(), 0);
+        assertEquals(assignment.getStartDate(), "today");
+        assertEquals(assignment.getEndDate(), "Monday");
+        assertEquals(assignment.getLateDate(), "Tuesday");
+        assertNull(assignment.getSeries());
+    }
+
+    @Test
+    @DisplayName("Test Course Functionality")
+    void testInitandGetCourse(){
+        assertEquals(course.getName(), "CSE 140");
+        assertEquals(course.getId(), 0);
+        assertEquals(course.getSeries(), new ArrayList<Series>());
+        ArrayList<Assignment> assignmentList = new ArrayList<Assignment>();
+        assertEquals(course.getAssignments(), assignmentList);
+        assignmentList.add(assignment);
+        course.addAssignment(assignment);
+        assertEquals(course.getAssignments(), assignmentList);
+    }
+
+    @Test
+    @DisplayName("Test Series functionality")
+    void seriesTest(){
+        Assignment ass2 = new Assignment("HW", 0, "yday", "tmrw", "next week", series, course);
+        ArrayList<Assignment> list = new ArrayList<Assignment>();
+
+        assertEquals(series.getName(), "Quiz");
+        assertEquals(series.getId(), 0);
+        assertEquals(series.getCourse(), course);
+        assertEquals(series.getAssignments(), list);
+
+        series.addAssignment(ass2);
+        list.add(ass2);
+
+        assertEquals(series.getAssignments(), list);
+    }
+
+    @Test
+    @DisplayName("Database/Repository should be initialized as empty before anything is added")
+    void modelEmptyTest(){
+        ArrayList<Assignment> listA = new ArrayList<Assignment>();
+        ArrayList<Series> listS = new ArrayList<Series>();
+        ArrayList<Course> listC = new ArrayList<Course>();
+
+        assertEquals(model.getAssignments(), listA);
+        assertEquals(model.getSeries(), listS); 
+        assertEquals(model.getCourses(), listC);
+    }
+
+    @Test
+    @DisplayName("Test Database/Repository")
+    void modelRepoDataSourceTest() {
+        ArrayList<Assignment> listA = new ArrayList<Assignment>();
+        ArrayList<Series> listS = new ArrayList<Series>();
+        ArrayList<Course> listC = new ArrayList<Course>();
+
+        Course course1 = new Course("CSE 110", 0);
+        Course course2 = new Course("CSE 112", 0); // TODO: doesnt handle duplicate names
+
+        Series series1 = new Series("PA", 0, course1);
+        Series series2 = new Series("PB", 0, course1);
+        Series series3 = new Series("PC", 0, course2);
+        Series series4 = new Series("PD", 0, course2);
+
+        Assignment as1 = new Assignment("PA1", 0, "today", "Monday", "Tuesday", series1, course1);
+        Assignment as2 = new Assignment("PA2", 0, "today", "Monday", "Tuesday", series1, course1);
+        Assignment as3 = new Assignment("PB1", 0, "today", "Tuesday", "Wednesday", series2, course1);
+        Assignment as4 = new Assignment("PB2", 0, "today", "Tuesday", "Wednesday", series2, course1);
+        Assignment as5 = new Assignment("PC1", 0, "today", "Wednesday", "Thursday", series3, course2);
+        Assignment as6 = new Assignment("PC2", 0, "today", "Wednesday", "Thursday", series3, course2);
+        Assignment as7 = new Assignment("PD1", 0, "today", "Thursday", "Friday", series4, course2);
+        Assignment as8 = new Assignment("PD2", 0, "today", "Thursday", "Friday", series4, course2);
+
+
+        series1.addAssignment(as1); series1.addAssignment(as2); series2.addAssignment(as3); series2.addAssignment(as4);
+        series3.addAssignment(as5); series3.addAssignment(as6); series4.addAssignment(as7); series4.addAssignment(as8);
+
+        course1.addSeries(series1); course1.addSeries(series2);
+        course2.addSeries(series3); course2.addSeries(series4);
+
+        model.addCourse(course1);
+        model.addCourse(course2);
+        listC.add(course1);
+        listC.add(course2);
+
+        model.addSeries(series1, course1);
+        model.addSeries(series2, course1);
+        model.addSeries(series3, course2);
+        model.addSeries(series4, course2);
+        listS.add(series1);
+        listS.add(series2);
+        listS.add(series3);
+        listS.add(series4);
+
+        model.addAssignment(as1, series1, course1);
+        model.addAssignment(as2, series1, course1);
+        model.addAssignment(as3, series2, course1);
+        model.addAssignment(as4, series2, course1);
+        model.addAssignment(as5, series3, course2);
+        model.addAssignment(as6, series3, course2);
+        model.addAssignment(as7, series4, course2);
+        model.addAssignment(as8, series4, course2);
+        listA.add(as1);
+        listA.add(as2);
+        listA.add(as3);
+        listA.add(as4);
+        listA.add(as5);
+        listA.add(as6);
+        listA.add(as7);
+        listA.add(as8);
+        
+        assertEquals(model.getAssignments().size(), listA.size());
+        assertEquals(model.getAssignments().toString(), listA.toString());
+        assertEquals(model.getCourses().size(), listC.size());
+        assertEquals(model.getCourses().toString(), listC.toString());
+        assertEquals(model.getSeries().size(), listS.size());
+        assertEquals(model.getSeries().toString(), listS.toString());
+
+        model.deleteAssignment(as8);
+        series4.getAssignments().remove(as8);
+        listA.remove(as8);
+
+        assertEquals(model.getAssignments().size(), listA.size());
+        assertEquals(model.getAssignments().toString(), listA.toString());
+        assertEquals(model.getCourses().size(), listC.size());
+        assertEquals(model.getCourses().toString(), listC.toString());
+        assertEquals(model.getSeries().size(), listS.size());
+        assertEquals(model.getSeries().toString(), listS.toString());
+
+        model.deleteSeries(series3);
+        course2.getSeries().remove(series3);
+        listS.remove(series3);
+        listA.remove(as5);
+        listA.remove(as6);
+
+        assertEquals(model.getAssignments().size(), listA.size());
+        assertEquals(model.getAssignments().toString(), listA.toString());
+        assertEquals(model.getCourses().size(), listC.size());
+        assertEquals(model.getCourses().toString(), listC.toString());
+        assertEquals(model.getSeries().size(), listS.size());
+        assertEquals(model.getSeries().toString(), listS.toString());
+
+        model.deleteCourse(course2);
+        listC.remove(course2);
+        listA.remove(as7);
+        listS.remove(series4);
+
+        assertEquals(model.getAssignments().size(), listA.size());
+        assertEquals(model.getAssignments().toString(), listA.toString());
+        assertEquals(model.getCourses().size(), listC.size());
+        assertEquals(model.getCourses().toString(), listC.toString());
+        assertEquals(model.getSeries().size(), listS.size());
+        assertEquals(model.getSeries().toString(), listS.toString());
+    }
+}

@@ -18,6 +18,14 @@ public class Course {
         seriesList = new ArrayList<Series>();
     }
 
+    public Course(String name){
+        this.name = name;
+        this.id = 0;
+
+        assignmentList = new ArrayList<Assignment>();
+        seriesList = new ArrayList<Series>();
+    }
+
     public int getId() {
         return id;
     }
@@ -56,5 +64,11 @@ public class Course {
         for (Series series : seriesList) {
             this.seriesList.add(series);
         }
+    }
+
+    @Override
+    public String toString() {
+        return "Course [name=" + name + ", id=" + id + ", assignmentList=" + assignmentList + ", seriesList="
+                + seriesList + "]";
     }
 }

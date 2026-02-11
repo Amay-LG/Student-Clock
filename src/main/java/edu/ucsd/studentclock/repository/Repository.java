@@ -13,8 +13,8 @@ public class Repository {
         this.dataSource = dataSource;
     }
 
-    public void addCourse(Course course) {
-        dataSource.addCourse(course);
+    public int addCourse(Course course) {
+        return dataSource.addCourse(course);
     }
 
     public List<Course> getCourses() {
@@ -25,8 +25,8 @@ public class Repository {
         dataSource.deleteCourse(courseId);
     }
 
-    public void addAssignment(Assignment assignment, Integer seriesId, int courseId) {
-        dataSource.addAssignment(assignment, seriesId, courseId);
+    public int addAssignment(Assignment assignment, Integer seriesId, int courseId) {
+        return dataSource.addAssignment(assignment, seriesId, courseId);
     }
 
     public List<Assignment> getAssignments() {
@@ -37,8 +37,8 @@ public class Repository {
         dataSource.deleteAssignment(assignId);
     }
 
-    public void addSeries(Series series, int courseId) {
-        dataSource.addSeries(series, courseId);
+    public int addSeries(Series series, int courseId) {
+        return dataSource.addSeries(series, courseId);
     }
 
     public List<Series> getSeries() {
@@ -47,5 +47,9 @@ public class Repository {
 
     public void deleteSeries(int seriesId) {
         dataSource.deleteSeries(seriesId);
+    }
+
+    public void clearData(){
+        dataSource.clearDatabase();
     }
 }

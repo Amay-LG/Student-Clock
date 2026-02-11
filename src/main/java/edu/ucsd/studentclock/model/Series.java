@@ -17,8 +17,20 @@ public class Series {
         assignmentList = new ArrayList<Assignment>();
     }
 
+    public Series(String name, Course course){
+        this.name = name;
+        this.id = 0;
+        this.course = course;
+
+        assignmentList = new ArrayList<Assignment>();
+    }
+
     public void addAssignment(Assignment assignment) {
         assignmentList.add(assignment);
+    }
+
+    public List<Assignment> getAssignments() {
+        return assignmentList;
     }
 
     public void setAssignments(List<Assignment> assignments) {
@@ -27,7 +39,7 @@ public class Series {
         }
     }
 
-    public void setID(int id) {
+    public void setId(int id) {
         this.id = id;
     }
 
@@ -41,5 +53,11 @@ public class Series {
 
     public Course getCourse() {
         return course;
+    }
+
+    @Override
+    public String toString() {
+        return "Series [name=" + name + ", id=" + id + ", assignmentList=" + assignmentList + ", course=" + course.getName()
+                + "]";
     }
 }

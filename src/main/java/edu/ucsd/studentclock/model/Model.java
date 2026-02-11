@@ -12,7 +12,7 @@ public class Model {
     }
 
     public void addCourse(Course course) {
-        repo.addCourse(course);
+        course.setId(repo.addCourse(course));
     }
 
     public List<Course> getCourses() {
@@ -24,27 +24,27 @@ public class Model {
     }
 
     public void addAssignment(Assignment assignment, Series series, Course course) {
-        repo.addAssignment(assignment, series.getId(), course.getId());
+        assignment.setId(repo.addAssignment(assignment, series.getId(), course.getId()));
     }
 
     public List<Assignment> getAssignments() {
         return repo.getAssignments();
     }
 
-    public void deleteAssignment(int assignId) {
-        repo.deleteAssignment(assignId);
+    public void deleteAssignment(Assignment assignment) {
+        repo.deleteAssignment(assignment.getId());
     }
 
     public void addSeries(Series series, Course course) {
-        repo.addSeries(series, course.getId());
+        series.setId(repo.addSeries(series, course.getId()));
     }
 
     public List<Series> getSeries() {
         return repo.getSeries();
     }
 
-    public void deleteSeries(int seriesId) {
-        repo.deleteSeries(seriesId);
+    public void deleteSeries(Series series) {
+        repo.deleteSeries(series.getId());
     }
 
 
@@ -58,6 +58,9 @@ public class Model {
         return 0;
     }
 
+    public void clearData() {
+        repo.clearData();
+    }
     /*
      * I was thinking of adding a few more methods
      * 
