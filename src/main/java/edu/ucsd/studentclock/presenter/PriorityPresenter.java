@@ -1,7 +1,9 @@
 package edu.ucsd.studentclock.presenter;
 
-import edu.ucsd.studentclock.model.Model;
+import edu.ucsd.studentclock.model.*;
 import edu.ucsd.studentclock.view.PriorityView;
+
+import java.util.List;
 
 public class PriorityPresenter extends AbstractPresenter<PriorityView> {
     private Runnable onBack;
@@ -22,6 +24,21 @@ public class PriorityPresenter extends AbstractPresenter<PriorityView> {
     @Override
     public void updateView() {
         //get data from model
+        updateAssignments();
+    }
+
+    private void updateAssignments() {
+        List<Course> courses = model.getCourses();
+        if (courses != null) {
+            for (Course c : courses) {
+                List<Assignment> assignments = c.getAssignments();
+                if (assignments != null) {
+                    for (Assignment a : assignments) {
+                        view.addAssignment(a);
+                    }
+                }
+            }
+        }
     }
 
     @Override

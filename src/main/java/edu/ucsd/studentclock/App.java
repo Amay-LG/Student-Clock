@@ -8,12 +8,14 @@ import edu.ucsd.studentclock.presenter.AddCoursePresenter;
 import edu.ucsd.studentclock.presenter.AddSeriesPresenter;
 import edu.ucsd.studentclock.presenter.FullViewPresenter;
 import edu.ucsd.studentclock.presenter.PresenterManager;
+import edu.ucsd.studentclock.presenter.PriorityPresenter;
 import edu.ucsd.studentclock.presenter.WelcomePresenter;
 import edu.ucsd.studentclock.repository.Repository;
 import edu.ucsd.studentclock.view.AddAssignView;
 import edu.ucsd.studentclock.view.AddCourseView;
 import edu.ucsd.studentclock.view.AddSeriesView;
 import edu.ucsd.studentclock.view.FullView;
+import edu.ucsd.studentclock.view.PriorityView;
 import edu.ucsd.studentclock.view.WelcomeView;
 
 import javafx.application.Application;
@@ -38,15 +40,17 @@ public class App extends Application {
         AddSeriesView addSeriesView = new AddSeriesView(popUpStage3);
         WelcomeView welcomeView = new WelcomeView();
         FullView fullView = new FullView();
+        PriorityView priorityView = new PriorityView();
         AddAssignPresenter addAssignPresenter = new AddAssignPresenter(sharedModel, addAssignView);
         AddCoursePresenter addCoursePresenter = new AddCoursePresenter(sharedModel, addCourseView);
         AddSeriesPresenter addSeriesPresenter = new AddSeriesPresenter(sharedModel, addSeriesView);
         FullViewPresenter fullViewPresenter = new FullViewPresenter(sharedModel, fullView);
+        PriorityPresenter priorityPresenter = new PriorityPresenter(sharedModel, priorityView);
         WelcomePresenter welcomePresenter = new WelcomePresenter(sharedModel, welcomeView);
 
         PresenterManager manager = new PresenterManager();
-        manager.defineInteractions(primaryStage, "Student Clock", addAssignPresenter, addCoursePresenter, addSeriesPresenter, fullViewPresenter,
-                welcomePresenter);
+        manager.defineInteractions(primaryStage, "Student Clock", addAssignPresenter, addCoursePresenter, addSeriesPresenter, fullViewPresenter, 
+                priorityPresenter, welcomePresenter);
     }
 
     public static void main(String[] args) {

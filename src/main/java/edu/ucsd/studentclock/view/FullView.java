@@ -32,13 +32,12 @@ public class FullView extends BorderPane {
         headerBox.setAlignment(Pos.CENTER);
         headerBox.setPadding(new Insets(20));
 
-        switchButton = new Button("Switch Views");
+        switchButton = new Button("Show Priority");
         addCoursesBtn = new Button("Add Course");
         addAssignmentBtn = new Button("Add Assignment");
         addSeriesBtn = new Button("Add Series");
 
-        headerBox.getChildren().addAll(addCoursesBtn, addAssignmentBtn, addSeriesBtn);
-        
+        headerBox.getChildren().addAll(addCoursesBtn, addAssignmentBtn, addSeriesBtn, switchButton);
 
         this.setTop(headerBox);
 
