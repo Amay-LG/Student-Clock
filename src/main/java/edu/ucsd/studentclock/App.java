@@ -1,34 +1,58 @@
 package edu.ucsd.studentclock;
 
+import edu.ucsd.studentclock.datasource.SQLDataSource;
 import edu.ucsd.studentclock.model.Model;
-import edu.ucsd.studentclock.presenter.ExamplePresenter1;
-import edu.ucsd.studentclock.presenter.ExamplePresenter2;
+
+import edu.ucsd.studentclock.presenter.AddAssignPresenter;
+import edu.ucsd.studentclock.presenter.AddCoursePresenter;
+import edu.ucsd.studentclock.presenter.AddSeriesPresenter;
+import edu.ucsd.studentclock.presenter.FullViewPresenter;
 import edu.ucsd.studentclock.presenter.PresenterManager;
-import edu.ucsd.studentclock.repository.ExampleRepository;
-import edu.ucsd.studentclock.view.ExampleView1;
-import edu.ucsd.studentclock.view.ExampleView2;
+
+import edu.ucsd.studentclock.presenter.WelcomePresenter;
+import edu.ucsd.studentclock.repository.Repository;
+import edu.ucsd.studentclock.view.AddAssignView;
+import edu.ucsd.studentclock.view.AddCourseView;
+import edu.ucsd.studentclock.view.AddSeriesView;
+import edu.ucsd.studentclock.view.FullView;
+import edu.ucsd.studentclock.view.WelcomeView;
+
 import javafx.application.Application;
 import javafx.stage.Stage;
 
 public class App extends Application {
     @Override
     public void start(Stage primaryStage) {
-        ExampleRepository repository = new ExampleRepository();
 
-        Model sharedModel = new Model();
 
-        ExampleView1 view1 = new ExampleView1();
-        ExampleView2 view2 = new ExampleView2();
+        SQLDataSource dataSource = new SQLDataSource();
+        Repository repository = new Repository(dataSource);
 
-        ExamplePresenter1 presenter1 = new ExamplePresenter1(sharedModel, view1);
-        ExamplePresenter2 presenter2 = new ExamplePresenter2(sharedModel, view2);
+
+        Model sharedModel = new Model(repository);
+        Stage popUpStage = new Stage();
+        Stage popUpStage2 = new Stage();
+        Stage popUpStage3 = new Stage();
+
+
+
+        AddAssignView addAssignView = new AddAssignView(popUpStage);
+        AddCourseView addCourseView = new AddCourseView(popUpStage2);
+        AddSeriesView addSeriesView = new AddSeriesView(popUpStage3);
+        WelcomeView welcomeView = new WelcomeView();
+        FullView fullView = new FullView();
+        AddAssignPresenter addAssignPresenter = new AddAssignPresenter(sharedModel, addAssignView);
+        AddCoursePresenter addCoursePresenter = new AddCoursePresenter(sharedModel, addCourseView);
+        AddSeriesPresenter addSeriesPresenter = new AddSeriesPresenter(sharedModel, addSeriesView);
+        FullViewPresenter fullViewPresenter = new FullViewPresenter(sharedModel, fullView);
+        WelcomePresenter welcomePresenter = new WelcomePresenter(sharedModel, welcomeView);
 
         PresenterManager manager = new PresenterManager();
-        manager.defineInteractions(primaryStage, "Student Clock", presenter1, presenter2);
+        manager.defineInteractions(primaryStage, "Student Clock", addAssignPresenter, addCoursePresenter, addSeriesPresenter, fullViewPresenter,
+                welcomePresenter);
     }
 
     public static void main(String[] args) {
         launch(args);
     }
 }
-
