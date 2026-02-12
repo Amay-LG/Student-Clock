@@ -115,10 +115,10 @@ public class ClockInView extends GridPane {
 
     //update the other parts
      private void updateClockText() {
+        int hours = elapsedMilliseconds / 3600000;
         int minutes = elapsedMilliseconds / 60000;
         int seconds = (elapsedMilliseconds / 1000) % 60;
-        int milliseconds = (elapsedMilliseconds % 1000) / 10;
-        clockText.setText(String.format("%02d:%02d:%02d", minutes, seconds, milliseconds));
+        clockText.setText(String.format("%02d:%02d:%02d", hours, minutes, seconds));
     }
 
     public void hide() {
@@ -128,6 +128,8 @@ public class ClockInView extends GridPane {
     public void show() {
         stage.show();
     }
+
+    
 
     public Button getCancelClockBtn() { 
         return cancelClockBtn;

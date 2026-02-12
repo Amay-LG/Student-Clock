@@ -11,14 +11,16 @@ public class AssignmentPresenter extends AbstractPresenter<AssignmentView> {
     
     private Runnable onClockInBtn;
     private Runnable onAddTimeBtn;
-    private ClockInView addClockInView;
+    private ClockInView clockInView;
+
+
 
     public AssignmentPresenter(Model model, AssignmentView view) {
         super(model, view);
         Stage popUpClock = new Stage();
-        addClockInView = new ClockInView(popUpClock);
+        this.clockInView = new ClockInView(popUpClock);
 
-        Scene scene = new Scene(addClockInView);
+        Scene scene = new Scene(clockInView);
             popUpClock.setScene(scene);
             popUpClock.setTitle("Clock In");
             popUpClock.initOwner(view.getScene().getWindow());
@@ -27,9 +29,9 @@ public class AssignmentPresenter extends AbstractPresenter<AssignmentView> {
             
         this.view.getClockInButton().setOnAction(e -> {
 
-            addClockInView.setTitle(view.getAssignmentTitle());
+            clockInView.setTitle(view.getAssignmentTitle());
 
-            addClockInView.show();
+            clockInView.show();
 
             if (onClockInBtn != null) {
                 onClockInBtn.run();
@@ -48,6 +50,10 @@ public class AssignmentPresenter extends AbstractPresenter<AssignmentView> {
     @Override
     public String getViewTitle() {
         return "Assignment";
+    }
+
+    public ClockInView getClockInView() {
+        return this.clockInView;
     }
 
     //we will add the implementation for this later

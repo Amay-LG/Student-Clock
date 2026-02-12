@@ -5,6 +5,7 @@ import edu.ucsd.studentclock.view.AddAssignView;
 import edu.ucsd.studentclock.view.AddCourseView;
 import edu.ucsd.studentclock.view.AddSeriesView;
 import edu.ucsd.studentclock.view.AssignmentView;
+import edu.ucsd.studentclock.view.ClockInView;
 import edu.ucsd.studentclock.view.FullView;
 import javafx.stage.Stage;
 import edu.ucsd.studentclock.model.Course;
@@ -33,10 +34,13 @@ public class FullViewPresenter extends AbstractPresenter<FullView> {
         Stage popUpCourse = new Stage();
         Stage popUpAssignment = new Stage();
         Stage popUpSeries = new Stage();
+        Stage popUpClock = new Stage();
+
 
         addCourseView = new AddCourseView(popUpCourse);
         addSeriesView = new AddSeriesView(popUpSeries);
         addAssignView = new AddAssignView(popUpAssignment);
+        
 
         addCoursePresenter = new AddCoursePresenter(model, addCourseView);
         addCoursePresenter.setOnAdd(()->{
