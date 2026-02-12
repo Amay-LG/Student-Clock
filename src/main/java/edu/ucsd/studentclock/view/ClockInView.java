@@ -22,6 +22,8 @@ public class ClockInView extends GridPane {
     private Text clockText = new Text("00:00:00");
 
     private Text title = new Text();
+    
+    private String timeEntry;
 
     private Timeline time;
     private int elapsedMilliseconds = 0;
@@ -55,6 +57,7 @@ public class ClockInView extends GridPane {
         add(resumeClockBtn, 0, 2);
 
         resumeClockBtn.setVisible(false);
+        resumeClockBtn.setManaged(false);
 
         add(pauseClockBtn, 1, 2);
 
@@ -62,12 +65,10 @@ public class ClockInView extends GridPane {
 
         add(cancelClockBtn, 3, 2);
 
-        //center the buttons
-        GridPane.setHalignment(pauseClockBtn, HPos.CENTER);
-        GridPane.setHalignment(stopClockBtn, HPos.CENTER);
-        GridPane.setHalignment(cancelClockBtn, HPos.CENTER);
-        GridPane.setHalignment(startClockBtn, HPos.CENTER);
-        GridPane.setHalignment(resumeClockBtn, HPos.CENTER);
+        startClockBtn.setMinWidth(90);
+        pauseClockBtn.setMinWidth(90);
+        stopClockBtn.setMinWidth(90);
+        cancelClockBtn.setMinWidth(90);
 
         GridPane.setHalignment(clockText, HPos.CENTER);
         GridPane.setValignment(clockText, VPos.CENTER);
@@ -102,12 +103,20 @@ public class ClockInView extends GridPane {
         pauseClockBtn.setOnAction (e -> { //pause
             time.pause();
             resumeClockBtn.setVisible(true);
+            resumeClockBtn.setManaged(true);
             startClockBtn.setVisible(false);
+            startClockBtn.setManaged(false);
         }); 
 
         stopClockBtn.setOnAction(e -> { //stop
+            timeEntry = formattedTime(elapsedMilliseconds);
+            //print the time
+            System.out.println("Saved Time: " + timeEntry);
             startClockBtn.setVisible(true);
+            startClockBtn.setManaged(true);
+
             resumeClockBtn.setVisible(false);
+            resumeClockBtn.setManaged(false);
             time.stop();
         });
 
@@ -149,5 +158,16 @@ public class ClockInView extends GridPane {
 
     public void setTitle(String assignmentName) {
         title.setText("Time spent for " + assignmentName);
+    }
+
+    public int getElapsedMilliseconds() {
+        return elapsedMilliseconds;
+    }
+
+    public String formattedTime(int elapsedMilliseconds) {
+        int hours = elapsedMilliseconds / 3600000;
+        int minutes = elapsedMilliseconds / 60000;
+        int seconds = (elapsedMilliseconds / 1000) % 60;
+        return String.format("%02d:%02d:%02d", hours, minutes, seconds);
     }
 }

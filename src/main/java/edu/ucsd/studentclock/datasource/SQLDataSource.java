@@ -1,5 +1,6 @@
 package edu.ucsd.studentclock.datasource;
 
+import edu.ucsd.studentclock.model.TimeEntry;
 import edu.ucsd.studentclock.model.Course;
 import edu.ucsd.studentclock.model.Series;
 import edu.ucsd.studentclock.model.Assignment;
@@ -502,7 +503,7 @@ public class SQLDataSource {
                         assignment,  
                         durationMins,
                         createdAt,
-                        isManual,    // isManual is an int that can be 0 or 1
+                        isManual,    // isManual is an int that can be 0 or 1 
                         startTime,
                         endTime
                     );
@@ -575,17 +576,17 @@ public class SQLDataSource {
         try (Connection connection = DriverManager.getConnection(url);
             PreparedStatement preparedStatement = connection.prepareStatement(query);) {
             
-            preparedStatement.setInt(1, timeEntry.getAssignId());
+            preparedStatement.setInt(1, timeEntry.getAssignment().getId());
             preparedStatement.setDouble(2, timeEntry.getDurationMins());
-            preparedStatement.setString(3, timeEntry.getCreationDate());
+            preparedStatement.setString(3, timeEntry.getCreatedAt());
             preparedStatement.setInt(4, timeEntry.isManual());
-            String startTime = timeEntry.getStartDate();
+            String startTime = timeEntry.getStartTime();
             if (startTime != null) {
                 preparedStatement.setString(5, startTime);
             } else {
                 preparedStatement.setNull(5, Types.VARCHAR);
             }
-            String endTime = timeEntry.getEndDate();
+            String endTime = timeEntry.getEndTime();
             if (endTime != null) {
                 preparedStatement.setString(6, endTime);
             } else {

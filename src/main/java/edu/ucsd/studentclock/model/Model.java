@@ -120,6 +120,17 @@ public class Model {
     public void clearData() {
         repo.clearData();
     }
+
+    public void addTimeEntry(TimeEntry entry) {
+        repo.addTimeEntry(entry);
+    }
+
+    public List<TimeEntry> getTimeEntriesByAssignment(int assignmentId) {
+        return repo.getTimeEntriesByAssignment(assignmentId);
+    }
+
+
+
     /*
      * I was thinking of adding a few more methods
      * 
@@ -129,4 +140,6 @@ public class Model {
      * public int getStudyHrsRemaining()
      * 
      */
+
+
 }

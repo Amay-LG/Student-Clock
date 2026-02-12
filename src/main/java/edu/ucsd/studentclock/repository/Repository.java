@@ -7,6 +7,7 @@ import edu.ucsd.studentclock.datasource.SQLDataSource;
 import edu.ucsd.studentclock.model.Assignment;
 import edu.ucsd.studentclock.model.Course;
 import edu.ucsd.studentclock.model.Series;
+import edu.ucsd.studentclock.model.TimeEntry;
 
 
 // every method is delegated to the SQLDataSource object
@@ -62,6 +63,14 @@ public class Repository {
 
     public void clearData(){
         dataSource.clearDatabase();
+    }
+
+    public int addTimeEntry(TimeEntry entry) {
+        return dataSource.addTimeEntry(entry);
+    }
+
+    public List<TimeEntry> getTimeEntriesByAssignment(int assignmentId) {
+        return dataSource.getTimeEntriesByAssignment(assignmentId);
     }
 }
 
