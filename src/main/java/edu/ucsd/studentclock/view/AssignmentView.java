@@ -15,7 +15,11 @@ public class AssignmentView extends HBox {
     private Button clockInButton;
     private Button addTimeButton;
 
+    private String assignmentTitle;
+
     public AssignmentView(String title, String dueDate, String progress, String status) {
+
+        this.assignmentTitle = title;
 
         //general layout for the labels, buttons etc.
         this.setSpacing(15);
@@ -76,5 +80,9 @@ public class AssignmentView extends HBox {
 
     public Button getAddTimeButton() {
         return addTimeButton;
+    }
+
+    public String getAssignmentTitle() {
+        return assignmentTitle;
     }
 }

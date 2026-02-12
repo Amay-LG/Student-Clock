@@ -18,6 +18,7 @@ import edu.ucsd.studentclock.model.Assignment;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.function.Consumer;
 import java.util.stream.Collectors;
 
 public class FullView extends BorderPane {
@@ -26,6 +27,8 @@ public class FullView extends BorderPane {
     private Button addAssignmentBtn;
     private Button addSeriesBtn;
     private VBox coursesContainer;
+    private Consumer<AssignmentView> onAssignmentCreated;
+
 
     public FullView() {
         HBox headerBox = new HBox(10);
@@ -107,6 +110,9 @@ public class FullView extends BorderPane {
             assignmentsBox.setPadding(new Insets(0, 0, 0, 20));
             for (Assignment assignment : seriesAssignments) {
                 AssignmentView assignmentSeriesView = new AssignmentView(assignment.getName(), assignment.getEndDate(), dummyProgress, dummyStatus);
+                if (onAssignmentCreated != null) {
+                    onAssignmentCreated.accept(assignmentSeriesView);
+                }
                 assignmentsBox.getChildren().add(assignmentSeriesView);
             }
 
@@ -134,6 +140,9 @@ public class FullView extends BorderPane {
             String dummyStatus = "30% behind";
             for (Assignment assignment : standaloneAssignments) {
                 AssignmentView assignmentView = new AssignmentView(assignment.getName(), assignment.getEndDate(), dummyProgress, dummyStatus);
+                if (onAssignmentCreated != null) {
+                    onAssignmentCreated.accept(assignmentView);
+                }
                 assignmentsBox.getChildren().add(assignmentView);
             }
 
@@ -144,5 +153,9 @@ public class FullView extends BorderPane {
         TitledPane coursePane = new TitledPane(course.getName(), courseContent);
         coursePane.setExpanded(true);
         coursesContainer.getChildren().add(coursePane);
+    }
+
+    public void setOnAssignmentCreated(Consumer<AssignmentView> handler) {
+        this.onAssignmentCreated = handler;
     }
 }

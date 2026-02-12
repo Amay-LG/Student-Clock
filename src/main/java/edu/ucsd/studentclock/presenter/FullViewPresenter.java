@@ -4,6 +4,7 @@ import edu.ucsd.studentclock.model.Model;
 import edu.ucsd.studentclock.view.AddAssignView;
 import edu.ucsd.studentclock.view.AddCourseView;
 import edu.ucsd.studentclock.view.AddSeriesView;
+import edu.ucsd.studentclock.view.AssignmentView;
 import edu.ucsd.studentclock.view.FullView;
 import javafx.stage.Stage;
 import edu.ucsd.studentclock.model.Course;
@@ -20,6 +21,7 @@ public class FullViewPresenter extends AbstractPresenter<FullView> {
     private AddCoursePresenter addCoursePresenter;
     private AddSeriesPresenter addSeriesPresenter;
     private AddAssignPresenter addAssignPresenter;
+
 
     public FullViewPresenter(Model model, FullView view) {
         super(model, view);
@@ -42,6 +44,10 @@ public class FullViewPresenter extends AbstractPresenter<FullView> {
             List<Course> updatedCourses = model.getCourses();
             addAssignView.setCourses(updatedCourses);
             addSeriesView.setCourses(updatedCourses);
+        });
+
+        this.view.setOnAssignmentCreated(assignmentView -> {
+            new AssignmentPresenter(model, assignmentView);
         });
 
         addSeriesPresenter = new AddSeriesPresenter(model, addSeriesView);
@@ -69,6 +75,7 @@ public class FullViewPresenter extends AbstractPresenter<FullView> {
 
         updateView();
     }
+
 
     public void setOnSwitch(Runnable action) {
         this.onSwitch = action;

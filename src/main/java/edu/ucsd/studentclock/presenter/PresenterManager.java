@@ -8,7 +8,8 @@ public class PresenterManager {
             AddCoursePresenter addCourse,
             AddSeriesPresenter addSeries,
             FullViewPresenter fullView,
-            WelcomePresenter welcome) {
+            WelcomePresenter welcome,
+            ClockInViewPresenter clockView) {
 
         PresenterSwitcher switcher = new PresenterSwitcher(stage, appName);
         // This switches to the first view you see!

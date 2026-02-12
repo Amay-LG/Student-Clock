@@ -2,8 +2,10 @@ package edu.ucsd.studentclock.view;
 
 import javafx.animation.KeyFrame;
 import javafx.animation.Timeline;
+import javafx.geometry.HPos;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
+import javafx.geometry.VPos;
 import javafx.scene.control.Button;
 import javafx.scene.layout.GridPane;
 import javafx.scene.text.Text;
@@ -16,10 +18,12 @@ public class ClockInView extends GridPane {
     private Button pauseClockBtn = new Button ("Pause");
     private Button cancelClockBtn = new Button ("Cancel");
 
-    private Text clockText = new Text("00:00");
+    private Text clockText = new Text("00:00:00");
+
+    private Text title = new Text();
 
     private Timeline time;
-    private int elapsedSeconds = 0;
+    private int elapsedMilliseconds = 0;
 
     private Stage stage;
 
@@ -34,25 +38,38 @@ public class ClockInView extends GridPane {
 
         setPadding(new Insets(25));
 
+        title.setStyle("-fx-font-size: 20px; -fx-font-weight: bold;");
+        
+
         clockText.setStyle ("-fx-font-size: 36px; -fx-font-weight: bold;");
+        
+        add(title, 0, 0, 4, 1);
+        
+        //make the title always centered no matter the name of the assignment
+        GridPane.setHalignment(title, HPos.CENTER);
 
-        add(clockText, 0, 0, 3, 1);
+        add(clockText, 0, 1, 4, 1);
 
-        add(startClockBtn, 0, 1);
+        add(startClockBtn, 0, 2);
 
-        add(pauseClockBtn, 1, 1);
+        add(pauseClockBtn, 1, 2);
 
-        add(stopClockBtn, 2, 1);
+        add(stopClockBtn, 2, 2);
 
-        KeyFrame oneSecondFrame = new KeyFrame(
-            Duration.seconds(1),
+        add(cancelClockBtn, 3, 2);
+
+        GridPane.setHalignment(clockText, HPos.CENTER);
+        GridPane.setValignment(clockText, VPos.CENTER);
+
+        KeyFrame oneMillisecondFrame = new KeyFrame(
+            Duration.millis(1),
             e -> {
-                elapsedSeconds++;
+                elapsedMilliseconds++;
                 updateClockText();
             }
         );
 
-         time = new Timeline(oneSecondFrame);
+         time = new Timeline(oneMillisecondFrame);
 
         cancelClockBtn.setOnAction(e->{
             this.hide();
@@ -66,18 +83,19 @@ public class ClockInView extends GridPane {
 
         stopClockBtn.setOnAction(e -> { //stop and reset 
             time.stop();
-            elapsedSeconds = 0;
+            elapsedMilliseconds = 0;
             updateClockText();
 
         });
 
     }
 
-    //reset
+    //update the other parts
      private void updateClockText() {
-        int minutes = elapsedSeconds / 60;
-        int seconds = elapsedSeconds % 60;
-        clockText.setText(String.format("%02d:%02d", minutes, seconds));
+        int minutes = elapsedMilliseconds / 60000;
+        int seconds = (elapsedMilliseconds / 1000) % 60;
+        int milliseconds = (elapsedMilliseconds % 1000) / 10;
+        clockText.setText(String.format("%02d:%02d:%02d", minutes, seconds, milliseconds));
     }
 
     public void hide() {
@@ -104,5 +122,7 @@ public class ClockInView extends GridPane {
         return stopClockBtn;
     }
 
-
+    public void setTitle(String assignmentName) {
+        title.setText("Time spent for " + assignmentName);
+    }
 }

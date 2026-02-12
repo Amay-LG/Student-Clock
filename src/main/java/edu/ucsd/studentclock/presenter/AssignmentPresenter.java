@@ -3,6 +3,8 @@ package edu.ucsd.studentclock.presenter;
 import edu.ucsd.studentclock.model.Model;
 import edu.ucsd.studentclock.view.AssignmentView;
 import edu.ucsd.studentclock.view.ClockInView;
+import javafx.scene.Scene;
+import javafx.stage.Modality;
 import javafx.stage.Stage;
 
 public class AssignmentPresenter extends AbstractPresenter<AssignmentView> {
@@ -13,10 +15,25 @@ public class AssignmentPresenter extends AbstractPresenter<AssignmentView> {
 
     public AssignmentPresenter(Model model, AssignmentView view) {
         super(model, view);
+        Stage popUpClock = new Stage();
+        addClockInView = new ClockInView(popUpClock);
 
+        Scene scene = new Scene(addClockInView);
+            popUpClock.setScene(scene);
+            popUpClock.setTitle("Clock In");
+            popUpClock.initOwner(view.getScene().getWindow());
+            popUpClock.initModality(Modality.APPLICATION_MODAL);
+
+            
         this.view.getClockInButton().setOnAction(e -> {
-            if (onClockInBtn != null) 
+
+            addClockInView.setTitle(view.getAssignmentTitle());
+
+            addClockInView.show();
+
+            if (onClockInBtn != null) {
                 onClockInBtn.run();
+            }
         });
 
         this.view.getAddTimeButton().setOnAction(e -> {
@@ -24,13 +41,7 @@ public class AssignmentPresenter extends AbstractPresenter<AssignmentView> {
                 onAddTimeBtn.run();
         });
 
-        Stage popUpClock = new Stage();
 
-        addClockInView = new ClockInView(popUpClock);
-
-        this.view.getClockInButton().setOnAction(e -> {
-            addClockInView.show();
-        });
         //updateView();
     }
 
