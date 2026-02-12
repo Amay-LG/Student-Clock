@@ -17,6 +17,7 @@ public class ClockInView extends GridPane {
     private Button stopClockBtn = new Button ("Stop");
     private Button pauseClockBtn = new Button ("Pause");
     private Button cancelClockBtn = new Button ("Cancel");
+    private Button resumeClockBtn = new Button ("Resume");
 
     private Text clockText = new Text("00:00:00");
 
@@ -40,7 +41,6 @@ public class ClockInView extends GridPane {
 
         title.setStyle("-fx-font-size: 20px; -fx-font-weight: bold;");
         
-
         clockText.setStyle ("-fx-font-size: 36px; -fx-font-weight: bold;");
         
         add(title, 0, 0, 4, 1);
@@ -52,11 +52,22 @@ public class ClockInView extends GridPane {
 
         add(startClockBtn, 0, 2);
 
+        add(resumeClockBtn, 0, 2);
+
+        resumeClockBtn.setVisible(false);
+
         add(pauseClockBtn, 1, 2);
 
         add(stopClockBtn, 2, 2);
 
         add(cancelClockBtn, 3, 2);
+
+        //center the buttons
+        GridPane.setHalignment(pauseClockBtn, HPos.CENTER);
+        GridPane.setHalignment(stopClockBtn, HPos.CENTER);
+        GridPane.setHalignment(cancelClockBtn, HPos.CENTER);
+        GridPane.setHalignment(startClockBtn, HPos.CENTER);
+        GridPane.setHalignment(resumeClockBtn, HPos.CENTER);
 
         GridPane.setHalignment(clockText, HPos.CENTER);
         GridPane.setValignment(clockText, VPos.CENTER);
@@ -77,15 +88,27 @@ public class ClockInView extends GridPane {
 
         time.setCycleCount(Timeline.INDEFINITE); //sound keeps going until stopped
 
-        startClockBtn.setOnAction(e -> time.play()); // begin/resume
-
-        pauseClockBtn.setOnAction (e -> time.pause()); //pause
-
-        stopClockBtn.setOnAction(e -> { //stop and reset 
-            time.stop();
+        startClockBtn.setOnAction(e -> { // reset/begin
             elapsedMilliseconds = 0;
             updateClockText();
+            time.play(); 
+         }); 
 
+        resumeClockBtn.setOnAction(e -> { //resume
+            startClockBtn.setVisible(true);
+            time.play(); 
+        }); 
+
+        pauseClockBtn.setOnAction (e -> { //pause
+            time.pause();
+            resumeClockBtn.setVisible(true);
+            startClockBtn.setVisible(false);
+        }); 
+
+        stopClockBtn.setOnAction(e -> { //stop
+            startClockBtn.setVisible(true);
+            resumeClockBtn.setVisible(false);
+            time.stop();
         });
 
     }
