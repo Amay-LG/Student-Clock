@@ -1,21 +1,27 @@
 package edu.ucsd.studentclock;
 
+import edu.ucsd.studentclock.datasource.IDataSource;
+import edu.ucsd.studentclock.datasource.InMemoryDataSource;
 import edu.ucsd.studentclock.datasource.SQLDataSource;
 import edu.ucsd.studentclock.model.Model;
 
 import edu.ucsd.studentclock.presenter.AddAssignPresenter;
 import edu.ucsd.studentclock.presenter.AddCoursePresenter;
 import edu.ucsd.studentclock.presenter.AddSeriesPresenter;
+import edu.ucsd.studentclock.presenter.BurnDownPresenter;
 import edu.ucsd.studentclock.presenter.FullViewPresenter;
 import edu.ucsd.studentclock.presenter.PresenterManager;
 import edu.ucsd.studentclock.presenter.PriorityPresenter;
+import edu.ucsd.studentclock.presenter.SettingsPresenter;
 import edu.ucsd.studentclock.presenter.WelcomePresenter;
 import edu.ucsd.studentclock.repository.Repository;
 import edu.ucsd.studentclock.view.AddAssignView;
 import edu.ucsd.studentclock.view.AddCourseView;
 import edu.ucsd.studentclock.view.AddSeriesView;
+import edu.ucsd.studentclock.view.BurnDownView;
 import edu.ucsd.studentclock.view.FullView;
 import edu.ucsd.studentclock.view.PriorityView;
+import edu.ucsd.studentclock.view.SettingsView;
 import edu.ucsd.studentclock.view.WelcomeView;
 
 import javafx.application.Application;
@@ -25,14 +31,14 @@ public class App extends Application {
     @Override
     public void start(Stage primaryStage) {
 
-        SQLDataSource dataSource = new SQLDataSource();
+        IDataSource dataSource = new SQLDataSource();
         Repository repository = new Repository(dataSource);
 
         Model sharedModel = new Model(repository);
         Stage popUpStage = new Stage();
         Stage popUpStage2 = new Stage();
         Stage popUpStage3 = new Stage();
-
+        Stage popUpStage4 = new Stage();
 
 
         AddAssignView addAssignView = new AddAssignView(popUpStage);
@@ -41,16 +47,20 @@ public class App extends Application {
         WelcomeView welcomeView = new WelcomeView();
         FullView fullView = new FullView();
         PriorityView priorityView = new PriorityView();
+        BurnDownView burnDownView = new BurnDownView();
+        SettingsView settingsView = new SettingsView(popUpStage4);
         AddAssignPresenter addAssignPresenter = new AddAssignPresenter(sharedModel, addAssignView);
         AddCoursePresenter addCoursePresenter = new AddCoursePresenter(sharedModel, addCourseView);
         AddSeriesPresenter addSeriesPresenter = new AddSeriesPresenter(sharedModel, addSeriesView);
         FullViewPresenter fullViewPresenter = new FullViewPresenter(sharedModel, fullView);
         PriorityPresenter priorityPresenter = new PriorityPresenter(sharedModel, priorityView);
         WelcomePresenter welcomePresenter = new WelcomePresenter(sharedModel, welcomeView);
+        SettingsPresenter settingsPresenter = new SettingsPresenter(sharedModel, settingsView);
+        BurnDownPresenter burnDownPresenter = new BurnDownPresenter(sharedModel, burnDownView);
 
         PresenterManager manager = new PresenterManager();
         manager.defineInteractions(primaryStage, "Student Clock", addAssignPresenter, addCoursePresenter, addSeriesPresenter, fullViewPresenter, 
-                priorityPresenter, welcomePresenter);
+                priorityPresenter, burnDownPresenter, settingsPresenter, welcomePresenter);
     }
 
     public static void main(String[] args) {

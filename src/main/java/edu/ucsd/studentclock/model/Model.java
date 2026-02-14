@@ -77,6 +77,14 @@ public class Model {
 
     // }
 
+    public int getWeeklyHours() {
+        return repo.getWeeklyHours();
+    }
+
+    public void setWeeklyHours(int hours) {
+        repo.setWeeklyHours(hours);
+    }
+
     /*
      * I was thinking of adding a few more methods
      * 

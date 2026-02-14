@@ -9,6 +9,8 @@ public class PresenterManager {
             AddSeriesPresenter addSeries,
             FullViewPresenter fullView,
             PriorityPresenter priority,
+            BurnDownPresenter burnDown,
+            SettingsPresenter settingsPresenter,
             WelcomePresenter welcome) {
 
         PresenterSwitcher switcher = new PresenterSwitcher(stage, appName);
@@ -21,6 +23,15 @@ public class PresenterManager {
         priority.setOnBack(() -> {
             // fullView.updateView();
             switcher.switchTo(fullView);
+        });
+
+        priority.setOnSwitchBD(() -> {
+            switcher.switchTo(burnDown);
+        });
+
+        burnDown.setOnSwitch(() -> {
+            priority.updateView();
+            switcher.switchTo(priority);
         });
 
         // This switches to the first view you see!

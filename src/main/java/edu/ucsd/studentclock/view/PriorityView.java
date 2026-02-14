@@ -15,6 +15,7 @@ public class PriorityView extends BorderPane {
     private Button backButton;
     private Button settingsBtn;
     private Label studyStatus;
+    private Label studyHrsLeft;
     private Button bigPictureBtn;
     private VBox assignmentsContainer;
     private ScrollPane assignmentsScroller;
@@ -22,12 +23,13 @@ public class PriorityView extends BorderPane {
     public PriorityView() {
         backButton = new Button("Show Open");
         settingsBtn = new Button("Settings");
+        studyHrsLeft = new Label("Study Hours Left: 0");
         studyStatus = new Label("Study Status");
         bigPictureBtn = new Button("Big Picture");
         HBox headerBox = new HBox(10);
         headerBox.setAlignment(Pos.CENTER);
         headerBox.setPadding(new Insets(20));
-        headerBox.getChildren().addAll(settingsBtn, studyStatus, bigPictureBtn, backButton);
+        headerBox.getChildren().addAll(settingsBtn, studyHrsLeft, studyStatus, bigPictureBtn, backButton);
         headerBox.setSpacing(20);
         this.setTop(headerBox);
 
@@ -35,8 +37,6 @@ public class PriorityView extends BorderPane {
         assignmentsScroller = new ScrollPane();
         assignmentsScroller.setContent(assignmentsContainer);
         this.setCenter(assignmentsScroller);
-
-        // this.setStyle("-fx-background-color: #FFFFFF;");
     }
 
     public Button getBackButton() {
@@ -55,7 +55,15 @@ public class PriorityView extends BorderPane {
         return bigPictureBtn;
     }
 
-    // Violates using Assignment parameter violates srp probably but we can refactor later
+    public void updateStudyHrs(int hours) {
+        studyHrsLeft.setText("Study Hours Left: " + Integer.toString(hours));
+    }
+
+    public void clearAssignments() {
+        assignmentsContainer.getChildren().clear();
+    }
+
+    // Using Assignment parameter maybe violates srp but we can refactor later
     public void addAssignment(Assignment a) {
         String dummyProgress = "2 / 10 hours done";
         String dummyStatus = "30% behind";

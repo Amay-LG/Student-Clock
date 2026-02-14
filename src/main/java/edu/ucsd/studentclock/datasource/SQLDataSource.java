@@ -8,7 +8,7 @@ import java.sql.*;
 import java.util.List;
 import java.util.ArrayList;
 
-public class SQLDataSource {
+public class SQLDataSource implements IDataSource {
     private final String url = "jdbc:sqlite:studentclock.db";
 
     public SQLDataSource() {
@@ -42,15 +42,22 @@ public class SQLDataSource {
                                           + "FOREIGN KEY(course_id) REFERENCES courses(id) ON DELETE CASCADE, "
                                           + "FOREIGN KEY(series_id) REFERENCES series(id) ON DELETE CASCADE"
                                       + ");";
+
+        String createWeeklyHoursTable = "CREATE TABLE IF NOT EXISTS study_time ("
+                                          + "weekly_hours INTEGER"
+                                          + ");";
      
         try (Connection connection = DriverManager.getConnection(url); 
              Statement statement = connection.createStatement()) {
             statement.execute(createCoursesTable);
             statement.execute(createSeriesTable);
             statement.execute(createAssignmentsTable);
+            statement.execute(createWeeklyHoursTable);
         } catch (SQLException e) {
             e.printStackTrace();
         }
+
+        addWeeklyHours();
     }
 
     public List<Course> getCourses() {
@@ -360,6 +367,49 @@ public class SQLDataSource {
         try (Connection connection = DriverManager.getConnection(url); 
              PreparedStatement preparedStatement = connection.prepareStatement(query)) {
             preparedStatement.setInt(1, id);
+            preparedStatement.executeUpdate();
+        } catch(SQLException e) {
+            e.printStackTrace();
+        }
+    }
+
+    // Initialize weekly hours to a default of zero
+    private void addWeeklyHours() {
+        String query = "INSERT INTO study_time(weekly_hours) VALUES(?);";
+
+        try (Connection connection = DriverManager.getConnection(url); 
+             PreparedStatement preparedStatement = connection.prepareStatement(query)) {
+            preparedStatement.setInt(1, 0);
+            preparedStatement.executeUpdate();
+        } catch(SQLException e) {
+            e.printStackTrace();
+        }
+    }
+
+    public int getWeeklyHours() {
+        String query = "SELECT * FROM study_time;";
+        List<Integer> hoursList = new ArrayList<>();
+
+        try (Connection connection = DriverManager.getConnection(url); 
+             Statement statement = connection.createStatement(); 
+             ResultSet resultSet = statement.executeQuery(query)) {
+            while (resultSet.next()) {
+                int id = resultSet.getInt("weekly_hours");
+                hoursList.add(id);
+            }
+            return hoursList.get(0); // only entry so return index 0 by default
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+        return 0;
+    }
+
+    public void setWeeklyHours(int hours) {
+        String query = "UPDATE study_time SET weekly_hours = ?;";
+
+        try (Connection connection = DriverManager.getConnection(url); 
+             PreparedStatement preparedStatement = connection.prepareStatement(query)) {
+            preparedStatement.setInt(1, hours);
             preparedStatement.executeUpdate();
         } catch(SQLException e) {
             e.printStackTrace();
