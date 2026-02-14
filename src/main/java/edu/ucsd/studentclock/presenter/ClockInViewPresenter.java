@@ -1,6 +1,11 @@
 package edu.ucsd.studentclock.presenter;
 
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+
+import edu.ucsd.studentclock.model.Assignment;
 import edu.ucsd.studentclock.model.Model;
+import edu.ucsd.studentclock.model.TimeEntry;
 import edu.ucsd.studentclock.view.ClockInView;
 
 public class ClockInViewPresenter extends AbstractPresenter<ClockInView> {
@@ -10,36 +15,71 @@ public class ClockInViewPresenter extends AbstractPresenter<ClockInView> {
     private Runnable onStop;
     private Runnable onCancel;
 
-    public ClockInViewPresenter(Model model, ClockInView view) {
-        super(model, view);
+     public ClockInViewPresenter(Model model, ClockInView view) {
+     super(model, view);
 
-        // When Start is clicked
-        this.view.getStartClockBtn().setOnAction(e -> {
-            if (onStart != null)
-                onStart.run();
-        });
+     this.view.getStartClockBtn().setOnAction(e -> {
+         view.startTimer();
 
-        // When Pause is clicked
-        this.view.getPauseClockBtn().setOnAction(e -> {
-            if (onPause != null)
-                onPause.run();
-        });
+         if (onStart != null)
+             onStart.run();
+     });
 
-        // When Stop is clicked
-        this.view.getStopClockBtn().setOnAction(e -> {
-            if (onStop != null)
-                onStop.run();
-        });
+     this.view.getResumeClockBtn().setOnAction(e -> {
+         view.resumeTimer();
+         view.hideResumeButton();
+         view.showStartButton();
 
-        // Optional: Back button (if you add one to the view later)
-        if (this.view.getCancelClockBtn() != null) {
-            this.view.getCancelClockBtn().setOnAction(e -> {
-                if (onCancel != null)
-                    onCancel.run();
-            });
-        }
-    }
+         if (onStart != null)
+             onStart.run();
+     });
 
+     this.view.getPauseClockBtn().setOnAction(e -> {
+         view.pauseTimer();
+         view.hideStartButton();
+         view.showResumeButton();
+
+         if (onPause != null)
+             onPause.run();
+     });
+
+
+     this.view.getStopClockBtn().setOnAction(e -> {
+         view.stopTimer();
+
+         double elapsedMinutes = view.getElapsedMinutes();
+         Assignment assignment = view.getAssignment();
+
+         TimeEntry newEntry = new TimeEntry(
+             0,
+             assignment,
+             elapsedMinutes,
+             LocalDateTime.now().toString(),
+             0,
+             null,
+             null
+         );
+
+         model.addTimeEntry(newEntry);
+
+         // reset
+         view.restartTimer();
+         view.showStartButton();
+         view.hideResumeButton();
+
+         if (onStop != null)
+             onStop.run();
+     });
+     
+     // stop timer and close window
+     this.view.getCancelClockBtn().setOnAction(e -> {
+         view.stopTimer(); 
+         view.hide();
+
+         if (onCancel != null)
+             onCancel.run();
+     });
+ }
     @Override
     public String getViewTitle() {
         return "Clock In";
@@ -47,8 +87,7 @@ public class ClockInViewPresenter extends AbstractPresenter<ClockInView> {
 
     @Override
     public void updateView() {
-        // Later: update clock display from model if needed
-        // For now, no-op
+        // TODO: not quite sure if this function has any use, no op?
     }
 
 

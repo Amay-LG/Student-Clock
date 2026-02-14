@@ -1,5 +1,6 @@
 package edu.ucsd.studentclock.view;
 
+import edu.ucsd.studentclock.model.Assignment;
 import javafx.animation.KeyFrame;
 import javafx.animation.Timeline;
 import javafx.geometry.HPos;
@@ -12,12 +13,15 @@ import javafx.scene.text.Text;
 import javafx.stage.Stage;
 import javafx.util.Duration;
 
+
 public class ClockInView extends GridPane {
     private Button startClockBtn = new Button ("Start");
     private Button stopClockBtn = new Button ("Stop");
     private Button pauseClockBtn = new Button ("Pause");
     private Button cancelClockBtn = new Button ("Cancel");
     private Button resumeClockBtn = new Button ("Resume");
+
+    private Assignment assignment = null;
 
     private Text clockText = new Text("00:00:00");
 
@@ -26,7 +30,7 @@ public class ClockInView extends GridPane {
     private String timeEntry;
 
     private Timeline time;
-    private int elapsedMilliseconds = 0;
+    private double elapsedMilliseconds = 0;
 
     private Stage stage;
 
@@ -89,44 +93,14 @@ public class ClockInView extends GridPane {
 
         time.setCycleCount(Timeline.INDEFINITE); //sound keeps going until stopped
 
-        startClockBtn.setOnAction(e -> { // reset/begin
-            elapsedMilliseconds = 0;
-            updateClockText();
-            time.play(); 
-         }); 
-
-        resumeClockBtn.setOnAction(e -> { //resume
-            startClockBtn.setVisible(true);
-            time.play(); 
-        }); 
-
-        pauseClockBtn.setOnAction (e -> { //pause
-            time.pause();
-            resumeClockBtn.setVisible(true);
-            resumeClockBtn.setManaged(true);
-            startClockBtn.setVisible(false);
-            startClockBtn.setManaged(false);
-        }); 
-
-        stopClockBtn.setOnAction(e -> { //stop
-            timeEntry = formattedTime(elapsedMilliseconds);
-            //print the time
-            System.out.println("Saved Time: " + timeEntry);
-            startClockBtn.setVisible(true);
-            startClockBtn.setManaged(true);
-
-            resumeClockBtn.setVisible(false);
-            resumeClockBtn.setManaged(false);
-            time.stop();
-        });
 
     }
 
     //update the other parts
      private void updateClockText() {
-        int hours = elapsedMilliseconds / 3600000;
-        int minutes = elapsedMilliseconds / 60000;
-        int seconds = (elapsedMilliseconds / 1000) % 60;
+        int hours = (int) elapsedMilliseconds / 3600000;
+        int minutes = (int) elapsedMilliseconds / 60000;
+        int seconds = (int) (elapsedMilliseconds / 1000) % 60;
         clockText.setText(String.format("%02d:%02d:%02d", hours, minutes, seconds));
     }
 
@@ -138,7 +112,56 @@ public class ClockInView extends GridPane {
         stage.show();
     }
 
+    public void restartTimer () {
+        elapsedMilliseconds = 0;
+        updateClockText();
+
+    }
     
+
+    public void startTimer() {
+        time.play();
+        updateClockText();
+    }
+
+    public void resumeTimer() {
+        time.play();
+    }
+
+    public void pauseTimer() {
+        time.pause();
+    }
+
+    public void stopTimer() {
+        time.stop();
+    }
+
+    public void showStartButton() {
+        startClockBtn.setVisible(true);
+        startClockBtn.setManaged(true);
+    }
+
+    public void hideStartButton() {
+        startClockBtn.setVisible(false);
+        startClockBtn.setManaged(false);
+    }
+
+    public void showResumeButton() {
+        resumeClockBtn.setVisible(true);
+        resumeClockBtn.setManaged(true);
+    }
+
+    public void hideResumeButton() {
+        resumeClockBtn.setVisible(false);
+        resumeClockBtn.setManaged(false);
+    }
+
+ 
+    public Button getResumeClockBtn() {
+        return resumeClockBtn;
+    }
+
+
 
     public Button getCancelClockBtn() { 
         return cancelClockBtn;
@@ -160,14 +183,27 @@ public class ClockInView extends GridPane {
         title.setText("Time spent for " + assignmentName);
     }
 
-    public int getElapsedMilliseconds() {
+    public double getElapsedMilliseconds() {
         return elapsedMilliseconds;
     }
 
-    public String formattedTime(int elapsedMilliseconds) {
+    public double getElapsedMinutes() {
+        return getElapsedMilliseconds()/60000;
+    }
+
+
+    public String getFormattedTime(int elapsedMilliseconds) {
         int hours = elapsedMilliseconds / 3600000;
         int minutes = elapsedMilliseconds / 60000;
         int seconds = (elapsedMilliseconds / 1000) % 60;
         return String.format("%02d:%02d:%02d", hours, minutes, seconds);
+    }
+
+    public void setAssignment(Assignment assignment) {
+        this.assignment = assignment;
+    }
+    
+    public Assignment getAssignment() {
+        return this.assignment;
     }
 }

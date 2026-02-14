@@ -1,5 +1,6 @@
 package edu.ucsd.studentclock.presenter;
 
+import edu.ucsd.studentclock.model.Assignment;
 import edu.ucsd.studentclock.model.Model;
 import edu.ucsd.studentclock.view.AssignmentView;
 import edu.ucsd.studentclock.view.ClockInView;
@@ -12,24 +13,34 @@ public class AssignmentPresenter extends AbstractPresenter<AssignmentView> {
     private Runnable onClockInBtn;
     private Runnable onAddTimeBtn;
     private ClockInView clockInView;
+    private ClockInViewPresenter clockInViewPresenter;
 
 
 
     public AssignmentPresenter(Model model, AssignmentView view) {
         super(model, view);
+        
         Stage popUpClock = new Stage();
         this.clockInView = new ClockInView(popUpClock);
+        this.clockInView.setAssignment(view.getAssignment());
 
-        Scene scene = new Scene(clockInView);
-            popUpClock.setScene(scene);
-            popUpClock.setTitle("Clock In");
-            popUpClock.initOwner(view.getScene().getWindow());
-            popUpClock.initModality(Modality.APPLICATION_MODAL);
+
+        clockInViewPresenter = new ClockInViewPresenter(model, this.clockInView);
+
+        clockInViewPresenter.setOnStop(() -> {
+            System.out.println("Timer stopped, entry saved");
+        });
+
+
+        popUpClock.setScene(clockInViewPresenter.getView()); 
+        popUpClock.setTitle("Clock In");
+        popUpClock.initOwner(view.getScene().getWindow());
+        popUpClock.initModality(Modality.APPLICATION_MODAL);
 
             
         this.view.getClockInButton().setOnAction(e -> {
 
-            clockInView.setTitle(view.getAssignmentTitle());
+            clockInView.setTitle(view.getAssignment().getName());
 
             clockInView.show();
 

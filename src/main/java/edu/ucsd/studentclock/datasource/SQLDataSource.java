@@ -47,7 +47,7 @@ public class SQLDataSource {
                                           + "is_manual INTEGER NOT NULL, "
                                           + "start_time TEXT, "
                                           + "end_time TEXT, "
-                                          + "FOREIGN KEY(assignment_id) REFERENCES assignments(id) ON DELETE CASCADE, "
+                                          + "FOREIGN KEY(assignment_id) REFERENCES assignments(id) ON DELETE CASCADE"
                                       + ");";
                                       
      
@@ -599,6 +599,7 @@ public class SQLDataSource {
             if (affectedRows > 0) {
                 try (ResultSet generatedKeys = preparedStatement.getGeneratedKeys()) {
                     if (generatedKeys.next()) {
+                        System.out.print("Inserted timestamp - Id: " + timeEntry.getId() + ", Duration: " + timeEntry.getDurationMins());
                         return generatedKeys.getInt(1);
                     }
                 }

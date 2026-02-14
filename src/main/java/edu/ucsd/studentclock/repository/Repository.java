@@ -72,6 +72,11 @@ public class Repository {
     public List<TimeEntry> getTimeEntriesByAssignment(int assignmentId) {
         return dataSource.getTimeEntriesByAssignment(assignmentId);
     }
+
+
+    public Assignment getAssignmentById(int assignId) {
+        return dataSource.getAssignmentById(assignId);
+    }
 }
 
 

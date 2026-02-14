@@ -70,6 +70,10 @@ public class Model {
         course.addAssignment(assignment);  // ← Add this line!
     }
 
+    public Assignment getAssignmentById(int assignId){
+        return repo.getAssignmentById(assignId);
+    }
+
     public List<Assignment> getAssignments() {
         return repo.getAssignments();
     }
@@ -122,6 +126,7 @@ public class Model {
     }
 
     public void addTimeEntry(TimeEntry entry) {
+        System.out.print("Adding entry: " + entry.getDurationMins() + " for assignment, " + entry.getAssignment().getName());
         repo.addTimeEntry(entry);
     }
 

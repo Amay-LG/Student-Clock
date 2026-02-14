@@ -44,12 +44,10 @@ public class App extends Application {
         AddAssignView addAssignView = new AddAssignView(popUpStage);
         AddCourseView addCourseView = new AddCourseView(popUpStage2);
         AddSeriesView addSeriesView = new AddSeriesView(popUpStage3);
-        ClockInView clockInView = new ClockInView(popUpStage4);
         WelcomeView welcomeView = new WelcomeView();
         FullView fullView = new FullView();
 
         // Presenters
-        ClockInViewPresenter clockInViewPresenter = new ClockInViewPresenter(sharedModel, clockInView);
         AddAssignPresenter addAssignPresenter = new AddAssignPresenter(sharedModel, addAssignView);
 
         AddCoursePresenter addCoursePresenter = new AddCoursePresenter(sharedModel, addCourseView);
@@ -69,9 +67,7 @@ public class App extends Application {
                 addCoursePresenter,
                 addSeriesPresenter,
                 fullViewPresenter,
-                welcomePresenter,
-                clockInViewPresenter
-        );
+                welcomePresenter        );
     }
 
     public static void main(String[] args) {

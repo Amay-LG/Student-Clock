@@ -109,7 +109,7 @@ public class FullView extends BorderPane {
             String dummyStatus = "30% behind";
             assignmentsBox.setPadding(new Insets(0, 0, 0, 20));
             for (Assignment assignment : seriesAssignments) {
-                AssignmentView assignmentSeriesView = new AssignmentView(assignment.getName(), assignment.getEndDate(), dummyProgress, dummyStatus);
+                AssignmentView assignmentSeriesView = new AssignmentView(assignment, assignment.getEndDate(), dummyProgress, dummyStatus);
                 if (onAssignmentCreated != null) {
                     onAssignmentCreated.accept(assignmentSeriesView);
                 }
@@ -139,7 +139,7 @@ public class FullView extends BorderPane {
             String dummyProgress = "2 / 10 hours done";
             String dummyStatus = "30% behind";
             for (Assignment assignment : standaloneAssignments) {
-                AssignmentView assignmentView = new AssignmentView(assignment.getName(), assignment.getEndDate(), dummyProgress, dummyStatus);
+                AssignmentView assignmentView = new AssignmentView(assignment, assignment.getEndDate(), dummyProgress, dummyStatus);
                 if (onAssignmentCreated != null) {
                     onAssignmentCreated.accept(assignmentView);
                 }

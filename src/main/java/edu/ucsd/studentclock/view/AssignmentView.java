@@ -1,5 +1,6 @@
 package edu.ucsd.studentclock.view;
 
+import edu.ucsd.studentclock.model.Assignment;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.control.Button;
@@ -15,11 +16,11 @@ public class AssignmentView extends HBox {
     private Button clockInButton;
     private Button addTimeButton;
 
-    private String assignmentTitle;
+    private Assignment assignment;
 
-    public AssignmentView(String title, String dueDate, String progress, String status) {
+    public AssignmentView(Assignment assignment, String dueDate, String progress, String status) {
 
-        this.assignmentTitle = title;
+        this.assignment = assignment;
 
         //general layout for the labels, buttons etc.
         this.setSpacing(15);
@@ -51,7 +52,7 @@ public class AssignmentView extends HBox {
         VBox textBox = new VBox(4);
         textBox.setAlignment(Pos.BOTTOM_LEFT);
 
-        Label titleLabel = new Label(title);
+        Label titleLabel = new Label(assignment.getName());
         titleLabel.setStyle("-fx-font-size: 14px; -fx-font-weight: bold;"); //styling of the title
 
         Label metaLabel = new Label("Due: " + dueDate + "   |   " + progress + "   |   " + status);
@@ -82,7 +83,7 @@ public class AssignmentView extends HBox {
         return addTimeButton;
     }
 
-    public String getAssignmentTitle() {
-        return assignmentTitle;
+    public Assignment getAssignment() {
+        return assignment;
     }
 }
