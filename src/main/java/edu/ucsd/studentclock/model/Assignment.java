@@ -8,6 +8,7 @@ public class Assignment {
     private String lateDate;
     private Series series;
     private Course course;
+    private int status; // shown as a percentage
 
     public Assignment(
         String name,
@@ -24,7 +25,9 @@ public class Assignment {
             this.lateDate = lateDate;
             this.series = series;
             this.course = course;
-
+            // Status = percent behind
+            // Maybe use -1 to mark as done?
+            this.status = 75; 
     }
 
     public String getName() {
@@ -57,5 +60,13 @@ public class Assignment {
 
     public Course getCourse() {
         return course;
+    }
+
+    public int getStatus() {
+        return status;
+    }
+
+    public void setStatus(int p) {
+        status = p;
     }
 }

@@ -66,8 +66,7 @@ public class PriorityView extends BorderPane {
     // Using Assignment parameter maybe violates srp but we can refactor later
     public void addAssignment(Assignment a) {
         String dummyProgress = "2 / 10 hours done";
-        String dummyStatus = "30% behind";
-        AssignmentView assignView = new AssignmentView(a.getName(), a.getEndDate(), dummyProgress, dummyStatus);
+        AssignmentView assignView = new AssignmentView(a.getName(), a.getEndDate(), dummyProgress, a.getStatus());
         this.assignmentsContainer.getChildren().add(assignView);
     }
 }

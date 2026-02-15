@@ -102,10 +102,9 @@ public class FullView extends BorderPane {
             VBox assignmentsBox = new VBox(3);
             //dummy (temp)
             String dummyProgress = "2 / 10 hours done";
-            String dummyStatus = "30% behind";
             assignmentsBox.setPadding(new Insets(0, 0, 0, 20));
             for (Assignment assignment : seriesAssignments) {
-                AssignmentView assignmentSeriesView = new AssignmentView(assignment.getName(), assignment.getEndDate(), dummyProgress, dummyStatus);
+                AssignmentView assignmentSeriesView = new AssignmentView(assignment.getName(), assignment.getEndDate(), dummyProgress, assignment.getStatus());
                 assignmentsBox.getChildren().add(assignmentSeriesView);
             }
 
@@ -130,9 +129,8 @@ public class FullView extends BorderPane {
             assignmentsBox.setPadding(new Insets(0, 0, 0, 20));
             //dummy (temp)
             String dummyProgress = "2 / 10 hours done";
-            String dummyStatus = "30% behind";
             for (Assignment assignment : standaloneAssignments) {
-                AssignmentView assignmentView = new AssignmentView(assignment.getName(), assignment.getEndDate(), dummyProgress, dummyStatus);
+                AssignmentView assignmentView = new AssignmentView(assignment.getName(), assignment.getEndDate(), dummyProgress, assignment.getStatus());
                 assignmentsBox.getChildren().add(assignmentView);
             }
 

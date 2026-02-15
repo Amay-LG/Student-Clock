@@ -40,7 +40,6 @@ public class App extends Application {
         Stage popUpStage3 = new Stage();
         Stage popUpStage4 = new Stage();
 
-
         AddAssignView addAssignView = new AddAssignView(popUpStage);
         AddCourseView addCourseView = new AddCourseView(popUpStage2);
         AddSeriesView addSeriesView = new AddSeriesView(popUpStage3);
