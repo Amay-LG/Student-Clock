@@ -17,7 +17,7 @@ public class AddCoursePresenter extends AbstractPresenter<AddCourseView> {
         super(model, view);
         this.view.getAddBtn().setOnAction(e -> {
             // id is set by the db, regardless of what is passed to the constructor
-            Course newCourse = new Course(0,view.getCourseName());
+             Course newCourse = new Course(view.getCourseName());
             if (!model.addCourse(newCourse)) {
                 System.out.println("Error adding course: Course " + view.getCourseName() + " already exists");
                 view.showErrorMsg();

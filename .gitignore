@@ -1,2 +1,4 @@
 target/
 studentclock.db
+.vscode/
+.DS_Store

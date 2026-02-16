@@ -2,6 +2,7 @@ package edu.ucsd.studentclock.view;
 
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
+import javafx.scene.Cursor;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.layout.HBox;
@@ -20,17 +21,22 @@ public class AssignmentView extends HBox {
 
     private Button clockInButton;
     private Button addTimeButton;
+    private StackPane statusBox;
+    private ImageView checkIcon;
+
+    private final String NORMAL_STYLE = "-fx-background-color: white;" + "-fx-border-color: #DDDDDD;" + "-fx-border-radius: 10;" + "-fx-background-radius: 10;";
+    private final String DONE_STYLE = "-fx-background-color: #d5d5d5;" + "-fx-border-color: #DDDDDD;" + "-fx-border-radius: 10;" + "-fx-background-radius: 10;";
 
     public AssignmentView(String title, String dueDate, String progress, int status) {
         //general layout for the labels, buttons etc.
         this.setSpacing(15);
         this.setPadding(new Insets(12));
         this.setAlignment(Pos.CENTER_LEFT);
-        this.setStyle("-fx-background-color: white;" + "-fx-border-color: #DDDDDD;" + "-fx-border-radius: 10;" + "-fx-background-radius: 10;");
+        this.setStyle(NORMAL_STYLE);
 
         // checkbox for if finished or not
         // Status box container
-        StackPane statusBox = new StackPane();
+        statusBox = new StackPane();
         statusBox.setPrefSize(22, 22);   // makes it a square
         statusBox.setMinSize(22, 22);
         statusBox.setMaxSize(22, 22);
@@ -39,29 +45,30 @@ public class AssignmentView extends HBox {
                 "-fx-border-width: 2;" //makes border thicker
         );
 
-        // status = -1 means assignment is done
-        // use a checkmark for these
-        if (status == -1) {
-            // Checkmark image
-            Image checkImage = new Image(getClass().getResourceAsStream("/images/checkmark.png"));
-            ImageView checkIcon = new ImageView(checkImage);
 
-            checkIcon.setFitWidth(14); //makes the image smaller 
-            checkIcon.setFitHeight(14);
-            checkIcon.setVisible(true); //makes the button visible (later we will make it so that at default not visible until clicked)
-            statusBox.getChildren().add(checkIcon);
-        }
-        else {
-            // initialize priorityColors stuff
-            // String[] priorityColors = {"white", "yellow", "orange", "red"};
-            Color[] priorityColors = {Color.WHITE, Color.YELLOW, Color.ORANGE, Color.RED};
-            int colorIdx = status / 25;
-            if (colorIdx == 4) colorIdx = 3;
-            Rectangle rect = new Rectangle(18, 18);
-            rect.setFill(priorityColors[colorIdx]);
+        statusBox.setCursor(Cursor.HAND);
 
-            statusBox.getChildren().add(rect);
-        }
+        // Checkmark image
+        Image checkImage = new Image(getClass().getResourceAsStream("/images/checkmark.png"));
+        checkIcon = new ImageView(checkImage);
+        checkIcon.setFitWidth(14); //makes the image smaller 
+        checkIcon.setFitHeight(14);
+        checkIcon.setVisible(false);
+
+        checkIcon.setFitWidth(14); //makes the image smaller 
+        checkIcon.setFitHeight(14);
+        checkIcon.setVisible(true); //makes the button visible (later we will make it so that at default not visible until clicked)
+        statusBox.getChildren().add(checkIcon);
+
+        // initialize priorityColors stuff
+        // String[] priorityColors = {"white", "yellow", "orange", "red"};
+        Color[] priorityColors = {Color.WHITE, Color.YELLOW, Color.ORANGE, Color.RED};
+        int colorIdx = status / 25;
+        if (colorIdx == 4) colorIdx = 3;
+        Rectangle rect = new Rectangle(18, 18);
+        rect.setFill(priorityColors[colorIdx]);
+
+        statusBox.getChildren().add(rect);
 
         // Title and labels
         VBox textBox = new VBox(4);
@@ -96,5 +103,25 @@ public class AssignmentView extends HBox {
 
     public Button getAddTimeButton() {
         return addTimeButton;
+    }
+
+    public StackPane getStatusBox() {
+        return statusBox;
+    }
+
+    public boolean isChecked() {
+        return checkIcon.isVisible();
+    }
+
+    public void setCheckedStatus(boolean check) {
+        checkIcon.setVisible(check);
+
+        if (check) {
+            this.setStyle(DONE_STYLE);
+            this.setOpacity(0.6);
+        } else {
+            this.setStyle(NORMAL_STYLE);
+            this.setOpacity(1.0);
+        }
     }
 }

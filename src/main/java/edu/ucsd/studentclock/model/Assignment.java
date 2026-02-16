@@ -6,6 +6,7 @@ public class Assignment {
     private String startDate;
     private String endDate;
     private String lateDate;
+    private boolean isDone;
     private Series series;
     private Course course;
     private int status; // shown as a percentage
@@ -16,6 +17,7 @@ public class Assignment {
         String startDate,
         String endDate,
         String lateDate,
+        boolean isDone,
         Series series,
         Course course){
             this.name = name;
@@ -23,6 +25,7 @@ public class Assignment {
             this.startDate = startDate;
             this.endDate = endDate;
             this.lateDate = lateDate;
+            this.isDone = isDone;
             this.series = series;
             this.course = course;
             // Status = percent behind
@@ -30,15 +33,33 @@ public class Assignment {
             this.status = 75; 
     }
 
+    public Assignment(
+        String name,
+        String startDate,
+        String endDate,
+        String lateDate,
+        boolean isDone,
+        Series series,
+        Course course){
+            this.name = name;
+            this.id = 0;
+            this.startDate = startDate;
+            this.endDate = endDate;
+            this.lateDate = lateDate;
+            this.isDone = isDone;
+            this.series = series;
+            this.course = course;
+    }
+
     public String getName() {
         return name;
     }
 
-    public int getID() {
+    public int getId() {
         return id;
     }
 
-    public void setID(int id){
+    public void setId(int id){
         this.id = id;
     }
 
@@ -67,6 +88,20 @@ public class Assignment {
     }
 
     public void setStatus(int p) {
-        status = p;
+        this.status = p;
+    }
+    
+    public boolean isDone() {
+        return isDone;
+    }
+
+    public void setDoneStatus(boolean isDone) {
+        this.isDone = isDone;
+    }
+
+    @Override
+    public String toString() {
+        return "Assignment [name=" + name + ", id=" + id + ", startDate=" + startDate + ", endDate=" + endDate
+                + ", lateDate=" + lateDate + ", isDone=" + isDone + ", series=" + (series == null ? "None" : series.getName()) + ", course=" + course.getName() + "]";
     }
 }

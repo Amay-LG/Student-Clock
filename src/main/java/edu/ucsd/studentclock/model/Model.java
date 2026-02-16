@@ -1,35 +1,26 @@
 package edu.ucsd.studentclock.model;
 
+import edu.ucsd.studentclock.repository.Repository;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
 
-import edu.ucsd.studentclock.repository.*;
-
 public class Model {
     private Repository repo;
     
-    public Model(Repository repo){
+    public Model(Repository repo) {
         this.repo = repo;
     }
 
     public boolean addCourse(Course course) {
-        // Check if course name already exists
-        List<Course> courses = repo.getCourses();
-        boolean found = false;
-        if (courses != null) {
-            for (Course c : courses) {
-                if (c.getName().equals(course.getName())) {
-                    found = true;
-                    break;
-                }
-            }
+        int newId = repo.addCourse(course);
+
+        if (newId == -1) {
+            return false;
         }
-        if (!found) {
-            repo.addCourse(course);
-            return true;
-        }
-        return false;
+
+        course.setId(newId);
+        return true;
     }
 
     public Course getCourseById(int id) {
@@ -38,6 +29,10 @@ public class Model {
 
     public List<Course> getCourses() {
         return repo.getCourses();
+    }
+
+    public void deleteCourse(Course course) {
+        repo.deleteCourse(course.getId());
     }
 
     public boolean validateAssignmentDate(Assignment assignment) {
@@ -51,31 +46,16 @@ public class Model {
         if (!validateAssignmentDate(assignment)) {
             return false;
         }
-        repo.addAssignment(assignment, seriesId, courseId);
-        return true;
 
-    }
-
-    public void deleteAssignment(int assignId) {
-        repo.deleteAssignment(assignId);
-    }
-
-    public void addSeries(Series series, int courseId) {
-        repo.addSeries(series, courseId);
-    }
-
-    public void deleteSeries(int seriesId) {
-        repo.deleteSeries(seriesId);
-    }
-
-
-    //TODO: For iteration 2...
-    // public int studyHrsRemaining() {
+        int newId = repo.addAssignment(assignment, seriesId, courseId);
         
-    // }
-    // public int behindSchedule(Assignment assignment) {
+        if (newId == -1) {
+            return false;
+        }
 
-    // }
+        assignment.setId(newId);
+        return true;
+    }
 
     public int getWeeklyHours() {
         return repo.getWeeklyHours();
@@ -84,7 +64,67 @@ public class Model {
     public void setWeeklyHours(int hours) {
         repo.setWeeklyHours(hours);
     }
+    public void addAssignment(Assignment assignment, Series series, Course course) {
+        assignment.setId(repo.addAssignment(assignment, series.getId(), course.getId()));
+        course.addAssignment(assignment);  // ← Add this line!
+    }
 
+    public List<Assignment> getAssignments() {
+        return repo.getAssignments();
+    }
+
+    public boolean addSeries(Series series, int courseId) {
+        int newId = repo.addSeries(series, courseId);
+
+        if (newId == -1) {
+            return false;
+        }
+
+        series.setId(newId);
+        return true;
+    }
+
+    public void setAssignmentDoneStatus(Assignment assignment, boolean isDone) {
+        assignment.setDoneStatus(isDone);
+        repo.updateAssignmentDoneStatus(assignment.getId(), isDone);
+    }
+
+    public void deleteAssignment(Assignment assignment) {
+        repo.deleteAssignment(assignment.getId());
+    }
+
+    public boolean addSeries(Series series, Course course) {
+        int newId = repo.addSeries(series, course.getId());
+
+        if (newId == -1) {
+            return false;
+        }
+
+        series.setId(newId);
+        return true;
+    }
+
+    public List<Series> getSeries() {
+        return repo.getSeries();
+    }
+
+    public void deleteSeries(Series series) {
+        repo.deleteSeries(series.getId());
+    }
+
+    //TODO: 
+    public int studyHrsRemaining() {
+        return 0;
+    }
+
+    //TODO:
+    public int behindSchedule(Assignment assignment) {
+        return 0;
+    }
+
+    public void clearData() {
+        repo.clearData();
+    }
     /*
      * I was thinking of adding a few more methods
      * 

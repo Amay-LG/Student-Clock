@@ -31,18 +31,20 @@ public class InMemoryDataSource implements IDataSource {
         return null;
     }
 
-    public void addCourse(Course course) {
+    public int addCourse(Course course) {
         courses.add(course);
+        return course.getId();
     }
 
-    public void deleteCourse(int id) {
+    public boolean deleteCourse(int id) {
         int len = courses.size();
         for (int i = 0; i < len; ++i) {
             if (courses.get(i).getId() == id) {
                 courses.remove(i);
-                return;
+                return true;
             }
         }
+        return false;
     }
 
     public List<Series> getSeries() {
@@ -58,23 +60,27 @@ public class InMemoryDataSource implements IDataSource {
         return null;
     }
 
-    public void addSeries(Series series, int courseId) {
+    public int addSeries(Series series, int courseId) {
         this.series.add(series);
         for (Course c : courses) {
             if (c.getId() == courseId) {
                 c.addSeries(series);
+                return series.getId();
             }
         }
+        return -1;
     }
 
-    public void deleteSeries(int id) {
+    public boolean deleteSeries(int id) {
         int nseries = series.size();
         for (int i = 0; i < nseries; ++i) {
             if (series.get(i).getId() == id) {
                 series.remove(i);
+                return true;
                 // We should probably also remove from course.getSeries
             }
         }
+        return false;
     }
 
     public List<Assignment> getAssignments() {
@@ -83,14 +89,14 @@ public class InMemoryDataSource implements IDataSource {
 
     public Assignment getAssignmentById(int id) {
         for (Assignment a : assignments) {
-            if (a.getID() == id) {
+            if (a.getId() == id) {
                 return a;
             }
         }
         return null;
     }
 
-    public void addAssignment(Assignment a, Integer seriesId, int courseId) {
+    public int addAssignment(Assignment a, Integer seriesId, int courseId) {
         assignments.add(a);
         if (seriesId != null) {
             for (Series s : series) {
@@ -102,18 +108,22 @@ public class InMemoryDataSource implements IDataSource {
         for (Course c : courses) {
             if (c.getId() == courseId) {
                 c.addAssignment(a);
+                return a.getId();
             }
         }
+        return -1;
     }
 
     // Could maybe add courseId parameter? unless it's not necessary in sql db
-    public void deleteAssignment(int id) {
+    public boolean deleteAssignment(int id) {
         int nassign = assignments.size();
         for (int i = 0; i < nassign; ++i) {
-            if (assignments.get(i).getID() == id) {
+            if (assignments.get(i).getId() == id) {
                 assignments.remove(i);
+                return true;
             }
         }
+        return false;
     }
 
     public int getWeeklyHours() {

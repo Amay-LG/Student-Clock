@@ -32,7 +32,9 @@ public class App extends Application {
     public void start(Stage primaryStage) {
 
         IDataSource dataSource = new SQLDataSource();
+
         Repository repository = new Repository(dataSource);
+
 
         Model sharedModel = new Model(repository);
         Stage popUpStage = new Stage();
