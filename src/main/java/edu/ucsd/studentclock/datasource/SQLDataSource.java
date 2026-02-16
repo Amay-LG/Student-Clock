@@ -8,7 +8,7 @@ import java.util.List;
 import java.util.ArrayList;
 
 public class SQLDataSource implements IDataSource {
-    private final String url = "jdbc:sqlite:studentclock.db";
+    private final String url = "jdbc:sqlite:studentclock.db?foreign_keys=on";
 
 
     public SQLDataSource() {
