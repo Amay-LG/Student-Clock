@@ -400,7 +400,7 @@ public class SQLDataSource {
     }
 
     public int addAssignment(Assignment assignment, Integer seriesId, int courseId) {
-        String query = "INSERT INTO assignments(name, start_date, end_date, late_date, series_id, course_id) VALUES(?, ?, ?, ?, ?, ?);";
+        String query = "INSERT INTO assignments(name, start_date, end_date, late_date, is_done, series_id, course_id) VALUES(?, ?, ?, ?, ?, ?, ?);";
 
         try (Connection connection = DriverManager.getConnection(url);
              PreparedStatement preparedStatement = connection.prepareStatement(query)) {
@@ -416,13 +416,15 @@ public class SQLDataSource {
                 preparedStatement.setNull(4, Types.VARCHAR);
             }
 
+            preparedStatement.setInt(5, assignment.isDone() ? 1 : 0);
+
             if (seriesId != null) {
-                preparedStatement.setInt(5, seriesId);
+                preparedStatement.setInt(6, seriesId);
             } else {
-                preparedStatement.setNull(5, Types.INTEGER);
+                preparedStatement.setNull(6, Types.INTEGER);
             }
 
-            preparedStatement.setInt(6, courseId);
+            preparedStatement.setInt(7, courseId);
             int affectedRows = preparedStatement.executeUpdate();
 
             if (affectedRows > 0) {
