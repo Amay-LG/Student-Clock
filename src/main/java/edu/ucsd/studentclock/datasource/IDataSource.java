@@ -19,4 +19,6 @@ public interface IDataSource {
     public boolean deleteAssignment(int id);
     public int getWeeklyHours();
     public void setWeeklyHours(int hours);
+    public void updateAssignmentDoneStatus(int id, boolean isDone);
+    public void clearDatabase();
 }

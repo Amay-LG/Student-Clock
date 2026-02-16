@@ -133,4 +133,16 @@ public class InMemoryDataSource implements IDataSource {
     public void setWeeklyHours(int hours) {
         weeklyHours = hours;
     }
+
+    @Override
+    public void updateAssignmentDoneStatus(int id, boolean isDone) {
+        // TODO Auto-generated method stub
+        throw new UnsupportedOperationException("Unimplemented method 'updateAssignmentDoneStatus'");
+    }
+
+    @Override
+    public void clearDatabase() {
+        // TODO Auto-generated method stub
+        throw new UnsupportedOperationException("Unimplemented method 'clearDatabase'");
+    }
 }
