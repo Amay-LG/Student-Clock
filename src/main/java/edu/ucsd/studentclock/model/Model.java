@@ -3,6 +3,8 @@ package edu.ucsd.studentclock.model;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
+import java.time.Instant;
+import java.time.temporal.ChronoUnit;
 
 import edu.ucsd.studentclock.repository.*;
 
@@ -134,6 +136,37 @@ public class Model {
         return repo.getTimeEntriesByAssignment(assignmentId);
     }
 
+
+    private long subtractDate(String endDate, String startDate){
+        Instant end = Instant.parse(endDate);
+        Instant start = Instant.parse(startDate);
+
+        return ChronoUnit.DAYS.between(end, start);
+    }
+
+    //This is the main logic, the missing methods are not yet implemented
+    public double getPriority(Assignment assignment){
+        String currDate = Instant.now().toString();
+        if(subtractDate(assignment.getStartDate(), currDate) > 0){
+            return Double.NEGATIVE_INFINITY;
+        } 
+        else if ((subtractDate(currDate, assignment.getEndDate()) > 0) &&
+                    subtractDate(assignment.getLateDate(), currDate) >= 0){
+            return Double.POSITIVE_INFINITY;
+        }
+        else {
+            int totalHrs = /*assignment.getEstimatedHours()*/ 10;
+            int hrsStudied = /*assignment.getHoursWorked()*/ 2;
+            long daysToComplete = subtractDate(assignment.getEndDate(), assignment.getStartDate());
+
+            double slope = -(totalHrs/daysToComplete);
+            double expectedHrsCompletedOnTrack = totalHrs + slope*(subtractDate(currDate, assignment.getStartDate()));
+            
+            return (hrsStudied - expectedHrsCompletedOnTrack);
+        }
+    }
+
+    
 
 
     /*
