@@ -6,6 +6,7 @@ public class Assignment {
     private String startDate;
     private String endDate;
     private String lateDate;
+    private boolean isDone;
     private Series series;
     private Course course;
 
@@ -15,6 +16,7 @@ public class Assignment {
         String startDate,
         String endDate,
         String lateDate,
+        boolean isDone,
         Series series,
         Course course){
             this.name = name;
@@ -22,9 +24,9 @@ public class Assignment {
             this.startDate = startDate;
             this.endDate = endDate;
             this.lateDate = lateDate;
+            this.isDone = isDone;
             this.series = series;
             this.course = course;
-
     }
 
     public Assignment(
@@ -32,6 +34,7 @@ public class Assignment {
         String startDate,
         String endDate,
         String lateDate,
+        boolean isDone,
         Series series,
         Course course){
             this.name = name;
@@ -39,9 +42,9 @@ public class Assignment {
             this.startDate = startDate;
             this.endDate = endDate;
             this.lateDate = lateDate;
+            this.isDone = isDone;
             this.series = series;
             this.course = course;
-
     }
 
     public String getName() {
@@ -76,9 +79,17 @@ public class Assignment {
         return course;
     }
 
+    public boolean isDone() {
+        return isDone;
+    }
+
+    public void setDoneStatus(boolean isDone) {
+        this.isDone = isDone;
+    }
+
     @Override
     public String toString() {
         return "Assignment [name=" + name + ", id=" + id + ", startDate=" + startDate + ", endDate=" + endDate
-                + ", lateDate=" + lateDate + ", series=" + (series == null ? "None" : series.getName()) + ", course=" + course.getName() + "]";
+                + ", lateDate=" + lateDate + ", isDone=" + isDone + ", series=" + (series == null ? "None" : series.getName()) + ", course=" + course.getName() + "]";
     }
 }

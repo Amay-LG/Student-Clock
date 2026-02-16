@@ -30,6 +30,7 @@ public class SQLDataSource {
                                           + "start_date TEXT NOT NULL, "
                                           + "end_date TEXT NOT NULL, "
                                           + "late_date TEXT, "
+                                          + "is_done INTEGER DEFAULT 0, "
                                           + "series_id INTEGER, "
                                           + "course_id INTEGER NOT NULL, "
                                           + "FOREIGN KEY(course_id) REFERENCES courses(id) ON DELETE CASCADE, "
@@ -60,9 +61,7 @@ public class SQLDataSource {
 
                 Course course = new Course(name, id);
                 course.setSeries(getSeriesByCourse(course, connection));
-                List<Assignment> assignments = getAssignmentsByCourse(course, connection);
-                System.out.println("DEBUG: getAssignmentsByCourse for " + course.getName() + " returned " + assignments.size() + " assignments");
-                course.setAssignments(assignments);
+                course.setAssignments(getAssignmentsByCourse(course, connection));
 
                 courses.add(course);
             }
@@ -136,7 +135,6 @@ public class SQLDataSource {
                     Series series = new Series(name, id, course);
                     series.setAssignments(getAssignmentsBySeriesId(series, course, connection));
 
-
                     seriesList.add(series);
                 }
             }
@@ -159,16 +157,12 @@ public class SQLDataSource {
                     String startDate = resultSet.getString("start_date");
                     String endDate = resultSet.getString("end_date");
                     String lateDate = resultSet.getString("late_date");
-
+                    boolean isDone = resultSet.getInt("is_done") == 1;
                     int seriesId = resultSet.getInt("series_id");
+                    Series series = (!resultSet.wasNull()) ? getSeriesById(seriesId) : null;
 
-                    // Look up the series object if series_id is not null
-                    Series series = null;
-                    if (!resultSet.wasNull()) {
-                        series = getSeriesById(seriesId);
-                    }
+                    Assignment assignment = new Assignment(name, id, startDate, endDate, lateDate, isDone, series, course);
 
-                    Assignment assignment = new Assignment(name, id, startDate, endDate, lateDate, series, course);
                     assignmentsList.add(assignment);
                 }
             }
@@ -300,8 +294,9 @@ public class SQLDataSource {
                     String startDate = resultSet.getString("start_date");
                     String endDate = resultSet.getString("end_date");
                     String lateDate = resultSet.getString("late_date");
+                    boolean isDone = resultSet.getInt("is_done") == 1;
 
-                    Assignment assignment = new Assignment(name, id, startDate, endDate, lateDate, series, course);
+                    Assignment assignment = new Assignment(name, id, startDate, endDate, lateDate, isDone, series, course);
                     assignmentsList.add(assignment);
                 }
             }
@@ -311,7 +306,6 @@ public class SQLDataSource {
     }
 
     public int addSeries(Series series, int courseId) {
-
         String query = "INSERT INTO series(name, course_id) VALUES(?, ?);";
 
         try (Connection connection = DriverManager.getConnection(url);
@@ -359,11 +353,12 @@ public class SQLDataSource {
                 String startDate = resultSet.getString("start_date");
                 String endDate = resultSet.getString("end_date");
                 String lateDate = resultSet.getString("late_date");
+                boolean isDone = resultSet.getInt("is_done") == 1;
                 int seriesId = resultSet.getInt("series_id");
                 Series series = (!resultSet.wasNull()) ? getShallowSeriesById(seriesId, connection) : null;
                 Course course = getShallowCourseById(resultSet.getInt("course_id"), connection);
 
-                Assignment assignment = new Assignment(name, id, startDate, endDate, lateDate, series, course);
+                Assignment assignment = new Assignment(name, id, startDate, endDate, lateDate, isDone, series, course);
 
                 assignments.add(assignment);
             }
@@ -387,11 +382,12 @@ public class SQLDataSource {
                     String startDate = resultSet.getString("start_date");
                     String endDate = resultSet.getString("end_date");
                     String lateDate = resultSet.getString("late_date");
+                    boolean isDone = resultSet.getInt("is_done") == 1;
                     int seriesId = resultSet.getInt("series_id");
                     Series series = (!resultSet.wasNull()) ? getShallowSeriesById(seriesId, connection) : null;
                     Course course = getShallowCourseById(resultSet.getInt("course_id"), connection);
 
-                    return new Assignment(name, id, startDate, endDate, lateDate, series, course);
+                    return new Assignment(name, id, startDate, endDate, lateDate, isDone, series, course);
                 }
             } catch (SQLException e) {
                 e.printStackTrace();
@@ -443,6 +439,19 @@ public class SQLDataSource {
         return -1;
     }
 
+    public void updateAssignmentDoneStatus(int id, boolean isDone) {
+        String query = "UPDATE assignments SET is_done = ? WHERE id = ?;";
+
+        try (Connection connection = DriverManager.getConnection(url);
+             PreparedStatement preparedStatement = connection.prepareStatement(query)) {
+            preparedStatement.setInt(1, isDone ? 1 : 0);
+            preparedStatement.setInt(2, id);
+            preparedStatement.executeUpdate();
+        } catch(SQLException e) {
+            e.printStackTrace();
+        }
+    }
+
     public void deleteAssignment(int id) {
         String query = "DELETE FROM assignments WHERE id = ?;";
 
@@ -463,13 +472,11 @@ public class SQLDataSource {
         String resetSequences = "DELETE FROM sqlite_sequence;";
     
         try (Connection connection = DriverManager.getConnection(url);
-            Statement statement = connection.createStatement()) {
-
+             Statement statement = connection.createStatement()) {
             statement.execute(deleteAssignments);
             statement.execute(deleteSeries);
             statement.execute(deleteCourses);
             statement.execute(resetSequences);
-            
         } catch (SQLException e) {
             e.printStackTrace();
         }

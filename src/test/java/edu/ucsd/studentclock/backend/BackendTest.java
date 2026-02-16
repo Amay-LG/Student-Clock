@@ -23,7 +23,7 @@ public class BackendTest {
     @BeforeEach
     void setup() {
         course = new Course("CSE 140", 0);
-        assignment = new Assignment("Midterm", 0, "today", "Monday", "Tuesday", null, course);
+        assignment = new Assignment("Midterm", 0, "today", "Monday", "Tuesday", false, null, course);
         series = new Series("Quiz", 0, course);
 
         dataSource = new SQLDataSource();
@@ -41,6 +41,7 @@ public class BackendTest {
         assertEquals(assignment.getStartDate(), "today");
         assertEquals(assignment.getEndDate(), "Monday");
         assertEquals(assignment.getLateDate(), "Tuesday");
+        assertFalse(assignment.isDone());
         assertNull(assignment.getSeries());
     }
 
@@ -60,7 +61,7 @@ public class BackendTest {
     @Test
     @DisplayName("Test Series functionality")
     void seriesTest(){
-        Assignment ass2 = new Assignment("HW", 0, "yday", "tmrw", "next week", series, course);
+        Assignment ass2 = new Assignment("HW", 0, "yday", "tmrw", "next week", false, series, course);
         ArrayList<Assignment> list = new ArrayList<Assignment>();
 
         assertEquals(series.getName(), "Quiz");
@@ -101,14 +102,14 @@ public class BackendTest {
         Series series3 = new Series("PC", 0, course2);
         Series series4 = new Series("PD", 0, course2);
 
-        Assignment as1 = new Assignment("PA1", 0, "today", "Monday", "Tuesday", series1, course1);
-        Assignment as2 = new Assignment("PA2", 0, "today", "Monday", "Tuesday", series1, course1);
-        Assignment as3 = new Assignment("PB1", 0, "today", "Tuesday", "Wednesday", series2, course1);
-        Assignment as4 = new Assignment("PB2", 0, "today", "Tuesday", "Wednesday", series2, course1);
-        Assignment as5 = new Assignment("PC1", 0, "today", "Wednesday", "Thursday", series3, course2);
-        Assignment as6 = new Assignment("PC2", 0, "today", "Wednesday", "Thursday", series3, course2);
-        Assignment as7 = new Assignment("PD1", 0, "today", "Thursday", "Friday", series4, course2);
-        Assignment as8 = new Assignment("PD2", 0, "today", "Thursday", "Friday", series4, course2);
+        Assignment as1 = new Assignment("PA1", 0, "today", "Monday", "Tuesday", false, series1, course1);
+        Assignment as2 = new Assignment("PA2", 0, "today", "Monday", "Tuesday", false, series1, course1);
+        Assignment as3 = new Assignment("PB1", 0, "today", "Tuesday", "Wednesday", false, series2, course1);
+        Assignment as4 = new Assignment("PB2", 0, "today", "Tuesday", "Wednesday", false, series2, course1);
+        Assignment as5 = new Assignment("PC1", 0, "today", "Wednesday", "Thursday", false, series3, course2);
+        Assignment as6 = new Assignment("PC2", 0, "today", "Wednesday", "Thursday", false, series3, course2);
+        Assignment as7 = new Assignment("PD1", 0, "today", "Thursday", "Friday", false, series4, course2);
+        Assignment as8 = new Assignment("PD2", 0, "today", "Thursday", "Friday", false, series4, course2);
 
 
         series1.addAssignment(as1); series1.addAssignment(as2); series2.addAssignment(as3); series2.addAssignment(as4);
@@ -155,12 +156,13 @@ public class BackendTest {
         assertEquals(model.getSeries().size(), listS.size());
         assertEquals(model.getSeries().toString(), listS.toString());
 
+        model.setAssignmentDoneStatus(as1, true);
+        assertTrue(as1.isDone());
+        assertTrue(series1.getAssignments().get(0).isDone());
+
         model.deleteAssignment(as8);
         series4.getAssignments().remove(as8);
-        listA.remove(as8);
-        model.deleteAssignment(as8);
-        series4.getAssignments().remove(as8);
-        course2.getAssignments().remove(as8);  // ← Add this!
+        course2.getAssignments().remove(as8);
         listA.remove(as8);
 
         assertEquals(model.getAssignments().size(), listA.size());

@@ -4,6 +4,7 @@ import edu.ucsd.studentclock.model.Model;
 import edu.ucsd.studentclock.view.AddAssignView;
 import edu.ucsd.studentclock.view.AddCourseView;
 import edu.ucsd.studentclock.view.AddSeriesView;
+import edu.ucsd.studentclock.view.AssignmentView;
 import edu.ucsd.studentclock.view.FullView;
 import javafx.stage.Stage;
 import edu.ucsd.studentclock.model.Course;
@@ -97,7 +98,15 @@ public class FullViewPresenter extends AbstractPresenter<FullView> {
             System.out.println("Course: " + course.getName() +
                              " has " + course.getSeries().size() + " series and " +
                              course.getAssignments().size() + " assignments");
-            this.view.addCoursePaneWithSeries(course);
+            this.view.addCoursePaneWithSeries(course, (assignment) -> {
+                String dummyProgress = "2 / 10 hours done";
+                String dummyStatus = "30% behind";
+                AssignmentView assignmentView = new AssignmentView(assignment.getName(), assignment.getEndDate(), dummyProgress, dummyStatus);
+                // assignmentView.setCheckedStatus(assignment.isDone());
+                new AssignmentPresenter(model, assignmentView, assignment);
+
+                return assignmentView;
+            });
         }
     }
 }
