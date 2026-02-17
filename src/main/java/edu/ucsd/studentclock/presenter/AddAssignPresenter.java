@@ -45,8 +45,17 @@ public class AddAssignPresenter extends AbstractPresenter<AddAssignView> {
 
             Integer seriesId = view.getSelectedSeriesId();
             Series series = view.getSelectedSeries();
-            Assignment newAssign = new Assignment(view.getAssignName(), 0, startDate, dueDate, null, false, 
-            series, course, view.getEstimatedHours());            if (!model.addAssignment(newAssign, seriesId, course.getId())) {
+
+
+            Assignment newAssign = new Assignment(view.getAssignName(), 0, startDate, dueDate, null, false, series, course, view.getEstimatedHours());  
+            
+            if (series != null) {
+                int lateDays = series.getLateDays();
+                newAssign.setLateDays(lateDays);
+            }
+
+
+            if (!model.addAssignment(newAssign, seriesId, course.getId())) {
                 System.out.println("Error adding course: Course " + view.getAssignName() + " already exists");
                 view.showErrorMsg();
             }
@@ -83,6 +92,7 @@ public class AddAssignPresenter extends AbstractPresenter<AddAssignView> {
         // TODO: get data from Model
         
     }
+
 
     public void setOnAdd(Runnable action) {
         this.onAdd = action;

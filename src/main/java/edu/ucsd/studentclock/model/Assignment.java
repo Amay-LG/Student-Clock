@@ -1,5 +1,8 @@
 package edu.ucsd.studentclock.model;
 
+import java.time.Instant;
+import java.time.temporal.ChronoUnit;
+
 public class Assignment {
     private String name;
     private int id;
@@ -19,16 +22,16 @@ public class Assignment {
       int id,
       String startDate,
       String endDate,
-      String lateDate,
+      String late_date,
       boolean isDone,
       Series series,
       Course course,
-      int estimatedHours){  // ← Add this parameter
+      int estimatedHours){ 
             this.name = name;
             this.id = id;
             this.startDate = startDate;
             this.endDate = endDate;
-            this.lateDate = lateDate;
+            this.lateDate = late_date;
             this.isDone = isDone;
             this.series = series;
             this.course = course;
@@ -42,7 +45,7 @@ public class Assignment {
       String name,
       String startDate,
       String endDate,
-      String lateDate,
+      String late_date,
       boolean isDone,
       Series series,
       Course course,
@@ -51,12 +54,11 @@ public class Assignment {
             this.id = 0;
             this.startDate = startDate;
             this.endDate = endDate;
-            this.lateDate = lateDate;
+            this.lateDate = late_date;
             this.isDone = isDone;
             this.series = series;
             this.course = course;
             this.estimatedHours = estimatedHours;
-
     }
 
     public void addMinutes(double minutes) {
@@ -73,6 +75,20 @@ public class Assignment {
 
     public int getRemainingMinutes() {
         return (int)(totalMinutesWorked % 60);
+    }
+
+    public void setLateDays(int lateDays) {
+
+        if (lateDays <= 0) {
+            this.lateDate = null; 
+            return; 
+        } 
+
+        String endDate = getEndDate();
+        Instant date;
+        if (!endDate.endsWith("Z")) endDate = endDate + "Z";
+        date = Instant.parse(endDate);
+        this.lateDate = date.plus(lateDays, ChronoUnit.DAYS).toString();
     }
 
     public String getName() {

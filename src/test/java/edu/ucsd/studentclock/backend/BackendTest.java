@@ -24,7 +24,7 @@ public class BackendTest {
     void setup() {
         course = new Course("CSE 140", 0);
         assignment = new Assignment("Midterm", 0, "2026-02-16T09:00:00", "2026-02-20T23:59:00", "2026-02-22T23:59:00", false, null, course, 10);
-        series = new Series("Quiz", 0, course);
+        series = new Series("Quiz", 0, course, 0);
 
         dataSource = new SQLDataSource();
         repo = new Repository(dataSource);
@@ -95,12 +95,12 @@ public class BackendTest {
         ArrayList<Course> listC = new ArrayList<Course>();
 
         Course course1 = new Course("CSE 110", 0);
-        Course course2 = new Course("CSE 112", 0); // TODO: doesnt handle duplicate names
+        Course course2 = new Course("CSE 112", 0); 
 
-        Series series1 = new Series("PA", 0, course1);
-        Series series2 = new Series("PB", 0, course1);
-        Series series3 = new Series("PC", 0, course2);
-        Series series4 = new Series("PD", 0, course2);
+        Series series1 = new Series("PA", 0, course1, 0);
+        Series series2 = new Series("PB", 0, course1, 0);
+        Series series3 = new Series("PC", 0, course2, 0);
+        Series series4 = new Series("PD", 0, course2, 0);
 
         Assignment as1 = new Assignment("PA1", 0, "2026-02-16T09:00:00", "2026-02-20T23:59:00", "2026-02-22T23:59:00", false, series1, course1, 10);
         Assignment as2 = new Assignment("PA2", 0, "2026-02-16T09:00:00", "2026-02-20T23:59:00", "2026-02-22T23:59:00", false, series1, course1, 10);

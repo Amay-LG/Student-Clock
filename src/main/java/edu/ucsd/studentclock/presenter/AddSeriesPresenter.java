@@ -23,7 +23,7 @@ public class AddSeriesPresenter extends AbstractPresenter<AddSeriesView> {
             if (course == null) {
                 return;
             }
-            Series newSeries = new Series(view.getSeriesName(), 0, course);
+            Series newSeries = new Series(view.getSeriesName(), 0, course, view.getLateDays());
             model.addSeries(newSeries, course.getId());
             view.hide();
             if (onAdd != null) { onAdd.run(); }

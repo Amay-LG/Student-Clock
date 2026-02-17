@@ -22,6 +22,7 @@ public class SQLDataSource implements IDataSource {
                                      + "id INTEGER PRIMARY KEY AUTOINCREMENT, "
                                      + "name TEXT NOT NULL, "
                                      + "course_id INTEGER NOT NULL, "
+                                     + "late_days INTEGER DEFAULT 0, "
                                      + "FOREIGN KEY(course_id) REFERENCES courses(id) ON DELETE CASCADE, "
                                      + "UNIQUE(name, course_id)"
                                  + ");";
@@ -154,8 +155,9 @@ public class SQLDataSource implements IDataSource {
                 while (resultSet.next()) {
                     String name = resultSet.getString("name");
                     int id = resultSet.getInt("id");
+                    int late_date = resultSet.getInt("late_days");
 
-                    Series series = new Series(name, id, course);
+                    Series series = new Series(name, id, course, late_date);
                     series.setAssignments(getAssignmentsBySeriesId(series, course, connection));
 
                     seriesList.add(series);
@@ -246,8 +248,9 @@ public class SQLDataSource implements IDataSource {
                 String name = resultSet.getString("name");
                 int id = resultSet.getInt("id");
                 Course course = getShallowCourseById(resultSet.getInt("course_id"), connection);
+                int late_date = resultSet.getInt("late_days");
 
-                Series series = new Series(name, id, course);
+                Series series = new Series(name, id, course, late_date);
                 series.setAssignments(getAssignmentsBySeriesId(series, course, connection));
 
                 seriesList.add(series);
@@ -279,8 +282,9 @@ public class SQLDataSource implements IDataSource {
                 if (resultSet.next()) {
                     String name = resultSet.getString("name");
                     Course course = getShallowCourseById(resultSet.getInt("course_id"), connection);
+                    int late_days = resultSet.getInt("late_days");
 
-                    Series series = new Series(name, id, course);
+                    Series series = new Series(name, id, course, late_days);
                     series.setAssignments(getAssignmentsBySeriesId(series, course, connection));
 
                     return series;
@@ -301,8 +305,9 @@ public class SQLDataSource implements IDataSource {
                 if (resultSet.next()) {
                     String name = resultSet.getString("name");
                     Course course = getShallowCourseById(resultSet.getInt("course_id"), connection);
+                    int late_days = resultSet.getInt("late_days");
 
-                    return new Series(name, id, course);
+                    return new Series(name, id, course, late_days);
                 }
             }
         }
@@ -341,12 +346,13 @@ public class SQLDataSource implements IDataSource {
     }
 
     public int addSeries(Series series, int courseId) {
-        String query = "INSERT INTO series(name, course_id) VALUES(?, ?);";
+        String query = "INSERT INTO series(name, course_id, late_days) VALUES(?, ?, ?);";
 
         try (Connection connection = DriverManager.getConnection(url);
              PreparedStatement preparedStatement = connection.prepareStatement(query)) {
             preparedStatement.setString(1, series.getName());
             preparedStatement.setInt(2, courseId);
+            preparedStatement.setInt(3, series.getLateDays());
             int affectedRows = preparedStatement.executeUpdate();
 
             if (affectedRows > 0) {
@@ -429,8 +435,7 @@ public class SQLDataSource implements IDataSource {
                     Series series = (!resultSet.wasNull()) ? getShallowSeriesById(seriesId, connection) : null;
                     Course course = getShallowCourseById(resultSet.getInt("course_id"), connection);
 
-                    Assignment assignment = new Assignment(name, id, startDate, endDate, lateDate, isDone, series,  
-                    course, estimatedHours);
+                    Assignment assignment = new Assignment(name, id, startDate, endDate, lateDate, isDone, series, course, estimatedHours);
                     // Load total minutes worked from time_entries table
                     double totalMinutes = getTotalMinutesWorked(id, connection);
                     assignment.addMinutes(totalMinutes);

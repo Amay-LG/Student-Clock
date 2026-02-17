@@ -30,7 +30,7 @@ public class AssignmentDoneStatusTest {
         model.clearData();
 
         course = new Course("CSE 110", 0);
-        series = new Series("Programming Assignments", 0, course);
+        series = new Series("Programming Assignments", 0, course, 0);
 
         model.addCourse(course);
         model.addSeries(series, course);
