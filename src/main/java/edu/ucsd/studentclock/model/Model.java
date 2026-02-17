@@ -1,36 +1,28 @@
 package edu.ucsd.studentclock.model;
 
+import edu.ucsd.studentclock.repository.Repository;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
-
-import edu.ucsd.studentclock.repository.*;
+import java.time.Instant;
+import java.time.temporal.ChronoUnit;
 
 public class Model {
     private Repository repo;
     
-    public Model(Repository repo){
+    public Model(Repository repo) {
         this.repo = repo;
     }
 
-
     public boolean addCourse(Course course) {
-        // Check if course name already exists
-        List<Course> courses = repo.getCourses();
-        boolean found = false;
-        if (courses != null) {
-            for (Course c : courses) {
-                if (c.getName().equals(course.getName())) {
-                    found = true;
-                    break;
-                }
-            }
+        int newId = repo.addCourse(course);
+
+        if (newId == -1) {
+            return false;
         }
-        if (!found) {
-            course.setId(repo.addCourse(course));
-            return true;
-        }
-        return false;
+
+        course.setId(newId);
+        return true;
     }
 
     public Course getCourseById(int id) {
@@ -41,14 +33,18 @@ public class Model {
         return repo.getCourses();
     }
 
-
     public void deleteCourse(Course course) {
         repo.deleteCourse(course.getId());
     }
 
+    private Instant parseDate(String date) {
+        if (!date.endsWith("Z")) date = date + "Z";
+        return Instant.parse(date);
+    }
+
     public boolean validateAssignmentDate(Assignment assignment) {
-        LocalDateTime start = LocalDateTime.parse(assignment.getStartDate());
-        LocalDateTime end = LocalDateTime.parse(assignment.getEndDate());
+        Instant start = parseDate(assignment.getStartDate());
+        Instant end = parseDate(assignment.getEndDate());
 
         return start.isBefore(end);
     }
@@ -57,17 +53,31 @@ public class Model {
         if (!validateAssignmentDate(assignment)) {
             return false;
         }
+
         int newId = repo.addAssignment(assignment, seriesId, courseId);
+        
         if (newId == -1) {
-            return false;  // failed to add (probably duplicate)
+            return false;
         }
-        assignment.setId(newId);  // set the ID on success
+
+        assignment.setId(newId);
         return true;
     }
 
+    public int getWeeklyHours() {
+        return repo.getWeeklyHours();
+    }
+
+    public void setWeeklyHours(int hours) {
+        repo.setWeeklyHours(hours);
+    }
     public void addAssignment(Assignment assignment, Series series, Course course) {
         assignment.setId(repo.addAssignment(assignment, series.getId(), course.getId()));
         course.addAssignment(assignment);  // ← Add this line!
+    }
+
+    public Assignment getAssignmentById(int assignId){
+        return repo.getAssignmentById(assignId);
     }
 
     public List<Assignment> getAssignments() {
@@ -76,14 +86,19 @@ public class Model {
 
     public boolean addSeries(Series series, int courseId) {
         int newId = repo.addSeries(series, courseId);
+
         if (newId == -1) {
-            return false;  // Failed to add (probably duplicate)
+            return false;
         }
+
         series.setId(newId);
         return true;
     }
 
-    
+    public void setAssignmentDoneStatus(Assignment assignment, boolean isDone) {
+        assignment.setDoneStatus(isDone);
+        repo.updateAssignmentDoneStatus(assignment.getId(), isDone);
+    }
 
     public void deleteAssignment(Assignment assignment) {
         repo.deleteAssignment(assignment.getId());
@@ -91,9 +106,11 @@ public class Model {
 
     public boolean addSeries(Series series, Course course) {
         int newId = repo.addSeries(series, course.getId());
+
         if (newId == -1) {
-            return false;  // Failed to add (probably duplicate)
+            return false;
         }
+
         series.setId(newId);
         return true;
     }
@@ -105,7 +122,6 @@ public class Model {
     public void deleteSeries(Series series) {
         repo.deleteSeries(series.getId());
     }
-
 
     //TODO: 
     public int studyHrsRemaining() {
@@ -120,6 +136,54 @@ public class Model {
     public void clearData() {
         repo.clearData();
     }
+
+    public void addTimeEntry(TimeEntry entry) {
+        System.out.print("Adding entry: " + entry.getDurationMins() + " for assignment, " + entry.getAssignment().getName());
+        repo.addTimeEntry(entry);
+        Assignment assignment = entry.getAssignment();
+        assignment.addMinutes(entry.getDurationMins());
+
+    }
+
+    public List<TimeEntry> getTimeEntriesByAssignment(int assignmentId) {
+        return repo.getTimeEntriesByAssignment(assignmentId);
+    }
+
+
+    private long subtractDate(String endDate, String startDate){
+        Instant end = parseDate(endDate);
+        Instant start = parseDate(startDate);
+
+        return ChronoUnit.DAYS.between(end, start);
+    }
+
+    //This is the main logic, the missing methods are not yet implemented
+    public double getPriority(Assignment assignment){
+        String currDate = Instant.now().toString();
+        if(subtractDate(currDate, assignment.getStartDate()) > 0){            
+            return Double.NEGATIVE_INFINITY;
+        } 
+        else if ((subtractDate(currDate, assignment.getEndDate()) > 0) &&
+            assignment.getLateDate() != null &&
+            subtractDate(assignment.getLateDate(), currDate) >= 0) {
+            return Double.POSITIVE_INFINITY;
+        }
+        else {
+            int totalHrs = assignment.getEstimatedHours();
+            int hrsStudied = assignment.getTotalHoursWorked();
+            long daysToComplete = subtractDate(assignment.getStartDate(), assignment.getEndDate());
+            if (daysToComplete == 0) {
+                return Double.POSITIVE_INFINITY; // Same-day assignment, treat as highest priority
+            }
+
+            double daysElapsed = subtractDate(assignment.getStartDate(), currDate);
+            double expectedHrsCompleted = (double) totalHrs * daysElapsed / daysToComplete;
+
+            return (expectedHrsCompleted - hrsStudied);
+        }
+    }
+
+
     /*
      * I was thinking of adding a few more methods
      * 

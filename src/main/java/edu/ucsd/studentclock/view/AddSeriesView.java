@@ -106,8 +106,12 @@ public class AddSeriesView extends GridPane {
         return txtSeriesName.getText();
     }
 
-    public String getLateDays() {
-        return txtLateDays.getText();
+    public int getLateDays() {
+        try {
+            return Integer.parseInt(txtLateDays.getText());
+        } catch (NumberFormatException e) {
+            return 0;
+        }
     }
 
     public void eraseText() {

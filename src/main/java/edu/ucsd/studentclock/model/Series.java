@@ -8,23 +8,26 @@ public class Series {
     private int id;
     private List<Assignment> assignmentList;
     private Course course;
+    private int lateDays;
 
-    public Series(String name, int id, Course course){
+    public Series(String name, int id, Course course, int lateDays){
         this.name = name;
         this.id = id;
         this.course = course;
+        this.lateDays = lateDays;
 
         assignmentList = new ArrayList<Assignment>();
     }
 
 
-    public Series(String name, Course course){
+    public Series(String name, Course course, int lateDays){
         this.name = name;
         this.id = 0;
         this.course = course;
+        this.lateDays = lateDays;
 
         assignmentList = new ArrayList<Assignment>();
-    
+
     }
 
     public void setAssignments(List<Assignment> input) {
@@ -37,6 +40,10 @@ public class Series {
 
     public List<Assignment> getAssignments() {
         return assignmentList;
+    }
+
+    public int getLateDays() {
+        return this.lateDays;
     }
 
 

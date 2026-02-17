@@ -23,8 +23,8 @@ public class BackendTest {
     @BeforeEach
     void setup() {
         course = new Course("CSE 140", 0);
-        assignment = new Assignment("Midterm", 0, "today", "Monday", "Tuesday", null, course);
-        series = new Series("Quiz", 0, course);
+        assignment = new Assignment("Midterm", 0, "2026-02-16T09:00:00", "2026-02-20T23:59:00", "2026-02-22T23:59:00", false, null, course, 10);
+        series = new Series("Quiz", 0, course, 0);
 
         dataSource = new SQLDataSource();
         repo = new Repository(dataSource);
@@ -38,9 +38,10 @@ public class BackendTest {
     void testInitandGetAssignment(){
         assertEquals(assignment.getCourse(), course);
         assertEquals(assignment.getId(), 0);
-        assertEquals(assignment.getStartDate(), "today");
-        assertEquals(assignment.getEndDate(), "Monday");
-        assertEquals(assignment.getLateDate(), "Tuesday");
+        assertEquals(assignment.getStartDate(), "2026-02-16T09:00:00");
+        assertEquals(assignment.getEndDate(), "2026-02-20T23:59:00");
+        assertEquals(assignment.getLateDate(), "2026-02-22T23:59:00");
+        assertFalse(assignment.isDone());
         assertNull(assignment.getSeries());
     }
 
@@ -60,7 +61,7 @@ public class BackendTest {
     @Test
     @DisplayName("Test Series functionality")
     void seriesTest(){
-        Assignment ass2 = new Assignment("HW", 0, "yday", "tmrw", "next week", series, course);
+        Assignment ass2 = new Assignment("HW", 0, "2026-02-15T09:00:00", "2026-02-17T23:59:00", "2026-02-19T23:59:00", false, series, course, 10);
         ArrayList<Assignment> list = new ArrayList<Assignment>();
 
         assertEquals(series.getName(), "Quiz");
@@ -94,21 +95,21 @@ public class BackendTest {
         ArrayList<Course> listC = new ArrayList<Course>();
 
         Course course1 = new Course("CSE 110", 0);
-        Course course2 = new Course("CSE 112", 0); // TODO: doesnt handle duplicate names
+        Course course2 = new Course("CSE 112", 0); 
 
-        Series series1 = new Series("PA", 0, course1);
-        Series series2 = new Series("PB", 0, course1);
-        Series series3 = new Series("PC", 0, course2);
-        Series series4 = new Series("PD", 0, course2);
+        Series series1 = new Series("PA", 0, course1, 0);
+        Series series2 = new Series("PB", 0, course1, 0);
+        Series series3 = new Series("PC", 0, course2, 0);
+        Series series4 = new Series("PD", 0, course2, 0);
 
-        Assignment as1 = new Assignment("PA1", 0, "today", "Monday", "Tuesday", series1, course1);
-        Assignment as2 = new Assignment("PA2", 0, "today", "Monday", "Tuesday", series1, course1);
-        Assignment as3 = new Assignment("PB1", 0, "today", "Tuesday", "Wednesday", series2, course1);
-        Assignment as4 = new Assignment("PB2", 0, "today", "Tuesday", "Wednesday", series2, course1);
-        Assignment as5 = new Assignment("PC1", 0, "today", "Wednesday", "Thursday", series3, course2);
-        Assignment as6 = new Assignment("PC2", 0, "today", "Wednesday", "Thursday", series3, course2);
-        Assignment as7 = new Assignment("PD1", 0, "today", "Thursday", "Friday", series4, course2);
-        Assignment as8 = new Assignment("PD2", 0, "today", "Thursday", "Friday", series4, course2);
+        Assignment as1 = new Assignment("PA1", 0, "2026-02-16T09:00:00", "2026-02-20T23:59:00", "2026-02-22T23:59:00", false, series1, course1, 10);
+        Assignment as2 = new Assignment("PA2", 0, "2026-02-16T09:00:00", "2026-02-20T23:59:00", "2026-02-22T23:59:00", false, series1, course1, 10);
+        Assignment as3 = new Assignment("PB1", 0, "2026-02-16T09:00:00", "2026-02-23T23:59:00", "2026-02-25T23:59:00", false, series2, course1, 10);
+        Assignment as4 = new Assignment("PB2", 0, "2026-02-16T09:00:00", "2026-02-23T23:59:00", "2026-02-25T23:59:00", false, series2, course1, 10);
+        Assignment as5 = new Assignment("PC1", 0, "2026-02-16T09:00:00", "2026-02-26T23:59:00", "2026-02-28T23:59:00", false, series3, course2, 10);
+        Assignment as6 = new Assignment("PC2", 0, "2026-02-16T09:00:00", "2026-02-26T23:59:00", "2026-02-28T23:59:00", false, series3, course2, 10);
+        Assignment as7 = new Assignment("PD1", 0, "2026-02-16T09:00:00", "2026-03-01T23:59:00", "2026-03-03T23:59:00", false, series4, course2, 10);
+        Assignment as8 = new Assignment("PD2", 0, "2026-02-16T09:00:00", "2026-03-01T23:59:00", "2026-03-03T23:59:00", false, series4, course2, 10);
 
 
         series1.addAssignment(as1); series1.addAssignment(as2); series2.addAssignment(as3); series2.addAssignment(as4);
@@ -155,12 +156,13 @@ public class BackendTest {
         assertEquals(model.getSeries().size(), listS.size());
         assertEquals(model.getSeries().toString(), listS.toString());
 
+        model.setAssignmentDoneStatus(as1, true);
+        assertTrue(as1.isDone());
+        assertTrue(series1.getAssignments().get(0).isDone());
+
         model.deleteAssignment(as8);
         series4.getAssignments().remove(as8);
-        listA.remove(as8);
-        model.deleteAssignment(as8);
-        series4.getAssignments().remove(as8);
-        course2.getAssignments().remove(as8);  // ← Add this!
+        course2.getAssignments().remove(as8);
         listA.remove(as8);
 
         assertEquals(model.getAssignments().size(), listA.size());
@@ -175,8 +177,8 @@ public class BackendTest {
         listS.remove(series3);
         listA.remove(as5);
         listA.remove(as6);
-        course2.getAssignments().remove(as5);  
-        course2.getAssignments().remove(as6);  
+        course2.getAssignments().remove(as5);
+        course2.getAssignments().remove(as6);
         assertEquals(model.getAssignments().size(), listA.size());
 
         assertEquals(model.getAssignments().size(), listA.size());

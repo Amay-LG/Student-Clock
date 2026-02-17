@@ -13,7 +13,7 @@ public abstract class AbstractPresenter<V extends Region> {
     public AbstractPresenter(Model model, V view2) {
         this.model = model;
         this.view = view2;
-        this.scene = new Scene(view2, 500, 600);
+        this.scene = new Scene(view2, 800, 600);
     }
 
     public abstract String getViewTitle();

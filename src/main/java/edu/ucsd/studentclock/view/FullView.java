@@ -18,7 +18,9 @@ import edu.ucsd.studentclock.model.Assignment;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.function.Consumer;
 import java.util.stream.Collectors;
+import java.util.function.Function;
 
 public class FullView extends BorderPane {
     private Button switchButton;
@@ -26,19 +28,20 @@ public class FullView extends BorderPane {
     private Button addAssignmentBtn;
     private Button addSeriesBtn;
     private VBox coursesContainer;
+    private Consumer<AssignmentView> onAssignmentCreated;
+
 
     public FullView() {
         HBox headerBox = new HBox(10);
         headerBox.setAlignment(Pos.CENTER);
         headerBox.setPadding(new Insets(20));
 
-        switchButton = new Button("Switch Views");
+        switchButton = new Button("Show Priority");
         addCoursesBtn = new Button("Add Course");
         addAssignmentBtn = new Button("Add Assignment");
         addSeriesBtn = new Button("Add Series");
 
-        headerBox.getChildren().addAll(addCoursesBtn, addAssignmentBtn, addSeriesBtn);
-        
+        headerBox.getChildren().addAll(addCoursesBtn, addAssignmentBtn, addSeriesBtn, switchButton);
 
         this.setTop(headerBox);
 
@@ -79,7 +82,7 @@ public class FullView extends BorderPane {
         coursesContainer.getChildren().add(coursePane);
     }
 
-    public void addCoursePaneWithSeries(Course course) {
+    public void addCoursePaneWithSeries(Course course, Function<Assignment, AssignmentView> viewFactory) {
         VBox courseContent = new VBox(10);
         courseContent.setPadding(new Insets(10));
 
@@ -102,11 +105,14 @@ public class FullView extends BorderPane {
 
             VBox assignmentsBox = new VBox(3);
             //dummy (temp)
-            String dummyProgress = "2 / 10 hours done";
-            String dummyStatus = "30% behind";
+            // String dummyProgress = "2 / 10 hours done";
+            // String dummyStatus = "30% behind";
             assignmentsBox.setPadding(new Insets(0, 0, 0, 20));
             for (Assignment assignment : seriesAssignments) {
-                AssignmentView assignmentSeriesView = new AssignmentView(assignment.getName(), assignment.getEndDate(), dummyProgress, dummyStatus);
+                // AssignmentView assignmentSeriesView = new AssignmentView(assignment.getName(), assignment.getEndDate(), dummyProgress, dummyStatus);
+                AssignmentView assignmentSeriesView = viewFactory.apply(assignment);
+
+
                 assignmentsBox.getChildren().add(assignmentSeriesView);
             }
 
@@ -130,10 +136,14 @@ public class FullView extends BorderPane {
             VBox assignmentsBox = new VBox(3);
             assignmentsBox.setPadding(new Insets(0, 0, 0, 20));
             //dummy (temp)
-            String dummyProgress = "2 / 10 hours done";
-            String dummyStatus = "30% behind";
+
+            // String dummyProgress = "2 / 10 hours done";
+            // String dummyStatus = "30% behind";
             for (Assignment assignment : standaloneAssignments) {
-                AssignmentView assignmentView = new AssignmentView(assignment.getName(), assignment.getEndDate(), dummyProgress, dummyStatus);
+                // AssignmentView assignmentView = new AssignmentView(assignment.getName(), assignment.getEndDate(), dummyProgress, dummyStatus);
+                AssignmentView assignmentView = viewFactory.apply(assignment);
+
+
                 assignmentsBox.getChildren().add(assignmentView);
             }
 
@@ -144,5 +154,9 @@ public class FullView extends BorderPane {
         TitledPane coursePane = new TitledPane(course.getName(), courseContent);
         coursePane.setExpanded(true);
         coursesContainer.getChildren().add(coursePane);
+    }
+
+    public void setOnAssignmentCreated(Consumer<AssignmentView> handler) {
+        this.onAssignmentCreated = handler;
     }
 }

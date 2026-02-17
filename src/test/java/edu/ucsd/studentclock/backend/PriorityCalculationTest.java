@@ -1,0 +1,160 @@
+package edu.ucsd.studentclock.backend;
+
+import edu.ucsd.studentclock.model.*;
+import edu.ucsd.studentclock.repository.Repository;
+import edu.ucsd.studentclock.datasource.SQLDataSource;
+
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.DisplayName;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+import java.time.LocalDateTime;
+
+// NOTE: Tests marked with (*) assume today is 2026-02-16.
+// The in-progress date range is 2026-02-06 to 2026-02-26 (10 days elapsed, 20 total).
+
+public class PriorityCalculationTest {
+    private Course course;
+    private SQLDataSource dataSource;
+    private Repository repo;
+    private Model model;
+
+    // Assignment in progress: started 10 days ago, due 10 days from now (as of 2026-02-16)
+    private static final String START_IN_PROGRESS = "2026-02-06T00:00:00";
+    private static final String END_IN_PROGRESS   = "2026-02-26T00:00:00";
+
+    // Assignment not started: start date in the future
+    private static final String START_FUTURE = "2026-02-20T00:00:00";
+    private static final String END_FUTURE   = "2026-02-28T00:00:00";
+
+    // Assignment past due: both start and end in the past
+    private static final String START_PAST_DUE = "2026-02-03T00:00:00";
+    private static final String END_PAST_DUE   = "2026-02-09T00:00:00";
+
+    @BeforeEach
+    void setup() {
+        dataSource = new SQLDataSource();
+        repo = new Repository(dataSource);
+        model = new Model(repo);
+        model.clearData();
+
+        course = new Course("CSE 110", 0);
+        model.addCourse(course);
+    }
+
+    private Assignment makeAssignment(String start, String end, String lateDate, int estimatedHours) {
+        Assignment a = new Assignment(
+            "Test Assignment", 0,
+            start, end, lateDate,
+            false, null, course, estimatedHours
+        );
+        model.addAssignment(a, (Integer) null, course.getId());
+        return a;
+    }
+
+    // ==========================================
+    // 1. BOUNDARY CASES
+    // ==========================================
+
+    @Test
+    @DisplayName("Assignment not yet started returns NEGATIVE_INFINITY")
+    void testNotStartedReturnsNegativeInfinity() {
+        Assignment a = makeAssignment(START_FUTURE, END_FUTURE, null, 10);
+        assertEquals(Double.NEGATIVE_INFINITY, model.getPriority(a));
+    }
+
+    @Test
+    @DisplayName("Same-day assignment (start == end) returns POSITIVE_INFINITY")
+    void testSameDayReturnsPositiveInfinity() {
+        // daysToComplete = 0 → immediate POSITIVE_INFINITY
+        Assignment a = makeAssignment("2026-02-16T00:00:00", "2026-02-16T00:00:00", null, 10);
+        assertEquals(Double.POSITIVE_INFINITY, model.getPriority(a));
+    }
+
+    @Test
+    @DisplayName("Null lateDate on in-progress assignment does not throw")
+    void testNullLateDateDoesNotCrash() {
+        Assignment a = makeAssignment(START_IN_PROGRESS, END_IN_PROGRESS, null, 10);
+        assertDoesNotThrow(() -> model.getPriority(a));
+    }
+
+    // ==========================================
+    // 2. IN-PROGRESS TESTS (*)
+    // ==========================================
+
+    @Test
+    @DisplayName("(*) In-progress assignment with no hours logged returns positive priority value")
+    void testInProgressNoHoursLoggedIsPositive() {
+        Assignment a = makeAssignment(START_IN_PROGRESS, END_IN_PROGRESS, null, 10);
+        double priority = model.getPriority(a);
+        assertTrue(priority > 0, "Expected to be behind schedule with no hours logged");
+    }
+
+    @Test
+    @DisplayName("(*) In-progress assignment halfway through with no hours: priority between 4.5 and 6.5")
+    void testInProgressHalfwayNoHoursExpectedValue() {
+        // daysElapsed ≈ 10-11 (timezone variance), daysToComplete=20, estimatedHours=10
+        // → expectedCompleted ≈ 5.0-5.5, allow ±1 for timezone offset
+        Assignment a = makeAssignment(START_IN_PROGRESS, END_IN_PROGRESS, null, 10);
+        double priority = model.getPriority(a);
+        assertTrue(priority >= 4.5 && priority <= 6.5,
+            "Expected priority around 5.0 (±1 for timezone), got: " + priority);
+    }
+
+    @Test
+    @DisplayName("(*) In-progress assignment close to on track returns near-zero priority")
+    void testInProgressOnTrackReturnsNearZero() {
+        // Log 6 hours (360 mins) to cover both daysElapsed=10 (expected 5h) and daysElapsed=11 (expected 5.5h)
+        // getTotalHoursWorked() truncates, so result should be ≤ 1.0 off from zero
+        Assignment a = makeAssignment(START_IN_PROGRESS, END_IN_PROGRESS, null, 10);
+        model.addTimeEntry(new TimeEntry(0, a, 360.0, LocalDateTime.now().toString(), 1, null, null));
+
+        assertTrue(model.getPriority(a) <= 0,
+            "Expected on-track or ahead after logging 6 hours halfway through a 10-hour assignment");
+    }
+
+    @Test
+    @DisplayName("(*) In-progress assignment ahead of schedule returns negative value")
+    void testInProgressAheadReturnsNegative() {
+        // Log more than expected (8h = 480 mins) → priorityValue = 5.0 - 8 = -3.0
+        Assignment a = makeAssignment(START_IN_PROGRESS, END_IN_PROGRESS, null, 10);
+        model.addTimeEntry(new TimeEntry(0, a, 480.0, LocalDateTime.now().toString(), 1, null, null));
+
+        assertTrue(model.getPriority(a) < 0, "Expected negative value when ahead of schedule");
+    }
+
+    @Test
+    @DisplayName("(*) Logging more hours reduces priority value")
+    void testLoggingHoursReducesPriority() {
+        Assignment a = makeAssignment(START_IN_PROGRESS, END_IN_PROGRESS, null, 10);
+        double beforeLogging = model.getPriority(a);
+
+        model.addTimeEntry(new TimeEntry(0, a, 120.0, LocalDateTime.now().toString(), 1, null, null));
+        double afterLogging = model.getPriority(a);
+
+        assertTrue(afterLogging < beforeLogging, "Priority should decrease after logging hours");
+    }
+
+    // ==========================================
+    // 3. PAST DUE TESTS
+    // ==========================================
+
+    @Test
+    @DisplayName("Past due assignment with no hours logged returns value greater than estimatedHours")
+    void testPastDueExceedsEstimatedHours() {
+        // daysElapsed > daysToComplete → expectedCompleted > totalHrs → priority > totalHrs
+        Assignment a = makeAssignment(START_PAST_DUE, END_PAST_DUE, null, 10);
+        double priority = model.getPriority(a);
+        assertTrue(priority > a.getEstimatedHours(),
+            "Past due assignment should be more than 100% behind");
+    }
+
+    @Test
+    @DisplayName("Past due assignment with null lateDate does not throw")
+    void testPastDueNullLateDateDoesNotCrash() {
+        Assignment a = makeAssignment(START_PAST_DUE, END_PAST_DUE, null, 10);
+        assertDoesNotThrow(() -> model.getPriority(a));
+    }
+}

@@ -1,5 +1,6 @@
 package edu.ucsd.studentclock.datasource;
 
+import edu.ucsd.studentclock.model.TimeEntry;
 import edu.ucsd.studentclock.model.Course;
 import edu.ucsd.studentclock.model.Series;
 import edu.ucsd.studentclock.model.Assignment;
@@ -7,8 +8,9 @@ import java.sql.*;
 import java.util.List;
 import java.util.ArrayList;
 
-public class SQLDataSource {
+public class SQLDataSource implements IDataSource {
     private final String url = "jdbc:sqlite:studentclock.db?foreign_keys=on";
+
 
     public SQLDataSource() {
         String createCoursesTable = "CREATE TABLE IF NOT EXISTS courses (" 
@@ -20,31 +22,54 @@ public class SQLDataSource {
                                      + "id INTEGER PRIMARY KEY AUTOINCREMENT, "
                                      + "name TEXT NOT NULL, "
                                      + "course_id INTEGER NOT NULL, "
+                                     + "late_days INTEGER DEFAULT 0, "
                                      + "FOREIGN KEY(course_id) REFERENCES courses(id) ON DELETE CASCADE, "
                                      + "UNIQUE(name, course_id)"
                                  + ");";
         
-        String createAssignmentsTable = "CREATE TABLE IF NOT EXISTS assignments ("
+  String createAssignmentsTable = "CREATE TABLE IF NOT EXISTS assignments ("
+                                    + "id INTEGER PRIMARY KEY AUTOINCREMENT, "
+                                    + "name TEXT NOT NULL, "
+                                    + "start_date TEXT NOT NULL, "
+                                    + "end_date TEXT NOT NULL, "
+                                    + "late_date TEXT, "
+                                    + "is_done INTEGER DEFAULT 0, "
+                                    + "estimated_hours INTEGER DEFAULT 10, "
+                                    + "series_id INTEGER, "
+                                    + "course_id INTEGER NOT NULL, "
+                                    + "FOREIGN KEY(series_id) REFERENCES series(id) ON DELETE CASCADE, "
+                                    + "FOREIGN KEY(course_id) REFERENCES courses(id) ON DELETE CASCADE"
+                                + ");";
+
+        String createWeeklyHoursTable = "CREATE TABLE IF NOT EXISTS study_time ("
+                                          + "weekly_hours INTEGER"
+                                          + ");";
+
+        // NOTE: startDate and endDate are nullable to accomodate manual time entries
+        String createTimeEntriesTable = "CREATE TABLE IF NOT EXISTS time_entries ("
                                           + "id INTEGER PRIMARY KEY AUTOINCREMENT, "
-                                          + "name TEXT NOT NULL, "
-                                          + "start_date TEXT NOT NULL, "
-                                          + "end_date TEXT NOT NULL, "
-                                          + "late_date TEXT, "
-                                          + "series_id INTEGER, "
-                                          + "course_id INTEGER NOT NULL, "
-                                          + "FOREIGN KEY(course_id) REFERENCES courses(id) ON DELETE CASCADE, "
-                                          + "FOREIGN KEY(series_id) REFERENCES series(id) ON DELETE CASCADE, "
-                                          + "UNIQUE(name, course_id)"
+                                          + "assignment_id INTEGER NOT NULL, "
+                                          + "duration_mins REAL NOT NULL, "
+                                          + "created_at TEXT NOT NULL, "
+                                          + "is_manual INTEGER NOT NULL, "
+                                          + "start_time TEXT, "
+                                          + "end_time TEXT, "
+                                          + "FOREIGN KEY(assignment_id) REFERENCES assignments(id) ON DELETE CASCADE"
                                       + ");";
+                                      
      
         try (Connection connection = DriverManager.getConnection(url);
              Statement statement = connection.createStatement()) {
             statement.execute(createCoursesTable);
             statement.execute(createSeriesTable);
             statement.execute(createAssignmentsTable);
+            statement.execute(createWeeklyHoursTable);
+            statement.execute(createTimeEntriesTable);
         } catch (SQLException e) {
             e.printStackTrace();
         }
+
+        addWeeklyHours();
     }
 
     public List<Course> getCourses() {
@@ -60,9 +85,7 @@ public class SQLDataSource {
 
                 Course course = new Course(name, id);
                 course.setSeries(getSeriesByCourse(course, connection));
-                List<Assignment> assignments = getAssignmentsByCourse(course, connection);
-                System.out.println("DEBUG: getAssignmentsByCourse for " + course.getName() + " returned " + assignments.size() + " assignments");
-                course.setAssignments(assignments);
+                course.setAssignments(getAssignmentsByCourse(course, connection));
 
                 courses.add(course);
             }
@@ -132,10 +155,10 @@ public class SQLDataSource {
                 while (resultSet.next()) {
                     String name = resultSet.getString("name");
                     int id = resultSet.getInt("id");
+                    int late_date = resultSet.getInt("late_days");
 
-                    Series series = new Series(name, id, course);
+                    Series series = new Series(name, id, course, late_date);
                     series.setAssignments(getAssignmentsBySeriesId(series, course, connection));
-
 
                     seriesList.add(series);
                 }
@@ -159,16 +182,17 @@ public class SQLDataSource {
                     String startDate = resultSet.getString("start_date");
                     String endDate = resultSet.getString("end_date");
                     String lateDate = resultSet.getString("late_date");
-
+                    boolean isDone = resultSet.getInt("is_done") == 1;
+                    int estimatedHours = resultSet.getInt("estimated_hours"); 
                     int seriesId = resultSet.getInt("series_id");
 
-                    // Look up the series object if series_id is not null
-                    Series series = null;
-                    if (!resultSet.wasNull()) {
-                        series = getSeriesById(seriesId);
-                    }
+                    Series series = getSeriesById(seriesId);
 
-                    Assignment assignment = new Assignment(name, id, startDate, endDate, lateDate, series, course);
+                    Assignment assignment = new Assignment(name, id, startDate, endDate, lateDate, isDone, series, course, estimatedHours);
+                    // Load total minutes worked from time_entries table
+                    double totalMinutes = getTotalMinutesWorked(id, connection);
+                    assignment.addMinutes(totalMinutes);
+
                     assignmentsList.add(assignment);
                 }
             }
@@ -199,16 +223,18 @@ public class SQLDataSource {
         return -1;
     }
 
-    public void deleteCourse(int id) {
+    public boolean deleteCourse(int id) {
         String query = "DELETE FROM courses WHERE id = ?;";
 
         try (Connection connection = DriverManager.getConnection(url);
              PreparedStatement preparedStatement = connection.prepareStatement(query)) {
             preparedStatement.setInt(1, id);
             preparedStatement.executeUpdate();
+            return true;
         } catch(SQLException e) {
             e.printStackTrace();
         }
+        return false;
     }
 
     public List<Series> getSeries() {
@@ -222,8 +248,9 @@ public class SQLDataSource {
                 String name = resultSet.getString("name");
                 int id = resultSet.getInt("id");
                 Course course = getShallowCourseById(resultSet.getInt("course_id"), connection);
+                int late_date = resultSet.getInt("late_days");
 
-                Series series = new Series(name, id, course);
+                Series series = new Series(name, id, course, late_date);
                 series.setAssignments(getAssignmentsBySeriesId(series, course, connection));
 
                 seriesList.add(series);
@@ -255,8 +282,9 @@ public class SQLDataSource {
                 if (resultSet.next()) {
                     String name = resultSet.getString("name");
                     Course course = getShallowCourseById(resultSet.getInt("course_id"), connection);
+                    int late_days = resultSet.getInt("late_days");
 
-                    Series series = new Series(name, id, course);
+                    Series series = new Series(name, id, course, late_days);
                     series.setAssignments(getAssignmentsBySeriesId(series, course, connection));
 
                     return series;
@@ -277,8 +305,9 @@ public class SQLDataSource {
                 if (resultSet.next()) {
                     String name = resultSet.getString("name");
                     Course course = getShallowCourseById(resultSet.getInt("course_id"), connection);
+                    int late_days = resultSet.getInt("late_days");
 
-                    return new Series(name, id, course);
+                    return new Series(name, id, course, late_days);
                 }
             }
         }
@@ -300,8 +329,14 @@ public class SQLDataSource {
                     String startDate = resultSet.getString("start_date");
                     String endDate = resultSet.getString("end_date");
                     String lateDate = resultSet.getString("late_date");
+                    boolean isDone = resultSet.getInt("is_done") == 1;
+                    int estimatedHours = resultSet.getInt("estimated_hours");
 
-                    Assignment assignment = new Assignment(name, id, startDate, endDate, lateDate, series, course);
+                    Assignment assignment = new Assignment(name, id, startDate, endDate, lateDate, isDone, series, course, estimatedHours);
+                    // Load total minutes worked from time_entries table
+                    double totalMinutes = getTotalMinutesWorked(id, connection);
+                    assignment.addMinutes(totalMinutes);
+
                     assignmentsList.add(assignment);
                 }
             }
@@ -311,13 +346,13 @@ public class SQLDataSource {
     }
 
     public int addSeries(Series series, int courseId) {
-
-        String query = "INSERT INTO series(name, course_id) VALUES(?, ?);";
+        String query = "INSERT INTO series(name, course_id, late_days) VALUES(?, ?, ?);";
 
         try (Connection connection = DriverManager.getConnection(url);
              PreparedStatement preparedStatement = connection.prepareStatement(query)) {
             preparedStatement.setString(1, series.getName());
             preparedStatement.setInt(2, courseId);
+            preparedStatement.setInt(3, series.getLateDays());
             int affectedRows = preparedStatement.executeUpdate();
 
             if (affectedRows > 0) {
@@ -334,16 +369,18 @@ public class SQLDataSource {
         return -1;
     }
     
-    public void deleteSeries(int id) {
+    public boolean deleteSeries(int id) {
         String query = "DELETE FROM series WHERE id = ?;";
 
         try (Connection connection = DriverManager.getConnection(url);
              PreparedStatement preparedStatement = connection.prepareStatement(query)) {
             preparedStatement.setInt(1, id);
             preparedStatement.executeUpdate();
+            return true;
         } catch(SQLException e) {
             e.printStackTrace();
         }
+        return false;
     }
 
     public List<Assignment> getAssignments() {
@@ -359,11 +396,16 @@ public class SQLDataSource {
                 String startDate = resultSet.getString("start_date");
                 String endDate = resultSet.getString("end_date");
                 String lateDate = resultSet.getString("late_date");
+                boolean isDone = resultSet.getInt("is_done") == 1;
+                int estimatedHours = resultSet.getInt("estimated_hours");
                 int seriesId = resultSet.getInt("series_id");
                 Series series = (!resultSet.wasNull()) ? getShallowSeriesById(seriesId, connection) : null;
                 Course course = getShallowCourseById(resultSet.getInt("course_id"), connection);
 
-                Assignment assignment = new Assignment(name, id, startDate, endDate, lateDate, series, course);
+                Assignment assignment = new Assignment(name, id, startDate, endDate, lateDate, isDone, series, course, estimatedHours);
+                // Load total minutes worked from time_entries table
+                double totalMinutes = getTotalMinutesWorked(id, connection);
+                assignment.addMinutes(totalMinutes);
 
                 assignments.add(assignment);
             }
@@ -387,11 +429,18 @@ public class SQLDataSource {
                     String startDate = resultSet.getString("start_date");
                     String endDate = resultSet.getString("end_date");
                     String lateDate = resultSet.getString("late_date");
+                    boolean isDone = resultSet.getInt("is_done") == 1;
+                    int estimatedHours = resultSet.getInt("estimated_hours");
                     int seriesId = resultSet.getInt("series_id");
                     Series series = (!resultSet.wasNull()) ? getShallowSeriesById(seriesId, connection) : null;
                     Course course = getShallowCourseById(resultSet.getInt("course_id"), connection);
 
-                    return new Assignment(name, id, startDate, endDate, lateDate, series, course);
+                    Assignment assignment = new Assignment(name, id, startDate, endDate, lateDate, isDone, series, course, estimatedHours);
+                    // Load total minutes worked from time_entries table
+                    double totalMinutes = getTotalMinutesWorked(id, connection);
+                    assignment.addMinutes(totalMinutes);
+
+                    return assignment;
                 }
             } catch (SQLException e) {
                 e.printStackTrace();
@@ -404,7 +453,9 @@ public class SQLDataSource {
     }
 
     public int addAssignment(Assignment assignment, Integer seriesId, int courseId) {
-        String query = "INSERT INTO assignments(name, start_date, end_date, late_date, series_id, course_id) VALUES(?, ?, ?, ?, ?, ?);";
+        System.out.println("DEBUG: addAssignment called with: " + assignment.getName() + ", seriesId=" + seriesId + ", courseId=" + courseId);
+
+        String query = "INSERT INTO assignments(name, start_date, end_date, late_date, is_done, estimated_hours, series_id, course_id) VALUES(?, ?, ?, ?, ?, ?, ?, ?);";
 
         try (Connection connection = DriverManager.getConnection(url);
              PreparedStatement preparedStatement = connection.prepareStatement(query)) {
@@ -420,18 +471,259 @@ public class SQLDataSource {
                 preparedStatement.setNull(4, Types.VARCHAR);
             }
 
+            preparedStatement.setInt(5, assignment.isDone() ? 1 : 0);
+
+            preparedStatement.setInt(6, assignment.getEstimatedHours());
+
             if (seriesId != null) {
-                preparedStatement.setInt(5, seriesId);
+                preparedStatement.setInt(7, seriesId);
             } else {
-                preparedStatement.setNull(5, Types.INTEGER);
+                preparedStatement.setNull(7, Types.INTEGER);
             }
 
-            preparedStatement.setInt(6, courseId);
+            preparedStatement.setInt(8, courseId);
             int affectedRows = preparedStatement.executeUpdate();
 
             if (affectedRows > 0) {
                 try (ResultSet generatedKeys = preparedStatement.getGeneratedKeys()) {
                     if (generatedKeys.next()) {
+                        int id = generatedKeys.getInt(1);
+                        System.out.println("DEBUG: Assignment inserted successfully with ID: " + id);
+                        return id;
+                    }
+                }
+            }
+            System.out.println("DEBUG: No rows affected or no generated keys");
+        } catch(SQLException e) {
+            System.out.println("DEBUG: SQLException in addAssignment: " + e.getMessage());
+            e.printStackTrace();
+        }
+
+        System.out.println("DEBUG: addAssignment returning -1 (failure)");
+        return -1;
+    }
+
+
+    
+    public void updateAssignmentDoneStatus(int id, boolean isDone) {
+        String query = "UPDATE assignments SET is_done = ? WHERE id = ?;";
+
+        try (Connection connection = DriverManager.getConnection(url);
+             PreparedStatement preparedStatement = connection.prepareStatement(query)) {
+            preparedStatement.setInt(1, isDone ? 1 : 0);
+            preparedStatement.setInt(2, id);
+
+
+            preparedStatement.executeUpdate();
+        } catch(SQLException e) {
+            e.printStackTrace();
+        }
+    }
+
+    public boolean deleteAssignment(int id) {
+        String query = "DELETE FROM assignments WHERE id = ?;";
+
+        try (Connection connection = DriverManager.getConnection(url);
+             PreparedStatement preparedStatement = connection.prepareStatement(query)) {
+            preparedStatement.setInt(1, id);
+            preparedStatement.executeUpdate();
+            return true;
+        } catch(SQLException e) {
+            e.printStackTrace();
+        }
+        return false;
+    }
+
+    // Initialize weekly hours to a default of zero
+    private void addWeeklyHours() {
+        String query = "INSERT INTO study_time(weekly_hours) VALUES(?);";
+
+        try (Connection connection = DriverManager.getConnection(url); 
+             PreparedStatement preparedStatement = connection.prepareStatement(query)) {
+            preparedStatement.setInt(1, 0);
+            preparedStatement.executeUpdate();
+        } catch(SQLException e) {
+            e.printStackTrace();
+        }
+    }
+
+    public int getWeeklyHours() {
+        String query = "SELECT * FROM study_time;";
+        List<Integer> hoursList = new ArrayList<>();
+
+        try (Connection connection = DriverManager.getConnection(url); 
+             Statement statement = connection.createStatement(); 
+             ResultSet resultSet = statement.executeQuery(query)) {
+            while (resultSet.next()) {
+                int id = resultSet.getInt("weekly_hours");
+                hoursList.add(id);
+            }
+            return hoursList.get(0); // only entry so return index 0 by default
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+        return 0;
+    }
+
+    public void setWeeklyHours(int hours) {
+        String query = "UPDATE study_time SET weekly_hours = ?;";
+
+        try (Connection connection = DriverManager.getConnection(url); 
+             PreparedStatement preparedStatement = connection.prepareStatement(query)) {
+            preparedStatement.setInt(1, hours);
+            preparedStatement.executeUpdate();
+        } catch(SQLException e) {
+            e.printStackTrace();
+        }
+    }
+
+    // For Eram, potential constructor signature for TimeEntry:
+    // TimeEntry entry = new TimeEntry(id, assignment, durationMins, createdAt, isManual, startTime, endTime);
+  public List<TimeEntry> getTimeEntriesByAssignment(int assignmentId) {
+      String query = "SELECT * FROM time_entries WHERE assignment_id = ?;";
+      List<TimeEntry> timeEntries = new ArrayList<>();
+
+      try (Connection connection = DriverManager.getConnection(url);
+          PreparedStatement preparedStatement = connection.prepareStatement(query)) {
+          preparedStatement.setInt(1, assignmentId);
+
+          try (ResultSet resultSet = preparedStatement.executeQuery()) {
+                Assignment assignment = getAssignmentById(assignmentId);
+
+                if (assignment == null) {
+                    return timeEntries;  
+                }
+                while (resultSet.next()) {
+                    int id = resultSet.getInt("id");
+                    double durationMins = resultSet.getDouble("duration_mins");
+                    String createdAt = resultSet.getString("created_at");
+                    int isManual = resultSet.getInt("is_manual");
+                    String startTime = resultSet.getString("start_time");
+                    String endTime = resultSet.getString("end_time");
+
+                    
+
+                    // TODO: validate constructor
+                    // if the constructor changes, make sure that data layer is consistent with model layer
+                    TimeEntry entry = new TimeEntry(
+                        id,
+                        assignment,  
+                        durationMins,
+                        createdAt,
+                        isManual,    // isManual is an int that can be 0 or 1 
+                        startTime,
+                        endTime
+                    );
+
+                    timeEntries.add(entry);
+                }
+            }
+      } catch (SQLException e) {
+          e.printStackTrace();
+      }
+
+      return timeEntries;
+  }
+
+    public double getTotalMinutesByCourse(int courseId) {
+      String query = "SELECT SUM(te.duration_mins) FROM time_entries te " +
+                     "JOIN assignments a ON te.assignment_id = a.id " +
+                     "WHERE a.course_id = ?;";
+
+      try (Connection connection = DriverManager.getConnection(url);
+           PreparedStatement preparedStatement = connection.prepareStatement(query)) {
+          preparedStatement.setInt(1, courseId);
+
+          try (ResultSet resultSet = preparedStatement.executeQuery()) {
+              if (resultSet.next()) {
+                  double total = resultSet.getDouble(1);
+
+                  if (resultSet.wasNull()) {
+                      return 0.0;
+                  }
+
+                  return total;
+              }
+          }
+      } catch (SQLException e) {
+          e.printStackTrace();
+      }
+
+      return 0.0;
+  }
+
+  // Private helper to get total minutes with existing connection (more efficient)
+  private double getTotalMinutesWorked(int assignmentId, Connection connection) throws SQLException {
+      String query = "SELECT SUM(duration_mins) FROM time_entries WHERE assignment_id = ?;";
+
+      try (PreparedStatement preparedStatement = connection.prepareStatement(query)) {
+          preparedStatement.setInt(1, assignmentId);
+
+          try (ResultSet resultSet = preparedStatement.executeQuery()) {
+              if (resultSet.next()) {
+                  double total = resultSet.getDouble(1);
+                  return resultSet.wasNull() ? 0.0 : total;
+              }
+          }
+      }
+      return 0.0;
+  }
+
+  public double getTotalMinutesByAssignment(int assignmentId) {
+      String query = "SELECT SUM(duration_mins) FROM time_entries WHERE assignment_id = ?;";
+
+      try (Connection connection = DriverManager.getConnection(url);
+           PreparedStatement preparedStatement = connection.prepareStatement(query)) {
+          preparedStatement.setInt(1, assignmentId);
+
+          try (ResultSet resultSet = preparedStatement.executeQuery()) {
+              if (resultSet.next()) {
+                  double total = resultSet.getDouble(1);
+
+                  if (resultSet.wasNull()) {
+                      return 0.0;
+                  }
+
+                  return total;
+              }
+          }
+      } catch (SQLException e) {
+          e.printStackTrace();
+      }
+
+      return 0.0;
+  }
+
+    public int addTimeEntry(TimeEntry timeEntry) {
+        
+        String query = "INSERT INTO time_entries(assignment_id, duration_mins, created_at, is_manual, start_time, end_time) VALUES(?, ?, ?, ?, ?, ?);";
+        try (Connection connection = DriverManager.getConnection(url);
+            PreparedStatement preparedStatement = connection.prepareStatement(query);) {
+            
+            preparedStatement.setInt(1, timeEntry.getAssignment().getId());
+            preparedStatement.setDouble(2, timeEntry.getDurationMins());
+            preparedStatement.setString(3, timeEntry.getCreatedAt());
+            preparedStatement.setInt(4, timeEntry.isManual());
+            String startTime = timeEntry.getStartTime();
+            if (startTime != null) {
+                preparedStatement.setString(5, startTime);
+            } else {
+                preparedStatement.setNull(5, Types.VARCHAR);
+            }
+            String endTime = timeEntry.getEndTime();
+            if (endTime != null) {
+                preparedStatement.setString(6, endTime);
+            } else {
+                preparedStatement.setNull(6, Types.VARCHAR);
+            }
+            
+            // try-except block to get auto-generated id from insertion
+            int affectedRows = preparedStatement.executeUpdate();
+
+            if (affectedRows > 0) {
+                try (ResultSet generatedKeys = preparedStatement.getGeneratedKeys()) {
+                    if (generatedKeys.next()) {
+                        System.out.print("Inserted timestamp - Id: " + timeEntry.getId() + ", Duration: " + timeEntry.getDurationMins());
                         return generatedKeys.getInt(1);
                     }
                 }
@@ -439,37 +731,25 @@ public class SQLDataSource {
         } catch(SQLException e) {
             e.printStackTrace();
         }
-
+        
+        
         return -1;
-    }
-
-    public void deleteAssignment(int id) {
-        String query = "DELETE FROM assignments WHERE id = ?;";
-
-        try (Connection connection = DriverManager.getConnection(url);
-             PreparedStatement preparedStatement = connection.prepareStatement(query)) {
-            preparedStatement.setInt(1, id);
-            preparedStatement.executeUpdate();
-        } catch(SQLException e) {
-            e.printStackTrace();
-        }
     }
 
     public void clearDatabase() {
         String deleteAssignments = "DELETE FROM assignments;";
         String deleteSeries = "DELETE FROM series;";
         String deleteCourses = "DELETE FROM courses;";
-
+        String deleteTimeEntries = "DELETE FROM time_entries";
         String resetSequences = "DELETE FROM sqlite_sequence;";
     
         try (Connection connection = DriverManager.getConnection(url);
-            Statement statement = connection.createStatement()) {
-
+             Statement statement = connection.createStatement()) {
             statement.execute(deleteAssignments);
             statement.execute(deleteSeries);
             statement.execute(deleteCourses);
+            statement.execute(deleteTimeEntries); // cascade probably takes care of removing this table, but still keeping it for now
             statement.execute(resetSequences);
-            
         } catch (SQLException e) {
             e.printStackTrace();
         }

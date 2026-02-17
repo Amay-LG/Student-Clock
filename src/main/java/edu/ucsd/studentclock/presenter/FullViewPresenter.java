@@ -4,6 +4,8 @@ import edu.ucsd.studentclock.model.Model;
 import edu.ucsd.studentclock.view.AddAssignView;
 import edu.ucsd.studentclock.view.AddCourseView;
 import edu.ucsd.studentclock.view.AddSeriesView;
+import edu.ucsd.studentclock.view.AssignmentView;
+import edu.ucsd.studentclock.view.ClockInView;
 import edu.ucsd.studentclock.view.FullView;
 import javafx.stage.Stage;
 import edu.ucsd.studentclock.model.Course;
@@ -21,6 +23,7 @@ public class FullViewPresenter extends AbstractPresenter<FullView> {
     private AddSeriesPresenter addSeriesPresenter;
     private AddAssignPresenter addAssignPresenter;
 
+
     public FullViewPresenter(Model model, FullView view) {
         super(model, view);
         this.view.getSwitchButton().setOnAction(e -> {
@@ -32,9 +35,11 @@ public class FullViewPresenter extends AbstractPresenter<FullView> {
         Stage popUpAssignment = new Stage();
         Stage popUpSeries = new Stage();
 
+
         addCourseView = new AddCourseView(popUpCourse);
         addSeriesView = new AddSeriesView(popUpSeries);
         addAssignView = new AddAssignView(popUpAssignment);
+        
 
         addCoursePresenter = new AddCoursePresenter(model, addCourseView);
         addCoursePresenter.setOnAdd(()->{
@@ -43,6 +48,7 @@ public class FullViewPresenter extends AbstractPresenter<FullView> {
             addAssignView.setCourses(updatedCourses);
             addSeriesView.setCourses(updatedCourses);
         });
+
 
         addSeriesPresenter = new AddSeriesPresenter(model, addSeriesView);
         addSeriesPresenter.setOnAdd(() -> {
@@ -69,6 +75,7 @@ public class FullViewPresenter extends AbstractPresenter<FullView> {
 
         updateView();
     }
+
 
     public void setOnSwitch(Runnable action) {
         this.onSwitch = action;
@@ -97,7 +104,23 @@ public class FullViewPresenter extends AbstractPresenter<FullView> {
             System.out.println("Course: " + course.getName() +
                              " has " + course.getSeries().size() + " series and " +
                              course.getAssignments().size() + " assignments");
-            this.view.addCoursePaneWithSeries(course);
+            this.view.addCoursePaneWithSeries(course, (assignment) -> {
+                // Calculate priority percentage for this assignment
+                double priorityValue = model.getPriority(assignment);
+                double priorityPercent;
+                if (priorityValue == Double.POSITIVE_INFINITY) {
+                    priorityPercent = 100; // Past due
+                } else if (priorityValue == Double.NEGATIVE_INFINITY) {
+                    priorityPercent = 0; // Not started
+                } else {
+                    priorityPercent = Math.min(100, Math.max(0, priorityValue / assignment.getEstimatedHours() * 100));
+                }
+
+                AssignmentView assignView = new AssignmentView(assignment, assignment.getName(), assignment.getEndDate(), assignment.getEstimatedHours(), priorityPercent);
+                new AssignmentPresenter(model, assignView, assignment);
+
+                return assignView;
+            });
         }
     }
 }

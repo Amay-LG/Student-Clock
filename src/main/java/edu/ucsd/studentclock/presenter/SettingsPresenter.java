@@ -1,0 +1,44 @@
+package edu.ucsd.studentclock.presenter;
+
+import edu.ucsd.studentclock.view.SettingsView;
+import edu.ucsd.studentclock.model.Model;
+
+public class SettingsPresenter extends AbstractPresenter<SettingsView> {
+    private Runnable onSave;
+
+    public SettingsPresenter(Model model, SettingsView view) {
+        super(model, view);
+        
+        // this.view.setOnSave(() -> {
+        //     view.disableText();
+        //     String studyHours = view.getStudyHours();
+        //     int hrs = Integer.parseInt(studyHours);
+        //     System.out.println("Settings hours to: " + hrs);
+        //     model.setWeeklyHours(hrs);
+        // });
+
+        this.view.getSaveButton().setOnAction(e -> {
+            if (onSave != null) {
+                onSave.run();
+            }
+        });
+
+        updateView();
+    }
+
+    // public void setOnCancel(Runnable action) {
+    //    this.onCancel = action;
+    // } 
+
+    public void setOnSave(Runnable action) {
+        onSave = action;
+    }
+
+    public void updateView() {
+
+    }
+
+    public String getViewTitle() {
+        return "Settings View";
+    }
+}

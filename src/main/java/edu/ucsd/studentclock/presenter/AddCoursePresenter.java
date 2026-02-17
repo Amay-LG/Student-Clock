@@ -43,8 +43,6 @@ public class AddCoursePresenter extends AbstractPresenter<AddCourseView> {
         return "Add Assignment";
     }
 
-
-
     public void setOnAdd(Runnable action) {
         this.onAdd = action;
     }
