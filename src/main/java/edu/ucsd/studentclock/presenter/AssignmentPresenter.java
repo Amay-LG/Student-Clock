@@ -19,6 +19,7 @@ public class AssignmentPresenter extends AbstractPresenter<AssignmentView> {
 
 
 
+
     public AssignmentPresenter(Model model, AssignmentView view, Assignment assignment) {
         super(model, view);
         this.assignment = assignment;
@@ -34,6 +35,7 @@ public class AssignmentPresenter extends AbstractPresenter<AssignmentView> {
         Stage popUpClock = new Stage();
         this.clockInView = new ClockInView(popUpClock);
         this.clockInView.setAssignment(view.getAssignment());
+
 
 
         clockInViewPresenter = new ClockInViewPresenter(model, this.clockInView);

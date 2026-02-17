@@ -28,6 +28,7 @@ public class AssignmentView extends HBox {
     private final String NORMAL_STYLE = "-fx-background-color: white;" + "-fx-border-color: #DDDDDD;" + "-fx-border-radius: 10;" + "-fx-background-radius: 10;";
     private final String DONE_STYLE = "-fx-background-color: #d5d5d5;" + "-fx-border-color: #DDDDDD;" + "-fx-border-radius: 10;" + "-fx-background-radius: 10;";
 
+
         //general layout for the labels, buttons etc.
     private Assignment assignment;
 
@@ -90,6 +91,7 @@ public class AssignmentView extends HBox {
 
         Label titleLabel = new Label(title);
         titleLabel.setStyle("-fx-font-size: 14px; -fx-font-weight: bold;");
+
 
 
         //metalabel
@@ -163,4 +165,5 @@ public class AssignmentView extends HBox {
             "   |   " + String.valueOf(this.status) + "% behind"
         );
     }
+
 }

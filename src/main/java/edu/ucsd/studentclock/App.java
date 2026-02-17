@@ -1,7 +1,6 @@
 package edu.ucsd.studentclock;
 
 import edu.ucsd.studentclock.datasource.IDataSource;
-import edu.ucsd.studentclock.datasource.InMemoryDataSource;
 
 import edu.ucsd.studentclock.datasource.SQLDataSource;
 import edu.ucsd.studentclock.model.Model;
@@ -10,7 +9,6 @@ import edu.ucsd.studentclock.presenter.AddAssignPresenter;
 import edu.ucsd.studentclock.presenter.AddCoursePresenter;
 import edu.ucsd.studentclock.presenter.AddSeriesPresenter;
 import edu.ucsd.studentclock.presenter.BurnDownPresenter;
-import edu.ucsd.studentclock.presenter.ClockInViewPresenter;
 import edu.ucsd.studentclock.presenter.FullViewPresenter;
 import edu.ucsd.studentclock.presenter.PresenterManager;
 import edu.ucsd.studentclock.presenter.PriorityPresenter;
@@ -23,7 +21,6 @@ import edu.ucsd.studentclock.view.AddAssignView;
 import edu.ucsd.studentclock.view.AddCourseView;
 import edu.ucsd.studentclock.view.AddSeriesView;
 import edu.ucsd.studentclock.view.BurnDownView;
-import edu.ucsd.studentclock.view.ClockInView;
 import edu.ucsd.studentclock.view.FullView;
 import edu.ucsd.studentclock.view.PriorityView;
 import edu.ucsd.studentclock.view.SettingsView;
@@ -38,6 +35,7 @@ public class App extends Application {
     public void start(Stage primaryStage) {
 
         IDataSource dataSource = new SQLDataSource();
+
 
 
         Repository repository = new Repository(dataSource);
@@ -55,6 +53,8 @@ public class App extends Application {
         AddSeriesView addSeriesView = new AddSeriesView(popUpStage3);
         WelcomeView welcomeView = new WelcomeView();
         FullView fullView = new FullView();
+
+
         PriorityView priorityView = new PriorityView();
         BurnDownView burnDownView = new BurnDownView();
         SettingsView settingsView = new SettingsView(popUpStage4);
@@ -76,6 +76,7 @@ public class App extends Application {
         PresenterManager manager = new PresenterManager();
         manager.defineInteractions(primaryStage, "Student Clock", addAssignPresenter, addCoursePresenter, addSeriesPresenter, fullViewPresenter, 
                 priorityPresenter, burnDownPresenter, settingsPresenter, welcomePresenter);
+
     }
 
     public static void main(String[] args) {

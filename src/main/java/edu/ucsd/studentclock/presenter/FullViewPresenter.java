@@ -34,7 +34,6 @@ public class FullViewPresenter extends AbstractPresenter<FullView> {
         Stage popUpCourse = new Stage();
         Stage popUpAssignment = new Stage();
         Stage popUpSeries = new Stage();
-        Stage popUpClock = new Stage();
 
 
         addCourseView = new AddCourseView(popUpCourse);

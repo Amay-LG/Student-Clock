@@ -112,6 +112,7 @@ public class FullView extends BorderPane {
                 // AssignmentView assignmentSeriesView = new AssignmentView(assignment.getName(), assignment.getEndDate(), dummyProgress, dummyStatus);
                 AssignmentView assignmentSeriesView = viewFactory.apply(assignment);
 
+
                 assignmentsBox.getChildren().add(assignmentSeriesView);
             }
 
@@ -141,6 +142,7 @@ public class FullView extends BorderPane {
             for (Assignment assignment : standaloneAssignments) {
                 // AssignmentView assignmentView = new AssignmentView(assignment.getName(), assignment.getEndDate(), dummyProgress, dummyStatus);
                 AssignmentView assignmentView = viewFactory.apply(assignment);
+
 
                 assignmentsBox.getChildren().add(assignmentView);
             }

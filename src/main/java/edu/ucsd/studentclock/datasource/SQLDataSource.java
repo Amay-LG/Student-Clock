@@ -43,6 +43,7 @@ public class SQLDataSource implements IDataSource {
         String createWeeklyHoursTable = "CREATE TABLE IF NOT EXISTS study_time ("
                                           + "weekly_hours INTEGER"
                                           + ");";
+
         // NOTE: startDate and endDate are nullable to accomodate manual time entries
         String createTimeEntriesTable = "CREATE TABLE IF NOT EXISTS time_entries ("
                                           + "id INTEGER PRIMARY KEY AUTOINCREMENT, "
@@ -494,6 +495,7 @@ public class SQLDataSource implements IDataSource {
             preparedStatement.setInt(1, isDone ? 1 : 0);
             preparedStatement.setInt(2, id);
 
+
             preparedStatement.executeUpdate();
         } catch(SQLException e) {
             e.printStackTrace();
@@ -556,6 +558,7 @@ public class SQLDataSource implements IDataSource {
             e.printStackTrace();
         }
     }
+
     // For Eram, potential constructor signature for TimeEntry:
     // TimeEntry entry = new TimeEntry(id, assignment, durationMins, createdAt, isManual, startTime, endTime);
   public List<TimeEntry> getTimeEntriesByAssignment(int assignmentId) {
