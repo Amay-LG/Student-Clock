@@ -96,8 +96,8 @@ public class ClockInView extends GridPane {
 
     //update the other parts
      private void updateClockText() {
-        int hours = (int) elapsedMilliseconds / 3600000;
-        int minutes = (int) elapsedMilliseconds / 60000;
+        int hours = (int) (elapsedMilliseconds / 3600000);
+        int minutes = (int) (elapsedMilliseconds / 60000) % 60;
         int seconds = (int) (elapsedMilliseconds / 1000) % 60;
         clockText.setText(String.format("%02d:%02d:%02d", hours, minutes, seconds));
     }
@@ -192,7 +192,7 @@ public class ClockInView extends GridPane {
 
     public String getFormattedTime(int elapsedMilliseconds) {
         int hours = elapsedMilliseconds / 3600000;
-        int minutes = elapsedMilliseconds / 60000;
+        int minutes = (elapsedMilliseconds / 60000) % 60;
         int seconds = (elapsedMilliseconds / 1000) % 60;
         return String.format("%02d:%02d:%02d", hours, minutes, seconds);
     }
