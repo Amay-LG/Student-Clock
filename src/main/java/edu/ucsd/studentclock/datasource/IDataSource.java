@@ -21,4 +21,6 @@ public interface IDataSource {
     public void setWeeklyHours(int hours);
     public void updateAssignmentDoneStatus(int id, boolean isDone);
     public void clearDatabase();
+    public List<TimeEntry> getTimeEntriesByAssignment(int assignmentId);
+    public int addTimeEntry(TimeEntry entry);
 }

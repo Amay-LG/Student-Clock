@@ -10,6 +10,8 @@ public class Assignment {
     private Series series;
     private Course course;
     private int status; // shown as a percentage
+    private double totalMinutesWorked = 0;
+
 
     public Assignment(
         String name,
@@ -49,6 +51,22 @@ public class Assignment {
             this.isDone = isDone;
             this.series = series;
             this.course = course;
+    }
+
+    public void addMinutes(double minutes) {
+        this.totalMinutesWorked += minutes;
+    }
+
+    public double getTotalMinutesWorked() {
+        return totalMinutesWorked;
+    }
+
+    public int getTotalHours() {
+        return (int)(totalMinutesWorked / 60);
+    }
+
+    public int getRemainingMinutes() {
+        return (int)(totalMinutesWorked % 60);
     }
 
     public String getName() {

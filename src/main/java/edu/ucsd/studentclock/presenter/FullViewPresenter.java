@@ -5,6 +5,7 @@ import edu.ucsd.studentclock.view.AddAssignView;
 import edu.ucsd.studentclock.view.AddCourseView;
 import edu.ucsd.studentclock.view.AddSeriesView;
 import edu.ucsd.studentclock.view.AssignmentView;
+import edu.ucsd.studentclock.view.ClockInView;
 import edu.ucsd.studentclock.view.FullView;
 import javafx.stage.Stage;
 import edu.ucsd.studentclock.model.Course;
@@ -22,6 +23,7 @@ public class FullViewPresenter extends AbstractPresenter<FullView> {
     private AddSeriesPresenter addSeriesPresenter;
     private AddAssignPresenter addAssignPresenter;
 
+
     public FullViewPresenter(Model model, FullView view) {
         super(model, view);
         this.view.getSwitchButton().setOnAction(e -> {
@@ -32,10 +34,13 @@ public class FullViewPresenter extends AbstractPresenter<FullView> {
         Stage popUpCourse = new Stage();
         Stage popUpAssignment = new Stage();
         Stage popUpSeries = new Stage();
+        Stage popUpClock = new Stage();
+
 
         addCourseView = new AddCourseView(popUpCourse);
         addSeriesView = new AddSeriesView(popUpSeries);
         addAssignView = new AddAssignView(popUpAssignment);
+        
 
         addCoursePresenter = new AddCoursePresenter(model, addCourseView);
         addCoursePresenter.setOnAdd(()->{
@@ -44,6 +49,7 @@ public class FullViewPresenter extends AbstractPresenter<FullView> {
             addAssignView.setCourses(updatedCourses);
             addSeriesView.setCourses(updatedCourses);
         });
+
 
         addSeriesPresenter = new AddSeriesPresenter(model, addSeriesView);
         addSeriesPresenter.setOnAdd(() -> {
@@ -70,6 +76,7 @@ public class FullViewPresenter extends AbstractPresenter<FullView> {
 
         updateView();
     }
+
 
     public void setOnSwitch(Runnable action) {
         this.onSwitch = action;
@@ -101,11 +108,11 @@ public class FullViewPresenter extends AbstractPresenter<FullView> {
             this.view.addCoursePaneWithSeries(course, (assignment) -> {
                 String dummyProgress = "2 / 10 hours done";
                 int dummyStatus = 30;
-                AssignmentView assignmentView = new AssignmentView(assignment.getName(), assignment.getEndDate(), dummyProgress, 30);
+                AssignmentView assignView = new AssignmentView(assignment, assignment.getName(), assignment.getEndDate(), 10, assignment.getStatus());        
                 // assignmentView.setCheckedStatus(assignment.isDone());
-                new AssignmentPresenter(model, assignmentView, assignment);
+                new AssignmentPresenter(model, assignView, assignment);
 
-                return assignmentView;
+                return assignView;
             });
         }
     }

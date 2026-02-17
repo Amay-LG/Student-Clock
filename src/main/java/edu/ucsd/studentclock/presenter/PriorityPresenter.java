@@ -1,6 +1,7 @@
 package edu.ucsd.studentclock.presenter;
 
 import edu.ucsd.studentclock.model.*;
+import edu.ucsd.studentclock.view.AssignmentView;
 import edu.ucsd.studentclock.view.PriorityView;
 import edu.ucsd.studentclock.view.SettingsView;
 import javafx.stage.Stage;
@@ -65,20 +66,33 @@ public class PriorityPresenter extends AbstractPresenter<PriorityView> {
         view.updateStudyHrs(hrs);
     }
 
-    private void updateAssignments() {
-        view.clearAssignments();
-        List<Course> courses = model.getCourses();
-        if (courses != null) {
-            for (Course c : courses) {
-                List<Assignment> assignments = c.getAssignments();
-                if (assignments != null) {
-                    for (Assignment a : assignments) {
-                        view.addAssignment(a);
-                    }
-                }
-            }
-        }
-    }
+     private void updateAssignments() {
+      view.clearAssignments();
+      List<Course> courses = model.getCourses();
+      if (courses != null) {
+          for (Course c : courses) {
+              List<Assignment> assignments = c.getAssignments();
+              if (assignments != null) {
+                  for (Assignment a : assignments) {
+                      // Create AssignmentView
+                      AssignmentView assignView = new AssignmentView(        
+                          a,
+                          a.getName(),
+                          a.getEndDate(),
+                          10,  // dummy hoursEstimated
+                          a.getStatus()
+                      );
+
+                      // Create AssignmentPresenter to wire everything up    
+                      new AssignmentPresenter(model, assignView, a);
+
+                      // Add the wired-up view to the container
+                      view.addAssignmentView(assignView);
+                  }
+              }
+          }
+      }
+  }
 
     @Override
     public String getViewTitle() {

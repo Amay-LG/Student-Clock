@@ -7,6 +7,7 @@ import edu.ucsd.studentclock.model.Assignment;
 import edu.ucsd.studentclock.model.Course;
 import edu.ucsd.studentclock.model.Series;
 import java.util.List;
+import edu.ucsd.studentclock.model.TimeEntry;
 
 public class Repository {
     private IDataSource dataSource;
@@ -72,5 +73,18 @@ public class Repository {
 
     public void clearData() {
         dataSource.clearDatabase();
+    }
+
+    public int addTimeEntry(TimeEntry entry) {
+        return dataSource.addTimeEntry(entry);
+    }
+
+    public List<TimeEntry> getTimeEntriesByAssignment(int assignmentId) {
+        return dataSource.getTimeEntriesByAssignment(assignmentId);
+    }
+
+
+    public Assignment getAssignmentById(int assignId) {
+        return dataSource.getAssignmentById(assignId);
     }
 }

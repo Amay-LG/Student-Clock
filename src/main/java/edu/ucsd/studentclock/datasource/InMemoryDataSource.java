@@ -145,4 +145,16 @@ public class InMemoryDataSource implements IDataSource {
         // TODO Auto-generated method stub
         throw new UnsupportedOperationException("Unimplemented method 'clearDatabase'");
     }
+
+    @Override
+    public List<TimeEntry> getTimeEntriesByAssignment(int assignmentId) {
+        // TODO Auto-generated method stub
+        throw new UnsupportedOperationException("Unimplemented method 'getTimeEntriesByAssignment'");
+    }
+
+    @Override
+    public int addTimeEntry(TimeEntry entry) {
+        // TODO Auto-generated method stub
+        throw new UnsupportedOperationException("Unimplemented method 'addTimeEntry'");
+    }
 }

@@ -69,6 +69,10 @@ public class Model {
         course.addAssignment(assignment);  // ← Add this line!
     }
 
+    public Assignment getAssignmentById(int assignId){
+        return repo.getAssignmentById(assignId);
+    }
+
     public List<Assignment> getAssignments() {
         return repo.getAssignments();
     }
@@ -125,6 +129,21 @@ public class Model {
     public void clearData() {
         repo.clearData();
     }
+
+    public void addTimeEntry(TimeEntry entry) {
+        System.out.print("Adding entry: " + entry.getDurationMins() + " for assignment, " + entry.getAssignment().getName());
+        repo.addTimeEntry(entry);
+        Assignment assignment = entry.getAssignment();
+        assignment.addMinutes(entry.getDurationMins());
+
+    }
+
+    public List<TimeEntry> getTimeEntriesByAssignment(int assignmentId) {
+        return repo.getTimeEntriesByAssignment(assignmentId);
+    }
+
+
+
     /*
      * I was thinking of adding a few more methods
      * 

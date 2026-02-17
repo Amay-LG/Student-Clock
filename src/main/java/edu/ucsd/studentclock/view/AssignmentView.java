@@ -1,5 +1,6 @@
 package edu.ucsd.studentclock.view;
 
+import edu.ucsd.studentclock.model.Assignment;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Cursor;
@@ -27,8 +28,22 @@ public class AssignmentView extends HBox {
     private final String NORMAL_STYLE = "-fx-background-color: white;" + "-fx-border-color: #DDDDDD;" + "-fx-border-radius: 10;" + "-fx-background-radius: 10;";
     private final String DONE_STYLE = "-fx-background-color: #d5d5d5;" + "-fx-border-color: #DDDDDD;" + "-fx-border-radius: 10;" + "-fx-background-radius: 10;";
 
-    public AssignmentView(String title, String dueDate, String progress, int status) {
         //general layout for the labels, buttons etc.
+    private Assignment assignment;
+
+    private Label metaLabel;
+    private String dueDate;
+    private int hoursEstimated;
+    private int status;
+
+    public AssignmentView(Assignment assignment, String title, String dueDate, int hoursEstimated, int status) {
+
+        this.assignment = assignment;
+        this.dueDate = dueDate;
+        this.hoursEstimated = hoursEstimated;
+        this.status = status;
+
+        // general layout
         this.setSpacing(15);
         this.setPadding(new Insets(12));
         this.setAlignment(Pos.CENTER_LEFT);
@@ -38,12 +53,10 @@ public class AssignmentView extends HBox {
         // Status box container
         statusBox = new StackPane();
         statusBox.setPrefSize(22, 22);   // makes it a square
+
         statusBox.setMinSize(22, 22);
         statusBox.setMaxSize(22, 22);
-        statusBox.setStyle(
-                "-fx-border-color: black;" + //color of box
-                "-fx-border-width: 2;" //makes border thicker
-        );
+        statusBox.setStyle("-fx-border-color: black;" + "-fx-border-width: 2;");
 
 
         statusBox.setCursor(Cursor.HAND);
@@ -71,26 +84,31 @@ public class AssignmentView extends HBox {
         statusBox.getChildren().add(rect);
 
         // Title and labels
+
         VBox textBox = new VBox(4);
         textBox.setAlignment(Pos.BOTTOM_LEFT);
 
         Label titleLabel = new Label(title);
-        titleLabel.setStyle("-fx-font-size: 14px; -fx-font-weight: bold;"); //styling of the title
+        titleLabel.setStyle("-fx-font-size: 14px; -fx-font-weight: bold;");
 
-        Label metaLabel = new Label("Due: " + dueDate + "   |   " + progress + "   |   " + status + "% behind");
-        metaLabel.setStyle("-fx-font-size: 10px;-fx-text-fill: gray;"); //styling of the labels on the bottom 
+
+        //metalabel
+        metaLabel = new Label();
+        metaLabel.setStyle("-fx-font-size: 10px; -fx-text-fill: gray;");
+
+        updateMetaLabel();  // initialize with correct time
 
         textBox.getChildren().addAll(titleLabel, metaLabel);
 
-        // clock in and add time manually buttons
+        //buttons
         HBox buttonBox = new HBox(10);
         buttonBox.setAlignment(Pos.CENTER_RIGHT);
 
         clockInButton = new Button("Clock In");
         addTimeButton = new Button("Add Time Manually");
 
-        clockInButton.setStyle("-fx-font-size: 11px; -fx-background-color: #1E88E5; -fx-text-fill: white;"); //styling of clock in 
-        addTimeButton.setStyle("-fx-font-size: 11px; -fx-background-color: #1E88E5; -fx-text-fill: white;"); //styling of manual button
+        clockInButton.setStyle("-fx-font-size: 11px; -fx-background-color: #1E88E5; -fx-text-fill: white;");
+        addTimeButton.setStyle("-fx-font-size: 11px; -fx-background-color: #1E88E5; -fx-text-fill: white;");
 
         buttonBox.getChildren().addAll(clockInButton, addTimeButton);
 
@@ -123,5 +141,26 @@ public class AssignmentView extends HBox {
             this.setStyle(NORMAL_STYLE);
             this.setOpacity(1.0);
         }
+    }
+
+    public Assignment getAssignment() {
+        return assignment;
+    }
+
+    public void refresh() {
+        updateMetaLabel();
+    }
+
+    private void updateMetaLabel() {
+        int hours = assignment.getTotalHours();
+        int minutes = assignment.getRemainingMinutes();
+
+        String hoursDisplay = hours + "h " + minutes + "m / " + hoursEstimated + " hrs";
+
+        metaLabel.setText(
+            "Due: " + dueDate +
+            "   |   " + hoursDisplay +
+            "   |   " + String.valueOf(this.status) + "% behind"
+        );
     }
 }

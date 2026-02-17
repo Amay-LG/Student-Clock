@@ -18,6 +18,7 @@ import edu.ucsd.studentclock.model.Assignment;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.function.Consumer;
 import java.util.stream.Collectors;
 import java.util.function.Function;
 
@@ -27,6 +28,8 @@ public class FullView extends BorderPane {
     private Button addAssignmentBtn;
     private Button addSeriesBtn;
     private VBox coursesContainer;
+    private Consumer<AssignmentView> onAssignmentCreated;
+
 
     public FullView() {
         HBox headerBox = new HBox(10);
@@ -102,13 +105,13 @@ public class FullView extends BorderPane {
 
             VBox assignmentsBox = new VBox(3);
             //dummy (temp)
-
             // String dummyProgress = "2 / 10 hours done";
             // String dummyStatus = "30% behind";
             assignmentsBox.setPadding(new Insets(0, 0, 0, 20));
             for (Assignment assignment : seriesAssignments) {
                 // AssignmentView assignmentSeriesView = new AssignmentView(assignment.getName(), assignment.getEndDate(), dummyProgress, dummyStatus);
                 AssignmentView assignmentSeriesView = viewFactory.apply(assignment);
+
                 assignmentsBox.getChildren().add(assignmentSeriesView);
             }
 
@@ -138,6 +141,7 @@ public class FullView extends BorderPane {
             for (Assignment assignment : standaloneAssignments) {
                 // AssignmentView assignmentView = new AssignmentView(assignment.getName(), assignment.getEndDate(), dummyProgress, dummyStatus);
                 AssignmentView assignmentView = viewFactory.apply(assignment);
+
                 assignmentsBox.getChildren().add(assignmentView);
             }
 
@@ -148,5 +152,9 @@ public class FullView extends BorderPane {
         TitledPane coursePane = new TitledPane(course.getName(), courseContent);
         coursePane.setExpanded(true);
         coursesContainer.getChildren().add(coursePane);
+    }
+
+    public void setOnAssignmentCreated(Consumer<AssignmentView> handler) {
+        this.onAssignmentCreated = handler;
     }
 }
