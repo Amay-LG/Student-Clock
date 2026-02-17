@@ -26,19 +26,19 @@ public class SQLDataSource implements IDataSource {
                                      + "UNIQUE(name, course_id)"
                                  + ");";
         
-        String createAssignmentsTable = "CREATE TABLE IF NOT EXISTS assignments ("
-                                          + "id INTEGER PRIMARY KEY AUTOINCREMENT, "
-                                          + "name TEXT NOT NULL, "
-                                          + "start_date TEXT NOT NULL, "
-                                          + "end_date TEXT NOT NULL, "
-                                          + "late_date TEXT, "
-                                          + "is_done INTEGER DEFAULT 0, "
-                                          + "series_id INTEGER, "
-                                          + "course_id INTEGER NOT NULL, "
-                                          + "FOREIGN KEY(course_id) REFERENCES courses(id) ON DELETE CASCADE, "
-                                          + "FOREIGN KEY(series_id) REFERENCES series(id) ON DELETE CASCADE, "
-                                          + "UNIQUE(name, course_id)"
-                                      + ");";
+  String createAssignmentsTable = "CREATE TABLE IF NOT EXISTS assignments ("
+                                    + "id INTEGER PRIMARY KEY AUTOINCREMENT, "
+                                    + "name TEXT NOT NULL, "
+                                    + "start_date TEXT NOT NULL, "
+                                    + "end_date TEXT NOT NULL, "
+                                    + "late_date TEXT, "
+                                    + "is_done INTEGER DEFAULT 0, "
+                                    + "estimated_hours INTEGER DEFAULT 10, "
+                                    + "series_id INTEGER, "
+                                    + "course_id INTEGER NOT NULL, "
+                                    + "FOREIGN KEY(series_id) REFERENCES series(id) ON DELETE CASCADE, "
+                                    + "FOREIGN KEY(course_id) REFERENCES courses(id) ON DELETE CASCADE"
+                                + ");";
 
         String createWeeklyHoursTable = "CREATE TABLE IF NOT EXISTS study_time ("
                                           + "weekly_hours INTEGER"
@@ -181,11 +181,12 @@ public class SQLDataSource implements IDataSource {
                     String endDate = resultSet.getString("end_date");
                     String lateDate = resultSet.getString("late_date");
                     boolean isDone = resultSet.getInt("is_done") == 1;
+                    int estimatedHours = resultSet.getInt("estimated_hours"); 
                     int seriesId = resultSet.getInt("series_id");
-                    Series series = (!resultSet.wasNull()) ? getSeriesById(seriesId) : null;
 
-                    Assignment assignment = new Assignment(name, id, startDate, endDate, lateDate, isDone, series, course);
+                    Series series = getSeriesById(seriesId);
 
+                    Assignment assignment = new Assignment(name, id, startDate, endDate, lateDate, isDone, series, course, estimatedHours);
                     // Load total minutes worked from time_entries table
                     double totalMinutes = getTotalMinutesWorked(id, connection);
                     assignment.addMinutes(totalMinutes);
@@ -324,9 +325,9 @@ public class SQLDataSource implements IDataSource {
                     String endDate = resultSet.getString("end_date");
                     String lateDate = resultSet.getString("late_date");
                     boolean isDone = resultSet.getInt("is_done") == 1;
+                    int estimatedHours = resultSet.getInt("estimated_hours");
 
-                    Assignment assignment = new Assignment(name, id, startDate, endDate, lateDate, isDone, series, course);
-
+                    Assignment assignment = new Assignment(name, id, startDate, endDate, lateDate, isDone, series, course, estimatedHours);
                     // Load total minutes worked from time_entries table
                     double totalMinutes = getTotalMinutesWorked(id, connection);
                     assignment.addMinutes(totalMinutes);
@@ -390,12 +391,12 @@ public class SQLDataSource implements IDataSource {
                 String endDate = resultSet.getString("end_date");
                 String lateDate = resultSet.getString("late_date");
                 boolean isDone = resultSet.getInt("is_done") == 1;
+                int estimatedHours = resultSet.getInt("estimated_hours");
                 int seriesId = resultSet.getInt("series_id");
                 Series series = (!resultSet.wasNull()) ? getShallowSeriesById(seriesId, connection) : null;
                 Course course = getShallowCourseById(resultSet.getInt("course_id"), connection);
 
-                Assignment assignment = new Assignment(name, id, startDate, endDate, lateDate, isDone, series, course);
-
+                Assignment assignment = new Assignment(name, id, startDate, endDate, lateDate, isDone, series, course, estimatedHours);
                 // Load total minutes worked from time_entries table
                 double totalMinutes = getTotalMinutesWorked(id, connection);
                 assignment.addMinutes(totalMinutes);
@@ -423,12 +424,13 @@ public class SQLDataSource implements IDataSource {
                     String endDate = resultSet.getString("end_date");
                     String lateDate = resultSet.getString("late_date");
                     boolean isDone = resultSet.getInt("is_done") == 1;
+                    int estimatedHours = resultSet.getInt("estimated_hours");
                     int seriesId = resultSet.getInt("series_id");
                     Series series = (!resultSet.wasNull()) ? getShallowSeriesById(seriesId, connection) : null;
                     Course course = getShallowCourseById(resultSet.getInt("course_id"), connection);
 
-                    Assignment assignment = new Assignment(name, id, startDate, endDate, lateDate, isDone, series, course);
-
+                    Assignment assignment = new Assignment(name, id, startDate, endDate, lateDate, isDone, series,  
+                    course, estimatedHours);
                     // Load total minutes worked from time_entries table
                     double totalMinutes = getTotalMinutesWorked(id, connection);
                     assignment.addMinutes(totalMinutes);
@@ -446,7 +448,9 @@ public class SQLDataSource implements IDataSource {
     }
 
     public int addAssignment(Assignment assignment, Integer seriesId, int courseId) {
-        String query = "INSERT INTO assignments(name, start_date, end_date, late_date, is_done, series_id, course_id) VALUES(?, ?, ?, ?, ?, ?, ?);";
+        System.out.println("DEBUG: addAssignment called with: " + assignment.getName() + ", seriesId=" + seriesId + ", courseId=" + courseId);
+
+        String query = "INSERT INTO assignments(name, start_date, end_date, late_date, is_done, estimated_hours, series_id, course_id) VALUES(?, ?, ?, ?, ?, ?, ?, ?);";
 
         try (Connection connection = DriverManager.getConnection(url);
              PreparedStatement preparedStatement = connection.prepareStatement(query)) {
@@ -464,29 +468,38 @@ public class SQLDataSource implements IDataSource {
 
             preparedStatement.setInt(5, assignment.isDone() ? 1 : 0);
 
+            preparedStatement.setInt(6, assignment.getEstimatedHours());
+
             if (seriesId != null) {
-                preparedStatement.setInt(6, seriesId);
+                preparedStatement.setInt(7, seriesId);
             } else {
-                preparedStatement.setNull(6, Types.INTEGER);
+                preparedStatement.setNull(7, Types.INTEGER);
             }
 
-            preparedStatement.setInt(7, courseId);
+            preparedStatement.setInt(8, courseId);
             int affectedRows = preparedStatement.executeUpdate();
 
             if (affectedRows > 0) {
                 try (ResultSet generatedKeys = preparedStatement.getGeneratedKeys()) {
                     if (generatedKeys.next()) {
-                        return generatedKeys.getInt(1);
+                        int id = generatedKeys.getInt(1);
+                        System.out.println("DEBUG: Assignment inserted successfully with ID: " + id);
+                        return id;
                     }
                 }
             }
+            System.out.println("DEBUG: No rows affected or no generated keys");
         } catch(SQLException e) {
+            System.out.println("DEBUG: SQLException in addAssignment: " + e.getMessage());
             e.printStackTrace();
         }
 
+        System.out.println("DEBUG: addAssignment returning -1 (failure)");
         return -1;
     }
 
+
+    
     public void updateAssignmentDoneStatus(int id, boolean isDone) {
         String query = "UPDATE assignments SET is_done = ? WHERE id = ?;";
 

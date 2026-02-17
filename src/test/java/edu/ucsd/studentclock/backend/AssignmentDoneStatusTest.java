@@ -51,7 +51,8 @@ public class AssignmentDoneStatusTest {
             "2026-02-22T23:59:00",
             false,
             series,
-            course
+            course,
+            10
         );
 
         assertFalse(assignment.isDone());
@@ -68,7 +69,8 @@ public class AssignmentDoneStatusTest {
             "2026-02-22T23:59:00",
             true,
             series,
-            course
+            course,
+            10
         );
 
         assertTrue(assignment.isDone());
@@ -85,7 +87,8 @@ public class AssignmentDoneStatusTest {
             null,
             false,
             null,
-            course
+            course,
+            10
         );
 
         assertFalse(assignment.isDone());
@@ -106,7 +109,8 @@ public class AssignmentDoneStatusTest {
             "2026-02-22T23:59:00",
             true,
             series,
-            course
+            course,
+            10
         );
 
         assertTrue(assignment.isDone());
@@ -127,7 +131,8 @@ public class AssignmentDoneStatusTest {
             "2026-02-22T23:59:00",
             false,
             series,
-            course
+            course,
+            10
         );
 
         assertFalse(assignment.isDone());
@@ -158,7 +163,8 @@ public class AssignmentDoneStatusTest {
             "2026-02-22T23:59:00",
             false,
             series,
-            course
+            course,
+            10
         );
 
         model.addAssignment(assignment, series.getId(), course.getId());
@@ -179,7 +185,8 @@ public class AssignmentDoneStatusTest {
             "2026-02-22T23:59:00",
             true,
             series,
-            course
+            course,
+            10
         );
 
         model.addAssignment(assignment, series.getId(), course.getId());
@@ -200,7 +207,8 @@ public class AssignmentDoneStatusTest {
             null,
             false,
             series,
-            course
+            course,
+            10
         );
 
         model.addAssignment(assignment, series.getId(), course.getId());
@@ -226,7 +234,8 @@ public class AssignmentDoneStatusTest {
             null,
             true,
             series,
-            course
+            course,
+            10
         );
 
         model.addAssignment(assignment, series.getId(), course.getId());
@@ -252,7 +261,8 @@ public class AssignmentDoneStatusTest {
             null,
             true,
             series,
-            course
+            course,
+            10
         );
 
         Assignment done2 = new Assignment(
@@ -263,7 +273,8 @@ public class AssignmentDoneStatusTest {
             null,
             true,
             series,
-            course
+            course,
+            10
         );
 
         Assignment notDone = new Assignment(
@@ -274,7 +285,8 @@ public class AssignmentDoneStatusTest {
             null,
             false,
             series,
-            course
+            course,
+            10
         );
 
         model.addAssignment(done1, series.getId(), course.getId());
@@ -302,7 +314,8 @@ public class AssignmentDoneStatusTest {
             null,
             false,
             series,
-            course
+            course,
+            10
         );
 
         Assignment assignment2 = new Assignment(
@@ -313,7 +326,8 @@ public class AssignmentDoneStatusTest {
             null,
             true,
             series,
-            course
+            course,
+            10
         );
 
         Assignment assignment3 = new Assignment(
@@ -324,7 +338,8 @@ public class AssignmentDoneStatusTest {
             null,
             false,
             series,
-            course
+            course,
+            10
         );
 
         model.addAssignment(assignment1, series.getId(), course.getId());
@@ -358,7 +373,8 @@ public class AssignmentDoneStatusTest {
             "2026-03-05T23:59:00",
             false,
             series,
-            course
+            course,
+            10
         );
 
         model.addAssignment(assignment, series.getId(), course.getId());
@@ -387,7 +403,8 @@ public class AssignmentDoneStatusTest {
             null,
             false,
             series,
-            course
+            course,
+            10
         );
 
         model.addAssignment(assignment, series.getId(), course.getId());
@@ -417,7 +434,8 @@ public class AssignmentDoneStatusTest {
             null,
             false,
             null,
-            course
+            course,
+            10
         );
 
         model.addAssignment(assignment, null, course.getId());
@@ -449,7 +467,8 @@ public class AssignmentDoneStatusTest {
             null,
             true,
             series,
-            course
+            course,
+            10
         );
 
         Assignment toDelete = new Assignment(
@@ -460,7 +479,8 @@ public class AssignmentDoneStatusTest {
             null,
             false,
             series,
-            course
+            course,
+            10
         );
 
         model.addAssignment(done, series.getId(), course.getId());
@@ -493,7 +513,8 @@ public class AssignmentDoneStatusTest {
             null,
             false,
             null,  // Standalone Assignment
-            course
+            course,
+            10
         );
 
         model.addAssignment(assignment, null, course.getId());
@@ -520,7 +541,8 @@ public class AssignmentDoneStatusTest {
             null,  // No late date
             false,
             series,
-            course
+            course,
+            10
         );
 
         model.addAssignment(assignment, series.getId(), course.getId());
@@ -546,7 +568,8 @@ public class AssignmentDoneStatusTest {
             null,
             false,
             series,
-            course
+            course,
+            10
         );
 
         model.addAssignment(assignment, series.getId(), course.getId());

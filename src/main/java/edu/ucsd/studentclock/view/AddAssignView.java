@@ -28,6 +28,7 @@ public class AddAssignView extends GridPane {
     // made a private member variable for stage
     private Stage stage;
     private TextField txtAssignName;
+      private TextField txtEstimatedHours;
     private ComboBox<Course> courseComboBox;
     private ComboBox<Series> seriesComboBox;
     private DatePicker startDate;
@@ -71,6 +72,9 @@ public class AddAssignView extends GridPane {
         Text lblEndMin = new Text("Minute");
         endMin = new ComboBox<>(mins);
 
+        Text lblEstimatedHours = new Text("Estimated hours");
+        txtEstimatedHours = new TextField();
+
         ButtonBar btnBar = new ButtonBar();
         btnBar.getButtons().addAll(addBtn, cancelBtn);
 
@@ -111,9 +115,11 @@ public class AddAssignView extends GridPane {
         grid.add(lblEndMin, 4, 4);
         grid.add(endMin, 5, 4);
 
-        grid.add(errorLabel, 0, 5);
+        grid.add(lblEstimatedHours, 0, 5);
+        grid.add(txtEstimatedHours, 1, 5);
 
-        grid.add(btnBar, 1, 6);
+        grid.add(errorLabel, 0, 6);   // was row 5
+        grid.add(btnBar, 1, 7);       // was row 6
 
         Scene scene = new Scene(grid);
         stage.setTitle("Add Assignment");
@@ -150,6 +156,14 @@ public class AddAssignView extends GridPane {
         return txtAssignName.getText();
     }
 
+      public int getEstimatedHours() {
+      try {
+          return Integer.parseInt(txtEstimatedHours.getText());
+      } catch (NumberFormatException e) {
+          return 10; // default if blank/invalid
+      }
+    }
+
 
     public String getStartDate(){
         return startDate.getValue().toString();
@@ -160,11 +174,11 @@ public class AddAssignView extends GridPane {
     }
 
     public String constructStartDate() {
-        return getStartDate() + "T" + startHour.getValue() + ":" + startMin.getValue() + ":00";
+        return getStartDate() + "T" + startHour.getValue() + ":" + startMin.getValue() + ":00Z";
     }
 
     public String constructDueDate() {
-        return getDueDate() + "T" + endHour.getValue() + ":" + endMin.getValue() + ":00";
+        return getDueDate() + "T" + endHour.getValue() + ":" + endMin.getValue() + ":00Z";
     }
 
     public void setCourses(List<Course> courses) {
@@ -206,6 +220,7 @@ public class AddAssignView extends GridPane {
         endHour.setValue(null);
         startMin.setValue(null);
         endMin.setValue(null);
+        txtEstimatedHours.setText("");
     }
 
     public ComboBox<Course> getCourseComboBox() {

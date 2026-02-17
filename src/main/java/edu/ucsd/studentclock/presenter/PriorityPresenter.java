@@ -7,6 +7,9 @@ import edu.ucsd.studentclock.view.SettingsView;
 import javafx.stage.Stage;
 import java.util.List;
 
+  import java.util.ArrayList;
+  import java.util.Comparator;
+
 public class PriorityPresenter extends AbstractPresenter<PriorityView> {
     private Runnable onBack;
     private Runnable onSwitchBD;
@@ -66,32 +69,65 @@ public class PriorityPresenter extends AbstractPresenter<PriorityView> {
         view.updateStudyHrs(hrs);
     }
 
-     private void updateAssignments() {
-      view.clearAssignments();
-      List<Course> courses = model.getCourses();
-      if (courses != null) {
-          for (Course c : courses) {
-              List<Assignment> assignments = c.getAssignments();
-              if (assignments != null) {
-                  for (Assignment a : assignments) {
-                      // Create AssignmentView
-                      AssignmentView assignView = new AssignmentView(        
-                          a,
-                          a.getName(),
-                          a.getEndDate(),
-                          10,  // dummy hoursEstimated
-                          a.getStatus()
-                      );
+    private void updateAssignments() {
+        view.clearAssignments();
 
-                      // Create AssignmentPresenter to wire everything up    
-                      new AssignmentPresenter(model, assignView, a);
+        List<Assignment> allAssignments = new ArrayList<>();
+        List<Course> courses = model.getCourses();
 
-                      // Add the wired-up view to the container
-                      view.addAssignmentView(assignView);
-                  }
-              }
-          }
-      }
+        if (courses != null) {
+            for (Course c : courses) {
+                List<Assignment> assignments = c.getAssignments();
+                if (assignments != null) {
+                    allAssignments.addAll(assignments);
+                }
+            }
+        }
+
+
+        allAssignments.sort(new Comparator<Assignment>() {
+            @Override
+            public int compare(Assignment a1, Assignment a2) {
+                double priority1 = model.getPriority(a1);
+                double priority2 = model.getPriority(a2);
+
+                // Sort descending (highest priority first)
+                // Handle POSITIVE_INFINITY and NEGATIVE_INFINITY correctly    
+                return Double.compare(priority2, priority1);
+            }
+        });
+
+        for (Assignment a : allAssignments) {
+            // Calculate priority for this assignment
+            double priorityValue = model.getPriority(a);
+
+            // Convert to percentage for display (or use as-is)
+            // For now, we'll cap it at 100 for the color calculation
+            int priorityPercent;
+            if (priorityValue == Double.POSITIVE_INFINITY) {
+                priorityPercent = 100; // Past due - max priority
+            } else if (priorityValue == Double.NEGATIVE_INFINITY) {
+                priorityPercent = 0; // Not started - min priority
+            } else {
+                // Convert to percentage (adjust this formula as needed)       
+                priorityPercent = Math.min(100, Math.max(0, (int)(priorityValue / a.getEstimatedHours() * 100)));
+            }
+
+            // Create AssignmentView with calculated priority
+            AssignmentView assignView = new AssignmentView(
+                a,
+                a.getName(),
+                a.getEndDate(),
+                a.getEstimatedHours(),
+                priorityPercent
+            );
+
+            // Create AssignmentPresenter to wire everything up
+            new AssignmentPresenter(model, assignView, a);
+
+            // Add to view
+            view.addAssignmentView(assignView);
+        }
   }
 
     @Override

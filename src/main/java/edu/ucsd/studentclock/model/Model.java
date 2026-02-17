@@ -38,8 +38,8 @@ public class Model {
     }
 
     public boolean validateAssignmentDate(Assignment assignment) {
-        LocalDateTime start = LocalDateTime.parse(assignment.getStartDate());
-        LocalDateTime end = LocalDateTime.parse(assignment.getEndDate());
+        Instant start = Instant.parse(assignment.getStartDate());
+        Instant end = Instant.parse(assignment.getEndDate());
 
         return start.isBefore(end);
     }
@@ -155,22 +155,26 @@ public class Model {
     //This is the main logic, the missing methods are not yet implemented
     public double getPriority(Assignment assignment){
         String currDate = Instant.now().toString();
-        if(subtractDate(assignment.getStartDate(), currDate) > 0){
+        if(subtractDate(currDate, assignment.getStartDate()) > 0){            
             return Double.NEGATIVE_INFINITY;
         } 
         else if ((subtractDate(currDate, assignment.getEndDate()) > 0) &&
-                    subtractDate(assignment.getLateDate(), currDate) >= 0){
+            assignment.getLateDate() != null &&
+            subtractDate(assignment.getLateDate(), currDate) >= 0) {
             return Double.POSITIVE_INFINITY;
         }
         else {
-            int totalHrs = /*assignment.getEstimatedHours()*/ 10;
-            int hrsStudied = /*assignment.getHoursWorked()*/ 2;
-            long daysToComplete = subtractDate(assignment.getEndDate(), assignment.getStartDate());
+            int totalHrs = assignment.getEstimatedHours();
+            int hrsStudied = assignment.getTotalHoursWorked();
+            long daysToComplete = subtractDate(assignment.getStartDate(), assignment.getEndDate());
+            if (daysToComplete == 0) {
+                return Double.POSITIVE_INFINITY; // Same-day assignment, treat as highest priority
+            }
 
-            double slope = -(totalHrs/daysToComplete);
-            double expectedHrsCompletedOnTrack = totalHrs + slope*(subtractDate(currDate, assignment.getStartDate()));
-            
-            return (hrsStudied - expectedHrsCompletedOnTrack);
+            double daysElapsed = subtractDate(assignment.getStartDate(), currDate);
+            double expectedHrsCompleted = (double) totalHrs * daysElapsed / daysToComplete;
+
+            return (expectedHrsCompleted - hrsStudied);
         }
     }
 

@@ -72,7 +72,6 @@ public class AssignmentView extends HBox {
         checkIcon.setFitWidth(14); //makes the image smaller 
         checkIcon.setFitHeight(14);
         checkIcon.setVisible(true); //makes the button visible (later we will make it so that at default not visible until clicked)
-        statusBox.getChildren().add(checkIcon);
 
         // initialize priorityColors stuff
         // String[] priorityColors = {"white", "yellow", "orange", "red"};
@@ -81,8 +80,9 @@ public class AssignmentView extends HBox {
         if (colorIdx == 4) colorIdx = 3;
         Rectangle rect = new Rectangle(18, 18);
         rect.setFill(priorityColors[colorIdx]);
+        statusBox.getChildren().add(rect);    
+        statusBox.getChildren().add(checkIcon);  // checkmark renders ON TOP
 
-        statusBox.getChildren().add(rect);
 
         // Title and labels
 
@@ -154,7 +154,7 @@ public class AssignmentView extends HBox {
     }
 
     private void updateMetaLabel() {
-        int hours = assignment.getTotalHours();
+        int hours = assignment.getTotalHoursWorked();
         int minutes = assignment.getRemainingMinutes();
 
         String hoursDisplay = hours + "h " + minutes + "m / " + hoursEstimated + " hrs";

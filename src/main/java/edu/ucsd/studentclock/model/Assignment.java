@@ -11,17 +11,19 @@ public class Assignment {
     private Course course;
     private int status; // shown as a percentage
     private double totalMinutesWorked = 0;
+    private int estimatedHours; // estimated hours to complete this assignment 
 
 
-    public Assignment(
-        String name,
-        int id,
-        String startDate,
-        String endDate,
-        String lateDate,
-        boolean isDone,
-        Series series,
-        Course course){
+  public Assignment(
+      String name,
+      int id,
+      String startDate,
+      String endDate,
+      String lateDate,
+      boolean isDone,
+      Series series,
+      Course course,
+      int estimatedHours){  // ← Add this parameter
             this.name = name;
             this.id = id;
             this.startDate = startDate;
@@ -30,19 +32,21 @@ public class Assignment {
             this.isDone = isDone;
             this.series = series;
             this.course = course;
-            // Status = percent behind
+            this.status = 0;
+            // Status is calculated by model, no need to initialize here
             // Maybe use -1 to mark as done?
-            this.status = 75; 
+            this.estimatedHours = estimatedHours;
     }
 
-    public Assignment(
-        String name,
-        String startDate,
-        String endDate,
-        String lateDate,
-        boolean isDone,
-        Series series,
-        Course course){
+  public Assignment(
+      String name,
+      String startDate,
+      String endDate,
+      String lateDate,
+      boolean isDone,
+      Series series,
+      Course course,
+      int estimatedHours){
             this.name = name;
             this.id = 0;
             this.startDate = startDate;
@@ -51,6 +55,8 @@ public class Assignment {
             this.isDone = isDone;
             this.series = series;
             this.course = course;
+            this.estimatedHours = estimatedHours;
+
     }
 
     public void addMinutes(double minutes) {
@@ -61,7 +67,7 @@ public class Assignment {
         return totalMinutesWorked;
     }
 
-    public int getTotalHours() {
+    public int getTotalHoursWorked() {
         return (int)(totalMinutesWorked / 60);
     }
 
@@ -105,6 +111,10 @@ public class Assignment {
         return status;
     }
 
+    public int getEstimatedHours() {
+      return estimatedHours;
+    }
+
     public void setStatus(int p) {
         this.status = p;
     }
@@ -121,5 +131,10 @@ public class Assignment {
     public String toString() {
         return "Assignment [name=" + name + ", id=" + id + ", startDate=" + startDate + ", endDate=" + endDate
                 + ", lateDate=" + lateDate + ", isDone=" + isDone + ", series=" + (series == null ? "None" : series.getName()) + ", course=" + course.getName() + "]";
+    }
+
+    public int getHoursWorked() {
+        // TODO Auto-generated method stub
+        throw new UnsupportedOperationException("Unimplemented method 'getHoursWorked'");
     }
 }
