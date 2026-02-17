@@ -88,30 +88,13 @@ public class PriorityPresenter extends AbstractPresenter<PriorityView> {
         allAssignments.sort(new Comparator<Assignment>() {
             @Override
             public int compare(Assignment a1, Assignment a2) {
-                double priority1 = model.getPriority(a1);
-                double priority2 = model.getPriority(a2);
-
-                // Sort descending (highest priority first)
-                // Handle POSITIVE_INFINITY and NEGATIVE_INFINITY correctly    
-                return Double.compare(priority2, priority1);
+                // Sort descending by % behind (highest priority first)
+                return Double.compare(calcPercent(a2), calcPercent(a1));
             }
         });
 
         for (Assignment a : allAssignments) {
-            // Calculate priority for this assignment
-            double priorityValue = model.getPriority(a);
-
-            // Convert to percentage for display (or use as-is)
-            // For now, we'll cap it at 100 for the color calculation
-            int priorityPercent;
-            if (priorityValue == Double.POSITIVE_INFINITY) {
-                priorityPercent = 100; // Past due - max priority
-            } else if (priorityValue == Double.NEGATIVE_INFINITY) {
-                priorityPercent = 0; // Not started - min priority
-            } else {
-                // Convert to percentage (adjust this formula as needed)       
-                priorityPercent = Math.min(100, Math.max(0, (int)(priorityValue / a.getEstimatedHours() * 100)));
-            }
+            double priorityPercent = calcPercent(a);
 
             // Create AssignmentView with calculated priority
             AssignmentView assignView = new AssignmentView(
@@ -129,6 +112,13 @@ public class PriorityPresenter extends AbstractPresenter<PriorityView> {
             view.addAssignmentView(assignView);
         }
   }
+
+    private double calcPercent(Assignment a) {
+        double priorityValue = model.getPriority(a);
+        if (priorityValue == Double.POSITIVE_INFINITY) return 100;
+        if (priorityValue == Double.NEGATIVE_INFINITY) return 0;
+        return Math.min(100, Math.max(0, priorityValue / a.getEstimatedHours() * 100));
+    }
 
     @Override
     public String getViewTitle() {

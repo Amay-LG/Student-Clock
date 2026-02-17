@@ -2,7 +2,7 @@ package edu.ucsd.studentclock.presenter;
 
 import edu.ucsd.studentclock.model.Assignment;
 import edu.ucsd.studentclock.model.Model;
-import edu.ucsd.studentclock.model.Assignment;
+import edu.ucsd.studentclock.view.AddTimeEntryView;
 import edu.ucsd.studentclock.view.AssignmentView;
 import edu.ucsd.studentclock.view.ClockInView;
 import javafx.scene.Scene;
@@ -16,6 +16,8 @@ public class AssignmentPresenter extends AbstractPresenter<AssignmentView> {
     private Assignment assignment;
     private ClockInView clockInView;
     private ClockInViewPresenter clockInViewPresenter;
+    private AddTimeEntryView addTimeEntryView;
+    private AddTimeEntryPresenter addTimeEntryPresenter;
 
 
 
@@ -41,7 +43,7 @@ public class AssignmentPresenter extends AbstractPresenter<AssignmentView> {
         clockInViewPresenter = new ClockInViewPresenter(model, this.clockInView);
 
         clockInViewPresenter.setOnStop(() -> {
-            view.refresh();
+            refreshPriority();
             System.out.println("Timer stopped, entry saved");
         });
 
@@ -63,8 +65,21 @@ public class AssignmentPresenter extends AbstractPresenter<AssignmentView> {
             }
         });
 
+        Stage popUpAddTime = new Stage();
+        this.addTimeEntryView = new AddTimeEntryView(popUpAddTime);
+        this.addTimeEntryPresenter = new AddTimeEntryPresenter(model, this.addTimeEntryView, assignment);
+
+        addTimeEntryPresenter.setOnSave(() -> {
+            refreshPriority();
+        });
+
+        popUpAddTime.initOwner(view.getScene().getWindow());
+        popUpAddTime.initModality(Modality.APPLICATION_MODAL);
+
         this.view.getAddTimeButton().setOnAction(e -> {
-            if (onAddTimeBtn != null) 
+            addTimeEntryView.show();
+
+            if (onAddTimeBtn != null)
                 onAddTimeBtn.run();
         });
 
@@ -85,6 +100,19 @@ public class AssignmentPresenter extends AbstractPresenter<AssignmentView> {
     @Override
     public void updateView() {
         throw new UnsupportedOperationException("Unimplemented method 'updateView'");
+    }
+
+    private void refreshPriority() {
+        double priorityValue = model.getPriority(assignment);
+        double priorityPercent;
+        if (priorityValue == Double.POSITIVE_INFINITY) {
+            priorityPercent = 100;
+        } else if (priorityValue == Double.NEGATIVE_INFINITY) {
+            priorityPercent = 0;
+        } else {
+            priorityPercent = Math.min(100, Math.max(0, priorityValue / assignment.getEstimatedHours() * 100));
+        }
+        view.updateStatus(priorityPercent);
     }
 
     public void setOnClockIn(Runnable action) {

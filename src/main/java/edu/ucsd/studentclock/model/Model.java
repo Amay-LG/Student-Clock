@@ -37,9 +37,14 @@ public class Model {
         repo.deleteCourse(course.getId());
     }
 
+    private Instant parseDate(String date) {
+        if (!date.endsWith("Z")) date = date + "Z";
+        return Instant.parse(date);
+    }
+
     public boolean validateAssignmentDate(Assignment assignment) {
-        Instant start = Instant.parse(assignment.getStartDate());
-        Instant end = Instant.parse(assignment.getEndDate());
+        Instant start = parseDate(assignment.getStartDate());
+        Instant end = parseDate(assignment.getEndDate());
 
         return start.isBefore(end);
     }
@@ -146,8 +151,8 @@ public class Model {
 
 
     private long subtractDate(String endDate, String startDate){
-        Instant end = Instant.parse(endDate);
-        Instant start = Instant.parse(startDate);
+        Instant end = parseDate(endDate);
+        Instant start = parseDate(startDate);
 
         return ChronoUnit.DAYS.between(end, start);
     }

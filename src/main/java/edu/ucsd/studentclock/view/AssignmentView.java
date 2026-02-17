@@ -24,6 +24,7 @@ public class AssignmentView extends HBox {
     private Button addTimeButton;
     private StackPane statusBox;
     private ImageView checkIcon;
+    private Rectangle rect;
 
     private final String NORMAL_STYLE = "-fx-background-color: white;" + "-fx-border-color: #DDDDDD;" + "-fx-border-radius: 10;" + "-fx-background-radius: 10;";
     private final String DONE_STYLE = "-fx-background-color: #d5d5d5;" + "-fx-border-color: #DDDDDD;" + "-fx-border-radius: 10;" + "-fx-background-radius: 10;";
@@ -35,9 +36,9 @@ public class AssignmentView extends HBox {
     private Label metaLabel;
     private String dueDate;
     private int hoursEstimated;
-    private int status;
+    private double status;
 
-    public AssignmentView(Assignment assignment, String title, String dueDate, int hoursEstimated, int status) {
+    public AssignmentView(Assignment assignment, String title, String dueDate, int hoursEstimated, double status) {
 
         this.assignment = assignment;
         this.dueDate = dueDate;
@@ -76,9 +77,9 @@ public class AssignmentView extends HBox {
         // initialize priorityColors stuff
         // String[] priorityColors = {"white", "yellow", "orange", "red"};
         Color[] priorityColors = {Color.WHITE, Color.YELLOW, Color.ORANGE, Color.RED};
-        int colorIdx = status / 25;
+        int colorIdx = (int) status / 25;
         if (colorIdx == 4) colorIdx = 3;
-        Rectangle rect = new Rectangle(18, 18);
+        rect = new Rectangle(18, 18);
         rect.setFill(priorityColors[colorIdx]);
         statusBox.getChildren().add(rect);    
         statusBox.getChildren().add(checkIcon);  // checkmark renders ON TOP
@@ -153,6 +154,15 @@ public class AssignmentView extends HBox {
         updateMetaLabel();
     }
 
+    public void updateStatus(double newStatus) {
+        this.status = newStatus;
+        Color[] priorityColors = {Color.WHITE, Color.YELLOW, Color.ORANGE, Color.RED};
+        int colorIdx = (int) newStatus / 25;
+        if (colorIdx == 4) colorIdx = 3;
+        rect.setFill(priorityColors[colorIdx]);
+        updateMetaLabel();
+    }
+
     private void updateMetaLabel() {
         int hours = assignment.getTotalHoursWorked();
         int minutes = assignment.getRemainingMinutes();
@@ -162,7 +172,7 @@ public class AssignmentView extends HBox {
         metaLabel.setText(
             "Due: " + dueDate +
             "   |   " + hoursDisplay +
-            "   |   " + String.valueOf(this.status) + "% behind"
+            "   |   " + Math.round(this.status) + "% behind"
         );
     }
 

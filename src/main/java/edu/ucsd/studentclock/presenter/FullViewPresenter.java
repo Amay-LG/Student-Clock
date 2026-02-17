@@ -107,13 +107,13 @@ public class FullViewPresenter extends AbstractPresenter<FullView> {
             this.view.addCoursePaneWithSeries(course, (assignment) -> {
                 // Calculate priority percentage for this assignment
                 double priorityValue = model.getPriority(assignment);
-                int priorityPercent;
+                double priorityPercent;
                 if (priorityValue == Double.POSITIVE_INFINITY) {
                     priorityPercent = 100; // Past due
                 } else if (priorityValue == Double.NEGATIVE_INFINITY) {
                     priorityPercent = 0; // Not started
                 } else {
-                    priorityPercent = Math.min(100, Math.max(0, (int)(priorityValue / assignment.getEstimatedHours() * 100)));
+                    priorityPercent = Math.min(100, Math.max(0, priorityValue / assignment.getEstimatedHours() * 100));
                 }
 
                 AssignmentView assignView = new AssignmentView(assignment, assignment.getName(), assignment.getEndDate(), assignment.getEstimatedHours(), priorityPercent);
