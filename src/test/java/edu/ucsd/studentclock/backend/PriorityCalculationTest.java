@@ -12,8 +12,8 @@ import static org.junit.jupiter.api.Assertions.*;
 
 import java.time.LocalDateTime;
 
-// NOTE: Tests marked with (*) assume today is 2026-02-16.
-// The in-progress date range is 2026-02-06 to 2026-02-26 (10 days elapsed, 20 total).
+// NOTE: Tests marked with (*) assume today is 2026-02-20.
+// The in-progress date range is 2026-02-10 to 2026-03-02 (10 days elapsed, 20 total).
 
 public class PriorityCalculationTest {
     private Course course;
@@ -21,17 +21,17 @@ public class PriorityCalculationTest {
     private Repository repo;
     private Model model;
 
-    // Assignment in progress: started 10 days ago, due 10 days from now (as of 2026-02-16)
-    private static final String START_IN_PROGRESS = "2026-02-06T00:00:00";
-    private static final String END_IN_PROGRESS   = "2026-02-26T00:00:00";
+    // Assignment in progress: started 10 days ago, due 10 days from now (as of 2026-02-20)
+    private static final String START_IN_PROGRESS = "2026-02-10T00:00:00";
+    private static final String END_IN_PROGRESS   = "2026-03-02T00:00:00";
 
     // Assignment not started: start date in the future
-    private static final String START_FUTURE = "2026-02-20T00:00:00";
-    private static final String END_FUTURE   = "2026-02-28T00:00:00";
+    private static final String START_FUTURE = "2026-02-24T00:00:00";
+    private static final String END_FUTURE   = "2026-03-04T00:00:00";
 
     // Assignment past due: both start and end in the past
-    private static final String START_PAST_DUE = "2026-02-03T00:00:00";
-    private static final String END_PAST_DUE   = "2026-02-09T00:00:00";
+    private static final String START_PAST_DUE = "2026-02-07T00:00:00";
+    private static final String END_PAST_DUE   = "2026-02-13T00:00:00";
 
     @BeforeEach
     void setup() {
@@ -69,7 +69,7 @@ public class PriorityCalculationTest {
     @DisplayName("Same-day assignment (start == end) returns POSITIVE_INFINITY")
     void testSameDayReturnsPositiveInfinity() {
         // daysToComplete = 0 → immediate POSITIVE_INFINITY
-        Assignment a = makeAssignment("2026-02-16T00:00:00", "2026-02-16T00:00:00", null, 10);
+        Assignment a = makeAssignment("2026-02-20T00:00:00", "2026-02-20T00:00:00", null, 10);
         assertEquals(Double.POSITIVE_INFINITY, model.getPriority(a));
     }
 
