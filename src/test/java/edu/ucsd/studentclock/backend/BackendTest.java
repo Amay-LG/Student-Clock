@@ -200,4 +200,43 @@ public class BackendTest {
         assertEquals(model.getSeries().size(), listS.size());
         assertEquals(model.getSeries().toString(), listS.toString());
     }
+
+    
+
+    @Test
+    @DisplayName("Test Time Entries and Total Assignment Time")
+    void timeEntriesTest() {
+
+        // create course 
+        Course course1 = new Course("CSE 110", 0);
+        model.addCourse(course1);
+
+        //create assignment
+        Assignment as1 = new Assignment("PA1", 0, "monday", "friday", "saturday", false, null, course1,10);
+
+        model.addAssignment(as1, null, course1);
+
+        //create time entries
+        //60 minutes
+        TimeEntry t1 = new TimeEntry(0, as1, 60.0, "monday",1,"monday","monday");
+
+        //40 minutes
+        TimeEntry t2 = new TimeEntry(0, as1,40.0, "friday",1, "friday", "friday");
+
+        //add time entries
+        model.addTimeEntry(t1);
+        model.addTimeEntry(t2);
+
+        //get entries from database
+        ArrayList<TimeEntry> entries = new ArrayList<>(model.getTimeEntriesByAssignment(as1.getId()));
+
+        //should have 2 entries
+        assertEquals(2, entries.size());
+
+        // total should be 90 minutes
+        double total = model.getTotalAssignmentTime();
+        assertEquals(100.0, total);
+        
+
+    }
 }

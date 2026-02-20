@@ -71,8 +71,13 @@ public class Model {
     public void setWeeklyHours(int hours) {
         repo.setWeeklyHours(hours);
     }
+
     public void addAssignment(Assignment assignment, Series series, Course course) {
-        assignment.setId(repo.addAssignment(assignment, series.getId(), course.getId()));
+        Integer seriesID = null;
+        if (series != null) { 
+            seriesID = series.getId();
+        }
+        assignment.setId(repo.addAssignment(assignment, seriesID, course.getId()));
         course.addAssignment(assignment);  // ← Add this line!
     }
 
@@ -147,6 +152,10 @@ public class Model {
 
     public List<TimeEntry> getTimeEntriesByAssignment(int assignmentId) {
         return repo.getTimeEntriesByAssignment(assignmentId);
+    }
+
+    public double getTotalAssignmentTime() {
+        return repo.getTotalAssignmentTime();
     }
 
 
