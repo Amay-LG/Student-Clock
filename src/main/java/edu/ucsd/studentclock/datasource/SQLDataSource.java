@@ -72,6 +72,8 @@ public class SQLDataSource implements IDataSource {
         addWeeklyHours();
     }
 
+    
+
     public List<Course> getCourses() {
         String query = "SELECT * FROM courses;";
         List<Course> courses = new ArrayList<>();
@@ -577,6 +579,46 @@ public class SQLDataSource implements IDataSource {
         }
     }
 
+    public double getTotalAssignmentTime() {
+
+        // sql query that selects the duration of every time entry
+        // this does not filter by assignment, so it gets all entries in the system
+        String query = "SELECT duration_mins FROM time_entries;";
+
+        // keep track of the running total of minutes
+        double totalMinutes = 0.0;
+
+        // open a connection to the sqlite database using the url
+        // create a prepared statement using our query (the query is the SELECT...)
+        try (Connection connection = DriverManager.getConnection(url);
+            PreparedStatement preparedStatement = connection.prepareStatement(query)) {
+
+            // execute the query and store the returned rows inside resultSet
+            try (ResultSet resultSet = preparedStatement.executeQuery()) {
+
+                // loop through each row returned from the query
+                // resultSet.next() moves it to the next row
+                while (resultSet.next()) {
+
+                    // get the value inside the duration_mins column for the current row
+                    // this represents the minutes logged for one time entry
+                    double duration = resultSet.getDouble("duration_mins");
+
+                    // add that duration to our running total
+                    totalMinutes += duration;
+                }
+            }
+
+        // if anything goes wrong with the database then
+        // print the error so we can debug it
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+
+        // return the total number of minutes across all assignments
+        return totalMinutes;
+    }
+
     // For Eram, potential constructor signature for TimeEntry:
     // TimeEntry entry = new TimeEntry(id, assignment, durationMins, createdAt, isManual, startTime, endTime);
   public List<TimeEntry> getTimeEntriesByAssignment(int assignmentId) {
@@ -754,4 +796,7 @@ public class SQLDataSource implements IDataSource {
             e.printStackTrace();
         }
     }
+
+    
 }
+
