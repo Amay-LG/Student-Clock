@@ -205,7 +205,7 @@ public class BackendTest {
 
     @Test
     @DisplayName("Test Time Entries and Total Assignment Time")
-    void timeEntriesTest() {
+    void totalTimeEntriesTest() {
 
         // create course 
         Course course1 = new Course("CSE 110", 0);
@@ -237,6 +237,67 @@ public class BackendTest {
         double total = model.getTotalAssignmentTime();
         assertEquals(100.0, total);
         
+    }
 
+    @Test
+    @DisplayName("Test getTotalTimeEntries returns all entries")
+    void getAllTimeEntriesTest() {
+
+        Course c = new Course("CSE 101", 0);
+        model.addCourse(c);
+
+        Assignment a = new Assignment("HW1", 0, "start", "end", "late", false, null, c, 10);
+        model.addAssignment(a, null, c);
+
+        TimeEntry t1 = new TimeEntry(0, a, 30.0, "today", 1, "s", "e");
+        TimeEntry t2 = new TimeEntry(0, a, 45.0, "today", 1, "s", "e");
+
+        model.addTimeEntry(t1);
+        model.addTimeEntry(t2);
+
+        ArrayList<TimeEntry> allEntries = new ArrayList<>(model.getTotalTimeEntries());
+
+        assertEquals(2, allEntries.size());
+    }
+
+    @Test
+    @DisplayName("Total time across multiple assignments")
+    void multipleAssignmentTotalTimeTest() {
+
+        Course c = new Course("CSE 110", 0);
+        model.addCourse(c);
+
+        Assignment a1 = new Assignment("A1", 0, "s", "e", "l", false, null, c, 10);
+        Assignment a2 = new Assignment("A2", 0, "s", "e", "l", false, null, c, 10);
+
+        model.addAssignment(a1, null, c);
+        model.addAssignment(a2, null, c);
+
+        model.addTimeEntry(new TimeEntry(0, a1, 60.0, "d", 1, "s", "e"));
+        model.addTimeEntry(new TimeEntry(0, a2, 40.0, "d", 1, "s", "e"));
+
+        double total = model.getTotalAssignmentTime();
+
+        assertEquals(100.0, total);
+    }
+
+    @Test
+    @DisplayName("Deleting assignment removes its time entries")
+    void deleteAssignmentRemovesTimeEntriesTest() {
+
+        Course c = new Course("CSE 140", 0);
+        model.addCourse(c);
+
+        Assignment a = new Assignment("Project", 0, "s", "e", "l", false, null, c, 10);
+        model.addAssignment(a, null, c);
+
+        model.addTimeEntry(new TimeEntry(0, a, 20.0, "d", 1, "s", "e"));
+        model.addTimeEntry(new TimeEntry(0, a, 30.0, "d", 1, "s", "e"));
+
+        model.deleteAssignment(a);
+
+        ArrayList<TimeEntry> entries = new ArrayList<>(model.getTotalTimeEntries());
+
+        assertEquals(0, entries.size());
     }
 }

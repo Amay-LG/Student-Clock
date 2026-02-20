@@ -154,6 +154,10 @@ public class Model {
         return repo.getTimeEntriesByAssignment(assignmentId);
     }
 
+    public List<TimeEntry> getTotalTimeEntries() {
+        return repo.getTotalTimeEntries();
+    }
+
     public double getTotalAssignmentTime() {
         return repo.getTotalAssignmentTime();
     }

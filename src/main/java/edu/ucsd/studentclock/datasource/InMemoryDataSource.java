@@ -153,6 +153,12 @@ public class InMemoryDataSource implements IDataSource {
     }
 
     @Override
+    public List<TimeEntry> getTotalTimeEntries() {
+        // TODO Auto-generated method stub
+        throw new UnsupportedOperationException("Unimplemented method 'getTotalTimeEntries'");
+    }
+
+    @Override
     public double getTotalAssignmentTime() {
         // TODO Auto-generated method stub
         throw new UnsupportedOperationException("Unimplemented method 'getTotalAssignmentTime'");
