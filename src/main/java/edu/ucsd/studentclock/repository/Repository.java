@@ -19,6 +19,9 @@ public class Repository {
         return dataSource.addCourse(course);
     }
 
+    public double getTotalAssignmentTime() {
+        return dataSource.getTotalAssignmentTime();
+    }
 
     public List<Course> getCourses() {
         return dataSource.getCourses();
@@ -85,5 +88,9 @@ public class Repository {
 
     public Assignment getAssignmentById(int assignId) {
         return dataSource.getAssignmentById(assignId);
+    }
+
+    public List<TimeEntry> getTotalTimeEntries() {
+        return dataSource.getTotalTimeEntries();
     }
 }

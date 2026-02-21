@@ -22,5 +22,8 @@ public interface IDataSource {
     public void updateAssignmentDoneStatus(int id, boolean isDone);
     public void clearDatabase();
     public List<TimeEntry> getTimeEntriesByAssignment(int assignmentId);
+    public double getTotalAssignmentTime();
     public int addTimeEntry(TimeEntry entry);
+    public List<TimeEntry> getTotalTimeEntries();
+
 }
