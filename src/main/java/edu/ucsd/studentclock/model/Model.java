@@ -3,6 +3,9 @@ package edu.ucsd.studentclock.model;
 import edu.ucsd.studentclock.repository.Repository;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.ZoneId;
+import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
@@ -192,6 +195,141 @@ public class Model {
         }
     }
 
+    // Helper method to get assignments that will be shown on burn down chart
+    private List<Assignment> getBDAssignments() {
+        List<Assignment> validAssignments = new ArrayList<>();
+
+        for (Assignment a : repo.getAssignments()) {
+            Instant start = parseDate(a.getStartDate());
+            if (!start.isBefore(Instant.now())) {
+                continue;
+            }
+            // Not accounting for late days yet
+            Instant end = parseDate(a.getEndDate()); 
+            if (!end.isAfter(Instant.now())) {
+                continue;
+            }
+            validAssignments.add(a);
+        }
+        return validAssignments;
+    }
+
+    public int getExpWorkHours() {
+        List<Assignment> validAssignments = getBDAssignments();
+        if (validAssignments != null) {
+            // Get total expected work hours for all valid assignments
+            int totalHours = 0;
+            for (Assignment a : validAssignments) {
+                totalHours += a.getEstimatedHours();
+            }
+            return totalHours;
+        }
+        return 0;
+    }
+
+    private Assignment getBDEarliestAssignment() {
+        List<Assignment> validAssignments = getBDAssignments();
+
+        if (validAssignments != null) {
+            Assignment earliest = validAssignments.get(0);
+
+            for (Assignment a : validAssignments) {
+                Instant newStart = parseDate(a.getStartDate());
+                if (newStart.isBefore(parseDate(earliest.getStartDate()))) {
+                    earliest = a;
+                }
+            }
+            return earliest;
+        }
+        return null;
+    }
+
+    private Assignment getBDLastAssignment() {
+        List<Assignment> validAssignments = getBDAssignments();
+
+        if (validAssignments != null) {
+            // Instant latest = parseDate(validAssignments.get(0).getEndDate());
+            Assignment latest = validAssignments.get(0);
+
+            for (Assignment a : validAssignments) {
+                Instant newEnd = parseDate(a.getEndDate());
+                if (newEnd.isAfter(parseDate(latest.getEndDate()))) {
+                    latest = a;
+                }
+            }
+            return latest;
+        }
+        return null;
+    }
+
+    public LocalDateTime getBDStartDate() {
+        Assignment earliest = getBDEarliestAssignment();
+        if (earliest != null) {
+            return LocalDateTime.ofInstant(parseDate(earliest.getStartDate()), ZoneId.systemDefault());
+        }
+        return null;
+    }
+
+    public LocalDateTime getBDEndDate() {
+        Assignment latest = getBDLastAssignment();
+        if (latest != null) {
+            return LocalDateTime.ofInstant(parseDate(latest.getEndDate()), ZoneId.systemDefault());
+        }
+        return null;
+    }
+
+    private List<TimeEntry> getTimeEntries() {
+        List<Assignment> validAssignments = getBDAssignments();
+        if (validAssignments != null) {
+            List<TimeEntry> timeEntries = new ArrayList<>();
+            for (Assignment a : validAssignments) {
+                timeEntries.addAll(repo.getTimeEntriesByAssignment(a.getId()));
+            }
+            return timeEntries;
+        }
+        return null;
+    }
+
+    public List<ChartPoint> getChartPoints() {
+        List<ChartPoint> points = new ArrayList<>();
+        List<TimeEntry> timeEntriesList = getTimeEntries();
+        if (timeEntriesList != null) {
+            TimeEntry[] timeEntries = (TimeEntry[])this.getTimeEntries().toArray();
+            Arrays.sort(timeEntries);
+            double hrsCnt = getExpWorkHours();
+
+            // Add top left point
+            points.add(new ChartPoint(getBDStartDate(), hrsCnt, -1));
+
+            if (timeEntries != null) {
+                for (TimeEntry t : timeEntries) {
+                    LocalDateTime endTime = LocalDateTime.ofInstant(parseDate(t.getEndTime()), ZoneId.systemDefault());
+                    hrsCnt -= (t.getDurationMins() / 60.0);
+                    points.add(new ChartPoint(endTime, hrsCnt, t.getAssignment().getCourse().getId()));
+                }
+            }
+            else {
+                // Add point for current day
+                points.add(new ChartPoint(LocalDateTime.now(), hrsCnt, -1));
+            }
+
+            return points;
+        }
+        return null;
+    }
+
+    public List<ChartPoint> getExpChartPoints() {
+        List<ChartPoint> points = new ArrayList<>();
+        LocalDateTime startDate = getBDStartDate();
+        LocalDateTime endDate = getBDEndDate();
+        double expHours = getExpWorkHours();
+        if (startDate != null && endDate != null) {
+            points.add(new ChartPoint(startDate, expHours, -1)); // Assume -1 course id for straight line
+            points.add(new ChartPoint(endDate, 0, -1));    // Straight line doesn't correspond with a course
+            return points;
+        }
+        return null;
+    }
 
     /*
      * I was thinking of adding a few more methods
