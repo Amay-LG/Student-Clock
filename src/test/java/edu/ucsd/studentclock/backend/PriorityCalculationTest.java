@@ -157,4 +157,10 @@ public class PriorityCalculationTest {
         Assignment a = makeAssignment(START_PAST_DUE, END_PAST_DUE, null, 10);
         assertDoesNotThrow(() -> model.getPriority(a));
     }
+
+    @Test
+    void testPastDueBeforeLate() {
+        Assignment a = makeAssignment(START_PAST_DUE, END_PAST_DUE, END_FUTURE, 10);
+        assertEquals(Double.POSITIVE_INFINITY, model.getPriority(a));
+    }
 }

@@ -176,9 +176,9 @@ public class Model {
         if(subtractDate(currDate, assignment.getStartDate()) > 0){            
             return Double.NEGATIVE_INFINITY;
         } 
-        else if ((subtractDate(currDate, assignment.getEndDate()) > 0) &&
+        else if ((subtractDate(currDate, assignment.getEndDate()) < 0) &&
             assignment.getLateDate() != null &&
-            subtractDate(assignment.getLateDate(), currDate) >= 0) {
+            subtractDate(currDate, assignment.getLateDate()) >= 0) {
             return Double.POSITIVE_INFINITY;
         }
         else {
