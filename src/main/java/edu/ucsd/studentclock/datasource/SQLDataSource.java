@@ -52,8 +52,8 @@ public class SQLDataSource implements IDataSource {
                                           + "duration_mins REAL NOT NULL, "
                                           + "created_at TEXT NOT NULL, "
                                           + "is_manual INTEGER NOT NULL, "
-                                          + "start_time TEXT, "
-                                          + "end_time TEXT, "
+                                          + "start_time TEXT NOT NULL, "
+                                          + "end_time TEXT NOT NULL, "
                                           + "FOREIGN KEY(assignment_id) REFERENCES assignments(id) ON DELETE CASCADE"
                                       + ");";
                                       
@@ -618,6 +618,50 @@ public class SQLDataSource implements IDataSource {
         // return the total number of minutes across all assignments
         return totalMinutes;
     }
+
+    //list of time entries
+    public List<TimeEntry> getTotalTimeEntries() {
+        //all time entris
+        String query = "SELECT * FROM time_entries;";
+        List<TimeEntry> timeEntries = new ArrayList<>();
+
+        try (Connection connection = DriverManager.getConnection(url);
+            PreparedStatement preparedStatement = connection.prepareStatement(query)) {
+
+            try (ResultSet resultSet = preparedStatement.executeQuery()) {
+
+                    while (resultSet.next()) {
+                        int id = resultSet.getInt("id");
+                        //geet assignment id
+                        int assignmentId = resultSet.getInt("assignment_id");
+                        //get assignment from assignment id
+                        Assignment assignment = getAssignmentById(assignmentId);
+                        double durationMins = resultSet.getDouble("duration_mins");
+                        String createdAt = resultSet.getString("created_at");
+                        int isManual = resultSet.getInt("is_manual");
+                        String startTime = resultSet.getString("start_time");
+                        String endTime = resultSet.getString("end_time");
+
+                        //create new time entry to put into the List
+                        TimeEntry entry = new TimeEntry(
+                            id,
+                            assignment,  
+                            durationMins,
+                            createdAt,
+                            isManual,     
+                            startTime,
+                            endTime
+                        );
+
+                        timeEntries.add(entry);
+                    }
+                }
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+
+        return timeEntries;
+  }
 
     // For Eram, potential constructor signature for TimeEntry:
     // TimeEntry entry = new TimeEntry(id, assignment, durationMins, createdAt, isManual, startTime, endTime);

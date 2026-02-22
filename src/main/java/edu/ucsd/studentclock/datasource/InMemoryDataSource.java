@@ -175,6 +175,11 @@ public class InMemoryDataSource implements IDataSource {
     }
 
     @Override
+    public List<TimeEntry> getTotalTimeEntries() {
+        return timeEntries;
+    }
+
+    @Override
     public double getTotalAssignmentTime() {
         double total = 0;
         if (timeEntries != null) {
