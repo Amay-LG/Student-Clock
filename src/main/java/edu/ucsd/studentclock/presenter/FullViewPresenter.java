@@ -10,11 +10,12 @@ import edu.ucsd.studentclock.view.FullView;
 import javafx.stage.Stage;
 import edu.ucsd.studentclock.model.Course;
 import edu.ucsd.studentclock.model.Assignment;
+import edu.ucsd.studentclock.presenter.ObserverSubjectInterfaces.*;
 
 import java.util.ArrayList;
 import java.util.List;
 
-public class FullViewPresenter extends AbstractPresenter<FullView> {
+public class FullViewPresenter extends AbstractPresenter<FullView> implements Observer{
     private Runnable onSwitch;
     private AddCourseView addCourseView;
     private AddSeriesView addSeriesView;
@@ -122,5 +123,9 @@ public class FullViewPresenter extends AbstractPresenter<FullView> {
                 return assignView;
             });
         }
+    }
+
+    public void update() {
+        updateView();
     }
 }

@@ -21,7 +21,7 @@ public class PresenterManager {
         });
 
         priority.setOnBack(() -> {
-            // fullView.updateView();
+            fullView.updateView();
             switcher.switchTo(fullView);
         });
 

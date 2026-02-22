@@ -1,15 +1,20 @@
 package edu.ucsd.studentclock.presenter;
 
+import java.util.List;
+import java.util.ArrayList;
+
 import edu.ucsd.studentclock.model.Assignment;
 import edu.ucsd.studentclock.model.Model;
 import edu.ucsd.studentclock.view.AddTimeEntryView;
 import edu.ucsd.studentclock.view.AssignmentView;
 import edu.ucsd.studentclock.view.ClockInView;
+import edu.ucsd.studentclock.presenter.ObserverSubjectInterfaces.*;
 import javafx.scene.Scene;
 import javafx.stage.Modality;
 import javafx.stage.Stage;
 
-public class AssignmentPresenter extends AbstractPresenter<AssignmentView> {
+
+public class AssignmentPresenter extends AbstractPresenter<AssignmentView> implements Subject{
     
     private Runnable onClockInBtn;
     private Runnable onAddTimeBtn;
@@ -18,6 +23,7 @@ public class AssignmentPresenter extends AbstractPresenter<AssignmentView> {
     private ClockInViewPresenter clockInViewPresenter;
     private AddTimeEntryView addTimeEntryView;
     private AddTimeEntryPresenter addTimeEntryPresenter;
+    private List<Observer> observers = new ArrayList<>();
 
 
 
@@ -88,6 +94,23 @@ public class AssignmentPresenter extends AbstractPresenter<AssignmentView> {
     }
 
     @Override
+    public void addObserver(Observer o){
+        observers.add(o);
+    }
+
+    @Override
+    public void removeObserver(Observer o){
+        observers.remove(o);
+    }
+
+    @Override
+    public void notifyObservers() {
+        for (Observer o : observers) {
+            o.update();
+        }
+    }
+
+    @Override
     public String getViewTitle() {
         return "Assignment";
     }
@@ -113,6 +136,7 @@ public class AssignmentPresenter extends AbstractPresenter<AssignmentView> {
             priorityPercent = Math.min(100, Math.max(0, priorityValue / assignment.getEstimatedHours() * 100));
         }
         view.updateStatus(priorityPercent);
+        notifyObservers();
     }
 
     public void setOnClockIn(Runnable action) {
