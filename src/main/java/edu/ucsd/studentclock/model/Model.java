@@ -3,6 +3,7 @@ package edu.ucsd.studentclock.model;
 import edu.ucsd.studentclock.repository.Repository;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.LocalTime;
 import java.time.ZoneId;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -197,21 +198,25 @@ public class Model {
 
     // Helper method to get assignments that will be shown on burn down chart
     private List<Assignment> getBDAssignments() {
-        List<Assignment> validAssignments = new ArrayList<>();
-
-        for (Assignment a : repo.getAssignments()) {
-            Instant start = parseDate(a.getStartDate());
-            if (!start.isBefore(Instant.now())) {
-                continue;
+        if (repo.getAssignments() != null) {
+            List<Assignment> validAssignments = new ArrayList<>();
+            for (Assignment a : repo.getAssignments()) {
+                Instant start = parseDate(a.getStartDate());
+                if (!start.isBefore(Instant.now())) {
+                    continue;
+                }
+                // Not accounting for late days yet
+                Instant end = parseDate(a.getEndDate()); 
+                if (!end.isAfter(Instant.now())) {
+                    continue;
+                }
+                validAssignments.add(a);
             }
-            // Not accounting for late days yet
-            Instant end = parseDate(a.getEndDate()); 
-            if (!end.isAfter(Instant.now())) {
-                continue;
+            if (validAssignments.size() > 0) {
+                return validAssignments;
             }
-            validAssignments.add(a);
         }
-        return validAssignments;
+        return null;
     }
 
     public int getExpWorkHours() {
@@ -229,7 +234,6 @@ public class Model {
 
     private Assignment getBDEarliestAssignment() {
         List<Assignment> validAssignments = getBDAssignments();
-
         if (validAssignments != null) {
             Assignment earliest = validAssignments.get(0);
 
@@ -246,7 +250,6 @@ public class Model {
 
     private Assignment getBDLastAssignment() {
         List<Assignment> validAssignments = getBDAssignments();
-
         if (validAssignments != null) {
             // Instant latest = parseDate(validAssignments.get(0).getEndDate());
             Assignment latest = validAssignments.get(0);
@@ -265,7 +268,7 @@ public class Model {
     public LocalDateTime getBDStartDate() {
         Assignment earliest = getBDEarliestAssignment();
         if (earliest != null) {
-            return LocalDateTime.ofInstant(parseDate(earliest.getStartDate()), ZoneId.systemDefault());
+            return LocalDateTime.ofInstant(parseDate(earliest.getStartDate()), ZoneId.of("Z"));
         }
         return null;
     }
@@ -273,44 +276,99 @@ public class Model {
     public LocalDateTime getBDEndDate() {
         Assignment latest = getBDLastAssignment();
         if (latest != null) {
-            return LocalDateTime.ofInstant(parseDate(latest.getEndDate()), ZoneId.systemDefault());
+            return LocalDateTime.ofInstant(parseDate(latest.getEndDate()), ZoneId.of("Z"));
         }
         return null;
     }
 
-    private List<TimeEntry> getTimeEntries() {
+    public List<TimeEntry> getTimeEntries() {
         List<Assignment> validAssignments = getBDAssignments();
         if (validAssignments != null) {
             List<TimeEntry> timeEntries = new ArrayList<>();
             for (Assignment a : validAssignments) {
-                timeEntries.addAll(repo.getTimeEntriesByAssignment(a.getId()));
+                List<TimeEntry> assignTE = repo.getTimeEntriesByAssignment(a.getId());
+                if (assignTE != null) {
+                    timeEntries.addAll(assignTE);
+                }
             }
             return timeEntries;
         }
         return null;
     }
 
+    public TimeEntry[] sortEntries() {
+        List<TimeEntry> timeEntriesList = getTimeEntries();
+        TimeEntry[] timeEntries = timeEntriesList.toArray(new TimeEntry[0]);
+        Arrays.sort(timeEntries);
+        return timeEntries;
+    }
+
     public List<ChartPoint> getChartPoints() {
         List<ChartPoint> points = new ArrayList<>();
-        List<TimeEntry> timeEntriesList = getTimeEntries();
-        if (timeEntriesList != null) {
-            TimeEntry[] timeEntries = (TimeEntry[])this.getTimeEntries().toArray();
+        List<Assignment> validAssignments = getBDAssignments(); 
+
+        if (validAssignments != null) {
+            List<TimeEntry> timeEntriesList = getTimeEntries();
+            TimeEntry[] timeEntries = timeEntriesList.toArray(new TimeEntry[0]);
             Arrays.sort(timeEntries);
             double hrsCnt = getExpWorkHours();
 
             // Add top left point
-            points.add(new ChartPoint(getBDStartDate(), hrsCnt, -1));
+            points.add(new ChartPoint(getBDStartDate().with(LocalTime.MIN), hrsCnt, 0, true));
 
             if (timeEntries != null) {
+                // Set up daily increments (Each x axis point has 00:00:00 hr:min:sec)
+                Instant curEndTime = parseDate(timeEntries[0].getEndTime());
+                LocalDateTime curEnd = LocalDateTime.ofInstant(curEndTime, ZoneId.of("Z"));
+                LocalDateTime curStart = curEnd.with(LocalTime.MIN); // Assuming clockin/clockout takes < 1 day
+                curEnd = curEnd.plusDays(1).with(LocalTime.MIN); // Take the ceiling for end days (or floor of the next day)
+                List<TimeEntry> curEntries = new ArrayList<>();
+                double startHrsCnt = hrsCnt;
+
                 for (TimeEntry t : timeEntries) {
-                    LocalDateTime endTime = LocalDateTime.ofInstant(parseDate(t.getEndTime()), ZoneId.systemDefault());
-                    hrsCnt -= (t.getDurationMins() / 60.0);
-                    points.add(new ChartPoint(endTime, hrsCnt, t.getAssignment().getCourse().getId()));
+                    LocalDateTime endTime = LocalDateTime.ofInstant(parseDate(t.getEndTime()), ZoneId.of("Z"));
+                    LocalDateTime startTime = LocalDateTime.ofInstant(parseDate(t.getStartTime()), ZoneId.of("Z"));
+                    if (endTime.compareTo(curEnd) < 0) {
+                        curEntries.add(t);
+                    }
+                    else {
+                        if (curEntries.size() > 0) {
+                            // Add starting points
+                            for (TimeEntry te : curEntries) {
+                                points.add(new ChartPoint(curStart, startHrsCnt, te.getAssignment().getCourse().getId(), true));
+                            }
+                            // Add ending points
+                            for (TimeEntry te : curEntries) {
+                                points.add(new ChartPoint(curEnd, hrsCnt, te.getAssignment().getCourse().getId(), false));
+                            }
+                            curEnd = endTime.plusDays(1).with(LocalTime.MIN);
+                            curStart = endTime.with(LocalTime.MIN);
+                            curEntries.clear();
+                            curEntries.add(t);
+                            startHrsCnt = hrsCnt;
+                        }
+                    }       
+                    hrsCnt = Math.max(0.0, hrsCnt - (t.getDurationMins() / 60.0));             
+                }
+                if (curEntries.size() > 0) {
+                    // Add starting points
+                    for (TimeEntry te : curEntries) {
+                        points.add(new ChartPoint(curStart, startHrsCnt, te.getAssignment().getCourse().getId(), true));
+                    }
+                    // Add ending points
+                    for (TimeEntry te : curEntries) {
+                        points.add(new ChartPoint(curEnd, hrsCnt, te.getAssignment().getCourse().getId(), false));
+                    }
+                }
+                // Add point for current day
+                if (LocalDateTime.now().isAfter(curEnd)) {
+                    LocalDateTime nowFloor = LocalDateTime.now().with(LocalTime.MIN);
+                    points.add(new ChartPoint(nowFloor, hrsCnt, 0, false));
                 }
             }
             else {
                 // Add point for current day
-                points.add(new ChartPoint(LocalDateTime.now(), hrsCnt, -1));
+                points.add(new ChartPoint(LocalDateTime.now().with(LocalTime.MIN), hrsCnt, 0, false));
             }
 
             return points;
@@ -324,8 +382,9 @@ public class Model {
         LocalDateTime endDate = getBDEndDate();
         double expHours = getExpWorkHours();
         if (startDate != null && endDate != null) {
-            points.add(new ChartPoint(startDate, expHours, -1)); // Assume -1 course id for straight line
-            points.add(new ChartPoint(endDate, 0, -1));    // Straight line doesn't correspond with a course
+            // Assume -1 course id for straight line
+            points.add(new ChartPoint(startDate, expHours, -1, true)); 
+            points.add(new ChartPoint(endDate, 0, -1, false));  
             return points;
         }
         return null;
