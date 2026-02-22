@@ -9,6 +9,7 @@ import javafx.geometry.Pos;
 import javafx.geometry.VPos;
 import javafx.scene.control.Button;
 import javafx.scene.layout.GridPane;
+import javafx.scene.layout.HBox;
 import javafx.scene.text.Text;
 import javafx.stage.Stage;
 import javafx.util.Duration;
@@ -52,23 +53,42 @@ public class ClockInView extends GridPane {
         //make the title always centered no matter the name of the assignment
         GridPane.setHalignment(title, HPos.CENTER);
 
+        HBox buttonContainer = new HBox(15);
+        buttonContainer.setAlignment(Pos.CENTER);
+
+        buttonContainer.getChildren().addAll(
+            startClockBtn, 
+            resumeClockBtn, 
+            //pauseClockBtn, 
+            stopClockBtn, 
+            cancelClockBtn
+        );
+
+        this.add(buttonContainer, 0, 2, 4, 1);
+        GridPane.setHalignment(buttonContainer, HPos.CENTER);
+
+
         add(clockText, 0, 1, 4, 1);
 
+        /*
         add(startClockBtn, 0, 2);
 
         add(resumeClockBtn, 0, 2);
+        */
 
         resumeClockBtn.setVisible(false);
         resumeClockBtn.setManaged(false);
 
+        /*
         add(pauseClockBtn, 1, 2);
 
         add(stopClockBtn, 2, 2);
 
         add(cancelClockBtn, 3, 2);
+        */
 
         startClockBtn.setMinWidth(90);
-        pauseClockBtn.setMinWidth(90);
+        //pauseClockBtn.setMinWidth(90);
         stopClockBtn.setMinWidth(90);
         cancelClockBtn.setMinWidth(90);
 
@@ -152,6 +172,16 @@ public class ClockInView extends GridPane {
     public void hideResumeButton() {
         resumeClockBtn.setVisible(false);
         resumeClockBtn.setManaged(false);
+    }
+
+    public void showPauseButton() {
+        pauseClockBtn.setVisible(true);
+        pauseClockBtn.setManaged(true);
+    }
+
+    public void hidePauseButton() {
+        pauseClockBtn.setVisible(false);
+        pauseClockBtn.setManaged(false);
     }
 
  
