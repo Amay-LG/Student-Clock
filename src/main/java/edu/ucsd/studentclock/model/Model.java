@@ -300,13 +300,6 @@ public class Model {
         return null;
     }
 
-    public TimeEntry[] sortEntries() {
-        List<TimeEntry> timeEntriesList = getTimeEntries();
-        TimeEntry[] timeEntries = timeEntriesList.toArray(new TimeEntry[0]);
-        Arrays.sort(timeEntries);
-        return timeEntries;
-    }
-
     public List<ChartPoint> getChartPoints() {
         List<ChartPoint> points = new ArrayList<>();
         List<Assignment> validAssignments = getBDAssignments(); 
