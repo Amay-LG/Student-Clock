@@ -1,6 +1,8 @@
 package edu.ucsd.studentclock.model;
 
-public class TimeEntry {
+import java.time.Instant;
+
+public class TimeEntry implements Comparable<TimeEntry> {
     private int id;
     private Assignment assignment;
     private double durationMins;
@@ -53,5 +55,18 @@ public class TimeEntry {
 
     public String getEndTime() { 
         return endTime; 
+    }
+
+    public int compareTo(TimeEntry t) {
+        // Compare by start date
+        Instant st = parseDate(this.startTime);
+        Instant otherSt = parseDate(t.getStartTime());
+        return st.compareTo(otherSt);
+    }
+
+    // Copied from model layer
+    private Instant parseDate(String date) {
+        if (!date.endsWith("Z")) date = date + "Z";
+        return Instant.parse(date);
     }
 }

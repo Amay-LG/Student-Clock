@@ -9,12 +9,17 @@ public class InMemoryDataSource implements IDataSource {
     private List<Course> courses;
     private List<Assignment> assignments;
     private List<Series> series;
+    private List<TimeEntry> timeEntries;
     private int weeklyHours;
+    private static int assignIdCnt = 0;
+    private static int courseIdCnt = 0;
+    private static int seriesIdCnt = 0;
 
     public InMemoryDataSource() {
         courses = new ArrayList<>();
         assignments = new ArrayList<>();
         series = new ArrayList<>();
+        timeEntries = new ArrayList<>();
         weeklyHours = 0;
     }
 
@@ -32,6 +37,7 @@ public class InMemoryDataSource implements IDataSource {
     }
 
     public int addCourse(Course course) {
+        course.setId(courseIdCnt++);
         courses.add(course);
         return course.getId();
     }
@@ -61,6 +67,7 @@ public class InMemoryDataSource implements IDataSource {
     }
 
     public int addSeries(Series series, int courseId) {
+        series.setId(seriesIdCnt++);
         this.series.add(series);
         for (Course c : courses) {
             if (c.getId() == courseId) {
@@ -97,6 +104,7 @@ public class InMemoryDataSource implements IDataSource {
     }
 
     public int addAssignment(Assignment a, Integer seriesId, int courseId) {
+        a.setId(assignIdCnt++);
         assignments.add(a);
         if (seriesId != null) {
             for (Series s : series) {
@@ -136,38 +144,84 @@ public class InMemoryDataSource implements IDataSource {
 
     @Override
     public void updateAssignmentDoneStatus(int id, boolean isDone) {
-        // TODO Auto-generated method stub
-        throw new UnsupportedOperationException("Unimplemented method 'updateAssignmentDoneStatus'");
+        for (int i = 0; i < assignments.size(); i++) {
+            if (assignments.get(i).getId() == id) {
+                assignments.get(i).setDoneStatus(isDone);
+            }
+        }
     }
 
     @Override
     public void clearDatabase() {
-        // TODO Auto-generated method stub
-        throw new UnsupportedOperationException("Unimplemented method 'clearDatabase'");
+        assignments.clear();
+        series.clear();
+        courses.clear();
+        timeEntries.clear();
+        weeklyHours = 0;
     }
 
     @Override
     public List<TimeEntry> getTimeEntriesByAssignment(int assignmentId) {
-        // TODO Auto-generated method stub
-        throw new UnsupportedOperationException("Unimplemented method 'getTimeEntriesByAssignment'");
+        if (timeEntries != null) {
+            List<TimeEntry> te = new ArrayList<>();
+            for (TimeEntry t : timeEntries) {
+                if (t.getAssignment().getId() == assignmentId) {
+                    te.add(t);
+                }
+            }
+            return te;
+        }
+        return null;
     }
 
     @Override
     public List<TimeEntry> getTotalTimeEntries() {
-        // TODO Auto-generated method stub
-        throw new UnsupportedOperationException("Unimplemented method 'getTotalTimeEntries'");
+        return timeEntries;
     }
 
     @Override
     public double getTotalAssignmentTime() {
-        // TODO Auto-generated method stub
-        throw new UnsupportedOperationException("Unimplemented method 'getTotalAssignmentTime'");
+        double total = 0;
+        if (timeEntries != null) {
+            for (TimeEntry t : timeEntries) {
+                total += t.getDurationMins();
+            }
+        }
+        return total;
     }
 
 
     @Override
     public int addTimeEntry(TimeEntry entry) {
-        // TODO Auto-generated method stub
-        throw new UnsupportedOperationException("Unimplemented method 'addTimeEntry'");
+        timeEntries.add(entry);
+        return -1; // not sure whawt this is supposed to return
+    }
+
+    @Override
+    public double getTotalMinutesByCourse(int courseId) {
+        if (timeEntries != null) {
+            double min = 0;
+            for (TimeEntry t : timeEntries) {
+                if (t.getAssignment().getCourse().getId() == courseId) {
+                    min += t.getDurationMins();
+                }
+            }
+            return min;
+        }
+        return 0;
+    }
+
+    @Override
+    public double getTotalMinutesByAssignment(int assignmentId) {
+        if (timeEntries != null) {
+            double min = 0;
+            for (TimeEntry t : timeEntries) {
+                if (t.getAssignment().getId() == assignmentId) {
+                    min += t.getDurationMins();
+                }
+            }
+            return min;
+        }
+        return 0;
     }
 }
