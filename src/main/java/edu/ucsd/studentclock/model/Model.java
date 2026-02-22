@@ -172,7 +172,7 @@ public class Model {
 
     //This is the main logic, the missing methods are not yet implemented
     public double getPriority(Assignment assignment){
-        String currDate = Instant.now().toString();
+        String currDate = Instant.now().toString(); //Update to use Mocking
         if(subtractDate(currDate, assignment.getStartDate()) > 0){            
             return Double.NEGATIVE_INFINITY;
         } 
@@ -194,6 +194,28 @@ public class Model {
 
             return (expectedHrsCompleted - hrsStudied);
         }
+    }
+
+    public double getPriorityPercent(Assignment a){
+        Double priorityValue = getPriority(a);
+        String currDate = Instant.now().toString(); //Update to use Mocking
+
+        int totalHrs = a.getEstimatedHours();
+        long daysToComplete = subtractDate(a.getStartDate(), a.getEndDate());
+        if (daysToComplete == 0) {
+            return Double.POSITIVE_INFINITY; // Same-day assignment, treat as highest priority
+        }
+
+        double daysElapsed = subtractDate(a.getStartDate(), currDate);
+        double expectedHrsCompleted = (double) totalHrs * daysElapsed / daysToComplete;
+
+        if(priorityValue.equals(Double.NEGATIVE_INFINITY)){
+            return 0.0;
+        }
+        else if(priorityValue.equals(Double.POSITIVE_INFINITY)){
+            return 100.0;
+        }
+        return (priorityValue / (totalHrs - expectedHrsCompleted));
     }
 
 
