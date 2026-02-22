@@ -4,13 +4,14 @@ import edu.ucsd.studentclock.model.*;
 import edu.ucsd.studentclock.view.AssignmentView;
 import edu.ucsd.studentclock.view.PriorityView;
 import edu.ucsd.studentclock.view.SettingsView;
+import edu.ucsd.studentclock.presenter.ObserverSubjectInterfaces.*;
 import javafx.stage.Stage;
 import java.util.List;
 
   import java.util.ArrayList;
   import java.util.Comparator;
 
-public class PriorityPresenter extends AbstractPresenter<PriorityView> {
+public class PriorityPresenter extends AbstractPresenter<PriorityView> implements Observer{
     private Runnable onBack;
     private Runnable onSwitchBD;
     private SettingsView settingsView;
@@ -47,6 +48,11 @@ public class PriorityPresenter extends AbstractPresenter<PriorityView> {
                 onSwitchBD.run();
             }
         });
+    }
+
+    @Override
+    public void update() {
+        updateView();
     }
 
     public void setOnBack(Runnable action) {
@@ -106,7 +112,9 @@ public class PriorityPresenter extends AbstractPresenter<PriorityView> {
             );
 
             // Create AssignmentPresenter to wire everything up
-            new AssignmentPresenter(model, assignView, a);
+            // Edit: added PriorityPresenter as an Observer
+            AssignmentPresenter ap = new AssignmentPresenter(model, assignView, a);
+            ap.addObserver(this);
 
             // Add to view
             view.addAssignmentView(assignView);

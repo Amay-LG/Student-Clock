@@ -176,7 +176,7 @@ public class Model {
 
     //This is the main logic, the missing methods are not yet implemented
     public double getPriority(Assignment assignment){
-        String currDate = Instant.now().toString();
+        String currDate = Instant.now().toString(); //Update to use Mocking
         if(subtractDate(currDate, assignment.getStartDate()) > 0){            
             return Double.NEGATIVE_INFINITY;
         } 
@@ -386,7 +386,7 @@ public class Model {
         }
         return null;
     }
-
+ 
     /*
      * I was thinking of adding a few more methods
      * 
