@@ -3,8 +3,12 @@ package edu.ucsd.studentclock.backend;
 import edu.ucsd.studentclock.model.*;
 import edu.ucsd.studentclock.repository.Repository;
 import javafx.scene.chart.Chart;
+<<<<<<< HEAD
 import edu.ucsd.studentclock.datasource.InMemoryDataSource;
 import edu.ucsd.studentclock.datasource.SQLDataSource;
+=======
+import edu.ucsd.studentclock.datasource.*;
+>>>>>>> af1e410 (account for updated main branch)
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -16,19 +20,27 @@ import java.time.Instant;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.time.ZoneId;
+<<<<<<< HEAD
 import java.util.ArrayList;
 import java.util.Arrays;
+=======
+>>>>>>> af1e410 (account for updated main branch)
 import java.util.List;
 
 public class ModelBurnDownTest {
     private Course course;
     private Assignment assignment;
+<<<<<<< HEAD
     private InMemoryDataSource dataSource; // Just testing 
+=======
+    private IDataSource dataSource; 
+>>>>>>> af1e410 (account for updated main branch)
     private Repository repo;
     private Model model;
 
     @BeforeEach
     void setup() {
+<<<<<<< HEAD
         dataSource = new InMemoryDataSource();
         repo = new Repository(dataSource);
         model = new Model(repo);
@@ -44,6 +56,12 @@ public class ModelBurnDownTest {
         //     null, false, null, course, 10
         // );
         // model.addAssignment(assignment, (Integer) null, course.getId());
+=======
+        dataSource = new SQLDataSource();
+        repo = new Repository(dataSource);
+        model = new Model(repo);
+        model.clearData();
+>>>>>>> af1e410 (account for updated main branch)
     }
 
     // ==========================================
@@ -521,12 +539,15 @@ public class ModelBurnDownTest {
         ChartPoint[] expCp = {first, second, third, fourth, fifth, sixth};
         List<ChartPoint> actualCp = model.getChartPoints();
 
+<<<<<<< HEAD
         TimeEntry[] entries = model.sortEntries();
         // System.out.println(entries[0].getId());
         // System.out.println(entries[1].getId());
         assertEquals(0, entries[0].getId());
         assertEquals(1, entries[1].getId());
 
+=======
+>>>>>>> af1e410 (account for updated main branch)
         assertEquals(6, actualCp.size());
         assertEquals(2, model.getTimeEntries().size());
 
@@ -644,12 +665,15 @@ public class ModelBurnDownTest {
         ChartPoint[] expCp = {first, second, third, fourth, fifth, sixth};
         List<ChartPoint> actualCp = model.getChartPoints();
 
+<<<<<<< HEAD
         TimeEntry[] entries = model.sortEntries();
         // System.out.println(entries[0].getId());
         // System.out.println(entries[1].getId());
         assertEquals(0, entries[0].getId());
         assertEquals(1, entries[1].getId());
 
+=======
+>>>>>>> af1e410 (account for updated main branch)
         assertEquals(6, actualCp.size());
         assertEquals(2, model.getTimeEntries().size());
 
@@ -692,4 +716,8 @@ public class ModelBurnDownTest {
         if (!date.endsWith("Z")) date = date + "Z";
         return Instant.parse(date);
     }
+<<<<<<< HEAD
 }
+=======
+}
+>>>>>>> af1e410 (account for updated main branch)
