@@ -2,7 +2,6 @@ package edu.ucsd.studentclock.backend;
 
 import edu.ucsd.studentclock.model.*;
 import edu.ucsd.studentclock.repository.Repository;
-import javafx.scene.chart.Chart;
 import edu.ucsd.studentclock.datasource.InMemoryDataSource;
 import edu.ucsd.studentclock.datasource.SQLDataSource;
 import edu.ucsd.studentclock.datasource.*;
@@ -17,8 +16,6 @@ import java.time.Instant;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.time.ZoneId;
-import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.List;
 
 public class ModelBurnDownTest {
