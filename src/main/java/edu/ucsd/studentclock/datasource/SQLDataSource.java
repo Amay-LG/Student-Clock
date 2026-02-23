@@ -790,18 +790,8 @@ public class SQLDataSource implements IDataSource {
             preparedStatement.setDouble(2, timeEntry.getDurationMins());
             preparedStatement.setString(3, timeEntry.getCreatedAt());
             preparedStatement.setInt(4, timeEntry.isManual());
-            String startTime = timeEntry.getStartTime();
-            if (startTime != null) {
-                preparedStatement.setString(5, startTime);
-            } else {
-                preparedStatement.setNull(5, Types.VARCHAR);
-            }
-            String endTime = timeEntry.getEndTime();
-            if (endTime != null) {
-                preparedStatement.setString(6, endTime);
-            } else {
-                preparedStatement.setNull(6, Types.VARCHAR);
-            }
+            preparedStatement.setString(5, timeEntry.getStartTime());
+            preparedStatement.setString(6, timeEntry.getEndTime());
             
             // try-except block to get auto-generated id from insertion
             int affectedRows = preparedStatement.executeUpdate();

@@ -5,6 +5,8 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.time.ZoneId;
+import java.time.ZoneOffset;
+import java.time.format.DateTimeParseException;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
@@ -141,9 +143,52 @@ public class Model {
         repo.deleteSeries(series.getId());
     }
 
-    //TODO: 
+    /**
+     * Calculates the remaining study hours for the current week.
+     * Returns weekly hours minus hours already logged this week.
+     */
+    /**
+     * Calculates study hours remaining for the current week (Monday-Sunday in PST).
+     * @return Weekly hours commitment minus hours logged this week (minimum 0)
+     */
     public int studyHrsRemaining() {
-        return 0;
+        // Get the weekly commitment
+        int weeklyHours = repo.getWeeklyHours();
+
+        // Get all time entries
+        List<TimeEntry> allEntries = repo.getTotalTimeEntries();
+
+        if (allEntries == null || allEntries.isEmpty()) {
+            return weeklyHours;
+        }
+
+        // Calculate start of current week (Monday at 00:00 PST)
+        ZoneId pstZone = ZoneId.of("America/Los_Angeles");
+        LocalDateTime now = LocalDateTime.now(pstZone);
+        LocalDateTime startOfWeek = now.with(java.time.temporal.TemporalAdjusters.previousOrSame(java.time.DayOfWeek.MONDAY))
+                                       .with(LocalTime.MIN);
+        Instant weekStart = startOfWeek.atZone(pstZone).toInstant();
+
+        // Sum hours logged this week
+        double minutesLoggedThisWeek = 0;
+        for (TimeEntry entry : allEntries) {
+            // Skip entries with null start times (defensive programming)
+            if (entry.getStartTime() == null) {
+                continue;
+            }
+
+            Instant entryTime = parseDate(entry.getStartTime());
+            if (entryTime.isAfter(weekStart) || entryTime.equals(weekStart)) {
+                minutesLoggedThisWeek += entry.getDurationMins();
+            }
+        }
+
+        // Convert to hours and calculate remaining
+        int hoursLogged = (int) Math.ceil(minutesLoggedThisWeek / 60.0);
+        int remaining = weeklyHours - hoursLogged;
+
+        // Don't allow negative - show 0 if over commitment
+        return Math.max(0, remaining);
     }
 
     //TODO:
@@ -157,6 +202,7 @@ public class Model {
 
     public void addTimeEntry(TimeEntry entry) {
         System.out.print("Adding entry: " + entry.getDurationMins() + " for assignment, " + entry.getAssignment().getName());
+        System.out.println("Start time: " + entry.getStartTime());
         repo.addTimeEntry(entry);
         Assignment assignment = entry.getAssignment();
         assignment.addMinutes(entry.getDurationMins());
@@ -176,7 +222,7 @@ public class Model {
     }
 
 
-    private long subtractDate(String endDate, String startDate){
+    public long subtractDate(String endDate, String startDate){
         Instant end = parseDate(endDate);
         Instant start = parseDate(startDate);
 
@@ -314,10 +360,12 @@ public class Model {
 
     public List<ChartPoint> getChartPoints() {
         List<ChartPoint> points = new ArrayList<>();
-        List<Assignment> validAssignments = getBDAssignments(); 
+        List<Assignment> validAssignments = getBDAssignments();
 
         if (validAssignments != null) {
             List<TimeEntry> timeEntriesList = getTimeEntries();
+            System.out.println("DEBUG Model.getChartPoints: Found " + timeEntriesList.size() + " time entries in the big picture timeframe");
+
             TimeEntry[] timeEntries = timeEntriesList.toArray(new TimeEntry[0]);
             Arrays.sort(timeEntries);
             double hrsCnt = getExpWorkHours();
@@ -325,9 +373,21 @@ public class Model {
             // Add top left point
             points.add(new ChartPoint(getBDStartDate().with(LocalTime.MIN), hrsCnt, 0, true));
 
-            if (timeEntries != null) {
+            System.out.println("DEBUG Model.getChartPoints: Set big picture start date to " + getBDStartDate().with(LocalTime.MIN));
+
+            if (timeEntries != null && timeEntries.length > 0) {
                 // Set up daily increments (Each x axis point has 00:00:00 hr:min:sec)
-                Instant curEndTime = parseDate(timeEntries[0].getEndTime());
+                if (timeEntries[0].getEndTime() == null || timeEntries[0].getEndTime().equals("Tnull:null:00Z")) {
+                    System.out.println("DEBUG Model.getChartPoints: Could not get end time for first time entry");
+                    return null;
+                }
+                Instant curEndTime;
+                if (timeEntries[0].getEndTime() == null) {
+                    curEndTime = getBDStartDate().with(LocalTime.MIN).toInstant(ZoneOffset.of("Z"));
+                }
+                else {
+                    curEndTime = parseDate(timeEntries[0].getEndTime());
+                }
                 LocalDateTime curEnd = LocalDateTime.ofInstant(curEndTime, ZoneId.of("Z"));
                 LocalDateTime curStart = curEnd.with(LocalTime.MIN); // Assuming clockin/clockout takes < 1 day
                 curEnd = curEnd.plusDays(1).with(LocalTime.MIN); // Take the ceiling for end days (or floor of the next day)
@@ -356,8 +416,8 @@ public class Model {
                             curEntries.add(t);
                             startHrsCnt = hrsCnt;
                         }
-                    }       
-                    hrsCnt = Math.max(0.0, hrsCnt - (t.getDurationMins() / 60.0));             
+                    }
+                    hrsCnt = Math.max(0.0, hrsCnt - (t.getDurationMins() / 60.0));
                 }
                 if (curEntries.size() > 0) {
                     // Add starting points
@@ -391,9 +451,10 @@ public class Model {
         LocalDateTime endDate = getBDEndDate();
         double expHours = getExpWorkHours();
         if (startDate != null && endDate != null) {
+            // Floor to midnight for consistency with actual points
             // Assume -1 course id for straight line
-            points.add(new ChartPoint(startDate, expHours, -1, true)); 
-            points.add(new ChartPoint(endDate, 0, -1, false));  
+            points.add(new ChartPoint(startDate.with(LocalTime.MIN), expHours, -1, true));
+            points.add(new ChartPoint(endDate.with(LocalTime.MIN), 0, -1, false));
             return points;
         }
         return null;

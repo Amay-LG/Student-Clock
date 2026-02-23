@@ -92,7 +92,7 @@ public class PriorityPresenter extends AbstractPresenter<PriorityView> implement
     }
 
     public void updateStudyHrs() {
-        int hrs = model.getWeeklyHours();
+        int hrs = model.studyHrsRemaining();
         view.updateStudyHrs(hrs);
     }
 

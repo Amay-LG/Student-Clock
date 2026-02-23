@@ -39,6 +39,13 @@ public class TimeEntryTest {
         model.addAssignment(assignment, (Integer) null, course.getId());
     }
 
+    // Helper method to create TimeEntry with proper start/end times
+    private TimeEntry createTimeEntry(Assignment a, double durationMins, int isManual) {
+        String startTime = LocalDateTime.now().toString();
+        String endTime = LocalDateTime.now().plusMinutes((long) durationMins).toString();
+        return new TimeEntry(0, a, durationMins, LocalDateTime.now().toString(), isManual, startTime, endTime);
+    }
+
     // ==========================================
     // 1. IN-MEMORY ACCUMULATION TESTS
     // ==========================================
