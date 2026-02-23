@@ -5,6 +5,8 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.time.ZoneId;
+import java.time.ZoneOffset;
+import java.time.format.DateTimeParseException;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
@@ -148,6 +150,7 @@ public class Model {
 
     public void addTimeEntry(TimeEntry entry) {
         System.out.print("Adding entry: " + entry.getDurationMins() + " for assignment, " + entry.getAssignment().getName());
+        System.out.println("Start time: " + entry.getStartTime());
         repo.addTimeEntry(entry);
         Assignment assignment = entry.getAssignment();
         assignment.addMinutes(entry.getDurationMins());
@@ -306,6 +309,8 @@ public class Model {
 
         if (validAssignments != null) {
             List<TimeEntry> timeEntriesList = getTimeEntries();
+            System.out.println("DEBUG Model.getChartPoints: Found " + timeEntriesList.size() + " time entries in the big picture timeframe");
+
             TimeEntry[] timeEntries = timeEntriesList.toArray(new TimeEntry[0]);
             Arrays.sort(timeEntries);
             double hrsCnt = getExpWorkHours();
@@ -313,9 +318,21 @@ public class Model {
             // Add top left point
             points.add(new ChartPoint(getBDStartDate().with(LocalTime.MIN), hrsCnt, 0, true));
 
-            if (timeEntries != null) {
+            System.out.println("DEBUG Model.getChartPoints: Set big picture start date to " + getBDStartDate().with(LocalTime.MIN));
+
+            if (timeEntries != null && timeEntries.length > 0) {
                 // Set up daily increments (Each x axis point has 00:00:00 hr:min:sec)
-                Instant curEndTime = parseDate(timeEntries[0].getEndTime());
+                if (timeEntries[0].getEndTime() == null || timeEntries[0].getEndTime().equals("Tnull:null:00Z")) {
+                    System.out.println("DEBUG Model.getChartPoints: Could not get end time for first time entry");
+                    return null;
+                }
+                Instant curEndTime;
+                if (timeEntries[0].getEndTime() == null) {
+                    curEndTime = getBDStartDate().with(LocalTime.MIN).toInstant(ZoneOffset.of("Z"));
+                }
+                else {
+                    curEndTime = parseDate(timeEntries[0].getEndTime());
+                }
                 LocalDateTime curEnd = LocalDateTime.ofInstant(curEndTime, ZoneId.of("Z"));
                 LocalDateTime curStart = curEnd.with(LocalTime.MIN); // Assuming clockin/clockout takes < 1 day
                 curEnd = curEnd.plusDays(1).with(LocalTime.MIN); // Take the ceiling for end days (or floor of the next day)

@@ -118,7 +118,10 @@ public class AddTimeEntryView extends GridPane {
     }
 
     public String getStartDateString() {
-        if (startDate.getValue() == null) return "";
+        if (startDate.getValue() == null) {
+            System.out.println("DEBUG: View: Start date value null");
+            return "";
+        }
         return startDate.getValue().toString();
     }
 
@@ -128,6 +131,7 @@ public class AddTimeEntryView extends GridPane {
     }
 
     public String constructStartTimestamp() {
+        System.out.println("DEBUG: View construct start timestamp: " + getStartDateString());
         return getStartDateString() + "T" + startHour.getValue() + ":" + startMin.getValue() + ":00Z";
     }
 

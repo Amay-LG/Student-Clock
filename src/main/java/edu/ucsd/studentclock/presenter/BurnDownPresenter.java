@@ -41,7 +41,7 @@ public class BurnDownPresenter extends AbstractPresenter<BurnDownView> {
         view.getBurnDownChart().getData().clear();
 
         // getting data from model
-
+        
         List<ChartPoint> idealPoints = model.getExpChartPoints();
         List<ChartPoint> actualPoints = model.getChartPoints();
 
