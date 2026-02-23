@@ -6,6 +6,7 @@ import edu.ucsd.studentclock.view.PriorityView;
 import edu.ucsd.studentclock.view.SettingsView;
 import edu.ucsd.studentclock.view.SetMockTimeView;
 import edu.ucsd.studentclock.presenter.ObserverSubjectInterfaces.*;
+import javafx.application.Platform;
 import javafx.stage.Stage;
 import java.util.List;
 import java.util.Set;
@@ -23,6 +24,7 @@ public class PriorityPresenter extends AbstractPresenter<PriorityView> implement
 
     public PriorityPresenter(Model model, PriorityView view) {
         super(model, view);
+        model.addObserver(this);
         assignmentPresenters = new ArrayList<>();
         // This is a duplicate SettingsView - should only have one (future me problem)
         Stage popupSettings = new Stage();
@@ -61,6 +63,8 @@ public class PriorityPresenter extends AbstractPresenter<PriorityView> implement
         this.view.getSetMockTimeButton().setOnAction(e -> {
             setMockTimeView.show();
         });
+
+        updateView();
     }
 
     // Sorry about the method name
@@ -73,7 +77,9 @@ public class PriorityPresenter extends AbstractPresenter<PriorityView> implement
     @Override
     public void update() {
         System.out.println("DEBUG: Updating priority presenter------");
-        updateView();
+        //updateView();
+        updateStudyStatus();
+        updateStudyHrs();
     }
 
     public void setOnBack(Runnable action) {
@@ -89,7 +95,48 @@ public class PriorityPresenter extends AbstractPresenter<PriorityView> implement
         //get data from model
         updateStudyHrs();
         updateAssignments();
+        //TODO 
+        updateStudyStatus();
     }
+
+    
+    public void updateStudyStatus(){
+        List<Course> courses = model.getCourses();
+
+        double sumOfPercents = 0;
+        double totalAssignments = 0;
+        int status = 0;
+        String studyStatus = "On track";
+
+        if (courses != null) {
+            for (Course c : courses) {
+                List<Assignment> assignments = c.getAssignments();
+                if (assignments != null) {
+                    for(Assignment a: assignments){
+                        long daysToComplete = model.subtractDate(a.getStartDate(), a.getEndDate());
+                        double totalDailyHrsNeeded = model.getTotalDailyHrsNeeded();
+                        double assignmentWeight = (double) a.getEstimatedHours() / (totalDailyHrsNeeded * daysToComplete);
+                        sumOfPercents += model.getPriorityPercent(a)*assignmentWeight;
+                        totalAssignments += 1;
+                    }
+                }
+            }
+            if(totalAssignments != 0){
+                status = (int) Math.round(sumOfPercents);
+            }
+        }
+        if(status == 0){
+            studyStatus = "On track";
+        }
+        else if(status < 0){
+            studyStatus = -status + "% ahead";
+        }
+        else{
+            studyStatus = status + "% behind";
+        }
+        view.updateOverallStudyStatus(studyStatus);
+    }
+    
 
     public void updateStudyHrs() {
         int mins = model.studyHrsRemaining();

@@ -12,6 +12,7 @@ import javafx.scene.control.Label;
 import javafx.scene.control.ScrollPane;
 
 public class PriorityView extends BorderPane {
+    private Label overallStudyStatus;
     private Button backButton;
     private Button settingsBtn;
     private Label studyStatus;
@@ -22,6 +23,7 @@ public class PriorityView extends BorderPane {
     private ScrollPane assignmentsScroller;
 
     public PriorityView() {
+        overallStudyStatus = new Label("On track");
         backButton = new Button("Show Open");
         settingsBtn = new Button("Settings");
         studyHrsLeft = new Label("Study Hours Left: 0");
@@ -31,7 +33,7 @@ public class PriorityView extends BorderPane {
         HBox headerBox = new HBox(10);
         headerBox.setAlignment(Pos.CENTER);
         headerBox.setPadding(new Insets(20));
-        headerBox.getChildren().addAll(settingsBtn, studyHrsLeft, studyStatus, bigPictureBtn, backButton, setMockTimeBtn);
+        headerBox.getChildren().addAll(overallStudyStatus, settingsBtn, studyHrsLeft, studyStatus, bigPictureBtn, backButton, setMockTimeBtn);
         headerBox.setSpacing(20);
         this.setTop(headerBox);
 
@@ -66,6 +68,11 @@ public class PriorityView extends BorderPane {
         int mins = minutes % 60;
         studyHrsLeft.setText("Study Hours Left: " + String.format("%02d:%02d", hours, mins));
     }
+
+    public void updateOverallStudyStatus(String studyStatus){
+        overallStudyStatus.setText(studyStatus);
+    }
+
 
     public void clearAssignments() {
         assignmentsContainer.getChildren().clear();

@@ -10,11 +10,25 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 
+import edu.ucsd.studentclock.presenter.ObserverSubjectInterfaces.Observer;
 import edu.ucsd.studentclock.repository.Repository;
 
 public class Model {
     private Repository repo;
     private String mockTime = null;
+
+    
+    private List<Observer> observers = new ArrayList<>();
+
+    public void addObserver(Observer observer) {
+        observers.add(observer);
+    }
+
+    private void notifyObservers() {
+        for (Observer o : observers) {
+            o.update();
+        }
+    }
     
     public Model(Repository repo) {
         this.repo = repo;
@@ -214,7 +228,7 @@ public class Model {
         repo.addTimeEntry(entry);
         Assignment assignment = entry.getAssignment();
         assignment.addMinutes(entry.getDurationMins());
-
+        notifyObservers();
     }
 
     public List<TimeEntry> getTimeEntriesByAssignment(int assignmentId) {
@@ -342,7 +356,7 @@ public class Model {
         return pp;
     }
 
-    private double getTotalDailyHrsNeeded() {
+    public double getTotalDailyHrsNeeded() {
         List<Assignment> validAssignments = getBDAssignments();
 
         if (validAssignments == null || validAssignments.isEmpty()) {

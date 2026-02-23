@@ -36,6 +36,7 @@ public class AssignmentPresenter extends AbstractPresenter<AssignmentView> imple
             boolean newCheckedStatus = !this.view.isChecked();
             this.view.setCheckedStatus(newCheckedStatus);
             model.setAssignmentDoneStatus(this.assignment, newCheckedStatus);
+            notifyObservers();
         });
         
         Stage popUpClock = new Stage();
@@ -49,6 +50,7 @@ public class AssignmentPresenter extends AbstractPresenter<AssignmentView> imple
         clockInViewPresenter.setOnStop(() -> {
             refreshPriority();
             System.out.println("Timer stopped, entry saved");
+            notifyObservers();
         });
 
 
@@ -73,9 +75,9 @@ public class AssignmentPresenter extends AbstractPresenter<AssignmentView> imple
         this.addTimeEntryView = new AddTimeEntryView(popUpAddTime);
         this.addTimeEntryPresenter = new AddTimeEntryPresenter(model, this.addTimeEntryView, assignment);
 
-        addTimeEntryPresenter.setOnSave(() -> {
-            refreshPriority();
-        });
+        addTimeEntryPresenter.setOnSave(() ->
+ {
+            refreshPriority();        });
 
         popUpAddTime.initOwner(view.getScene().getWindow());
         popUpAddTime.initModality(Modality.APPLICATION_MODAL);
