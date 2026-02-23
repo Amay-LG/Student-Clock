@@ -29,10 +29,6 @@ public class AddTimeEntryPresenter extends AbstractPresenter<AddTimeEntryView> {
 
             view.hideErrorMsg();
 
-            // Get timestamps when button is clicked, not in constructor
-            String startTime = view.constructStartTimestamp();
-            String endTime = view.constructEndTimestamp();
-
             TimeEntry newEntry = new TimeEntry(
                 0,
                 assignment,
