@@ -61,8 +61,10 @@ public class PriorityView extends BorderPane {
         return setMockTimeBtn;
     }
 
-    public void updateStudyHrs(int hours) {
-        studyHrsLeft.setText("Study Hours Left: " + String.format("%02d:00", hours));
+    public void updateStudyHrs(int minutes) {
+        int hours = minutes / 60;
+        int mins = minutes % 60;
+        studyHrsLeft.setText("Study Hours Left: " + String.format("%02d:%02d", hours, mins));
     }
 
     public void clearAssignments() {

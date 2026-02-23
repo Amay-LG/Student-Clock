@@ -66,7 +66,7 @@ public class MarcoScenarioE2ETest {
     public void step1and2_setupCoursesAndSeries() {
         // Step 1: Set weekly hours and create courses
         repo.setWeeklyHours(20);
-        assertEquals(20, model.studyHrsRemaining(), "Should start with 20 hours");
+        assertEquals(20 * 60, model.studyHrsRemaining(), "Should start with 20 hours (1200 minutes)");
 
         Course cse110 = new Course("CSE 110");
         Course math20 = new Course("MATH 20");

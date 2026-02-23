@@ -65,10 +65,10 @@ public class SarahScenarioE2ETest {
 
         // Initially, no work logged, so all 25 hours remain
         int remaining = model.studyHrsRemaining();
-        assertEquals(25, remaining, "Should have 25 hours remaining at start of week");
+        assertEquals(25 * 60, remaining, "Should have 25 hours (1500 minutes) remaining at start of week");
 
         // Format check (would be done in View layer)
-        String formatted = String.format("%02d:00", remaining);
+        String formatted = String.format("%02d:%02d", remaining / 60, remaining % 60);
         assertEquals("25:00", formatted, "Should display as HH:MM format");
     }
 
@@ -152,9 +152,9 @@ public class SarahScenarioE2ETest {
 
         // Verify study hours remaining: 25 - 2 = 23
         int remaining = model.studyHrsRemaining();
-        assertEquals(23, remaining, "Should have 23 hours remaining after 2 hours of work");
+        assertEquals(23 * 60, remaining, "Should have 23 hours (1380 minutes) remaining after 2 hours of work");
 
-        String formatted = String.format("%02d:00", remaining);
+        String formatted = String.format("%02d:%02d", remaining / 60, remaining % 60);
         assertEquals("23:00", formatted, "Should display as 23:00 in HH:MM format");
     }
 
@@ -210,9 +210,9 @@ public class SarahScenarioE2ETest {
 
         // Verify study hours remaining: 25 - 2 - 3 - 3 = 17
         int remaining = model.studyHrsRemaining();
-        assertEquals(17, remaining, "Should have 17 hours remaining after Thursday");
+        assertEquals(17 * 60, remaining, "Should have 17 hours (1020 minutes) remaining after Thursday");
 
-        String formatted = String.format("%02d:00", remaining);
+        String formatted = String.format("%02d:%02d", remaining / 60, remaining % 60);
         assertEquals("17:00", formatted, "Should display as 17:00 in HH:MM format");
 
         // Verify assignments are marked complete
@@ -259,7 +259,7 @@ public class SarahScenarioE2ETest {
         // Verify study hours: 25 - 8 - 8 = 9
         model.setMockTime("2026-02-22T04:00:00Z"); // Sat 8PM PST
         int afterSaturday = model.studyHrsRemaining();
-        assertEquals(9, afterSaturday, "Should have 9 hours remaining after Saturday");
+        assertEquals(9 * 60, afterSaturday, "Should have 9 hours (540 minutes) remaining after Saturday");
 
         // Sunday 2/22: Research Proposal (3 hours)
         model.setMockTime("2026-02-22T21:00:00Z"); // Sun 1PM PST
@@ -268,9 +268,9 @@ public class SarahScenarioE2ETest {
         // Verify final study hours: 25 - 8 - 8 - 3 = 6
         model.setMockTime("2026-02-23T01:00:00Z"); // Sun 5PM PST
         int afterSunday = model.studyHrsRemaining();
-        assertEquals(6, afterSunday, "Should have 6 hours remaining after Sunday");
+        assertEquals(6 * 60, afterSunday, "Should have 6 hours (360 minutes) remaining after Sunday");
 
-        String formatted = String.format("%02d:00", afterSunday);
+        String formatted = String.format("%02d:%02d", afterSunday / 60, afterSunday % 60);
         assertEquals("06:00", formatted, "Should display as 06:00 in HH:MM format");
 
         // Verify persistence: all time entries should be retrievable
@@ -292,7 +292,7 @@ public class SarahScenarioE2ETest {
         // Step 1: Monday 2/16 8:00 AM PST = 16:00 UTC - Set weekly hours
         model.setMockTime("2026-02-16T16:00:00Z");
         repo.setWeeklyHours(25);
-        assertEquals(25, model.studyHrsRemaining(), "Start with 25 hours");
+        assertEquals(25 * 60, model.studyHrsRemaining(), "Start with 25 hours");
 
         // Steps 2-3: Create courses and assignments
         setupSarahsWeek();
@@ -305,7 +305,7 @@ public class SarahScenarioE2ETest {
         logTimeEntry(readingQuizId, "2026-02-17T18:00:00Z", "2026-02-17T20:00:00Z", 120.0, true);
 
         model.setMockTime("2026-02-17T21:00:00Z");
-        assertEquals(23, model.studyHrsRemaining(), "After Tuesday: 23 hours");
+        assertEquals(23 * 60, model.studyHrsRemaining(), "After Tuesday: 23 hours");
 
         // Step 7: Thursday 2/19 - Homework 5 (3 hrs) + Lab 3 (3 hrs)
         model.setMockTime("2026-02-19T17:00:00Z");
@@ -315,7 +315,7 @@ public class SarahScenarioE2ETest {
         logTimeEntry(lab3Id, "2026-02-19T22:00:00Z", "2026-02-20T01:00:00Z", 180.0, true);
 
         model.setMockTime("2026-02-20T02:00:00Z");
-        assertEquals(17, model.studyHrsRemaining(), "After Thursday: 17 hours");
+        assertEquals(17 * 60, model.studyHrsRemaining(), "After Thursday: 17 hours");
 
         // Step 10: Saturday 2/21 - Project MS1 (8 hrs)
         model.setMockTime("2026-02-21T18:00:00Z");
@@ -325,14 +325,14 @@ public class SarahScenarioE2ETest {
         logTimeEntry(projectMs1Id, "2026-02-21T23:00:00Z", "2026-02-22T03:00:00Z", 240.0, true);
 
         model.setMockTime("2026-02-22T04:00:00Z");
-        assertEquals(9, model.studyHrsRemaining(), "After Saturday: 9 hours");
+        assertEquals(9 * 60, model.studyHrsRemaining(), "After Saturday: 9 hours");
 
         // Step 10: Sunday 2/22 - Research Proposal (3 hrs)
         model.setMockTime("2026-02-22T21:00:00Z");
         logTimeEntry(researchProposalId, "2026-02-22T21:00:00Z", "2026-02-23T00:00:00Z", 180.0, false);
 
         model.setMockTime("2026-02-23T01:00:00Z");
-        assertEquals(6, model.studyHrsRemaining(), "After Sunday: 6 hours");
+        assertEquals(6 * 60, model.studyHrsRemaining(), "After Sunday: 6 hours");
 
         // Verify outcomes
         assertTrue(findAssignmentById(readingQuizId).isDone(), "Reading Quiz completed");
