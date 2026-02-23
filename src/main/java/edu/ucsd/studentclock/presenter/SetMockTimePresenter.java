@@ -22,6 +22,7 @@ public class SetMockTimePresenter extends AbstractPresenter<SetMockTimeView> imp
         view.getSetMockTimeBtn().setOnAction(e -> {
             String mockTimeStr = view.constructTimestamp();
             model.setMockTime(mockTimeStr);
+            System.out.println("Setting mock time");
             notifyObservers();
         });
     }
@@ -49,7 +50,8 @@ public class SetMockTimePresenter extends AbstractPresenter<SetMockTimeView> imp
     @Override
     public void notifyObservers() {
         for (Observer o : observers) {
-            o.update();
+            System.out.println("DEBUG: Mock time presenter notifying observers");
+            o.update2();
         }
     }
     

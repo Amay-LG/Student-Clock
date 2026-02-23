@@ -91,10 +91,17 @@ public class AssignmentPresenter extends AbstractPresenter<AssignmentView> imple
         //updateView();
     }
 
+
     @Override
     public void update() {
         refreshPriority();
-        notifyObservers();
+        // notifyObservers();
+    }
+
+    @Override
+    public void update2() {
+        // TODO Auto-generated method stub
+        throw new UnsupportedOperationException("Unimplemented method 'update2'");
     }
 
     @Override
@@ -140,7 +147,7 @@ public class AssignmentPresenter extends AbstractPresenter<AssignmentView> imple
             priorityPercent = Math.min(100, Math.max(0, priorityValue / assignment.getEstimatedHours() * 100));
         }
         view.updateStatus(priorityPercent);
-        notifyObservers();
+        // notifyObservers();
     }
 
     public void setOnClockIn(Runnable action) {
