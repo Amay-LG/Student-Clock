@@ -1,7 +1,6 @@
 package edu.ucsd.studentclock.model;
 
 import edu.ucsd.studentclock.repository.Repository;
-import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.time.ZoneId;
@@ -223,7 +222,7 @@ public class Model {
     }
 
     public double getPriority(Assignment assignment){
-        String currDate = Instant.now().toString();
+        String currDate = LocalDateTime.now().toInstant(ZoneOffset.UTC).toString();
 
         if (subtractDate(assignment.getStartDate(), currDate) < 0) {
             return Double.NEGATIVE_INFINITY;
@@ -238,9 +237,8 @@ public class Model {
                 return Double.POSITIVE_INFINITY;
             }
 
-            int totalHrs = assignment.getEstimatedHours();
             double daysElapsed = subtractDate(assignment.getStartDate(), currDate) + 1;
-            double expectedHrsCompleted = (double) totalHrs * daysElapsed / daysToComplete;
+            double expectedHrsCompleted = (double) assignment.getEstimatedHours() * daysElapsed / daysToComplete;
             double hrsStudied = (double) assignment.getTotalMinutesWorked() / 60;
 
             return expectedHrsCompleted - hrsStudied;
@@ -262,10 +260,33 @@ public class Model {
             return 100.0;
         }
 
-        int totalHrs = assignment.getEstimatedHours();
-        String currDate = Instant.now().toString(); // Update to use Mocking
+        String currDate = LocalDateTime.now().toInstant(ZoneOffset.UTC).toString();
         double daysElapsed = subtractDate(assignment.getStartDate(), currDate) + 1;
-        double expectedHrsCompleted = (double) totalHrs * daysElapsed / daysToComplete;
+        int weeklyHours = getWeeklyHours();
+        double totalDailyHrsNeeded = getTotalDailyHrsNeeded();
+        double expectedHrsCompleted;
+
+        if (weeklyHours > 0 && totalDailyHrsNeeded > 0) {
+            double assignmentWeight = (double) assignment.getEstimatedHours() / (totalDailyHrsNeeded * daysToComplete);
+            System.out.println("Assignment weight: " + assignmentWeight);
+            double dailyHrs = weeklyHours / 7.0;
+            System.out.println("Daily hours (old): " + dailyHrs);
+            if (dailyHrs < totalDailyHrsNeeded) {
+                dailyHrs = totalDailyHrsNeeded;
+            }
+
+            System.out.println("Daily hours (new): " + dailyHrs);
+            double assignmentDailyExpectedHrs = assignmentWeight * dailyHrs;
+            System.out.println("Hours that need to be completed daily for this assignment: " + assignmentDailyExpectedHrs);
+            expectedHrsCompleted = assignmentDailyExpectedHrs * daysElapsed;
+        } else {
+            expectedHrsCompleted = (double) assignment.getEstimatedHours() * daysElapsed / daysToComplete;
+        }
+
+        if (expectedHrsCompleted > assignment.getEstimatedHours()) {
+            expectedHrsCompleted = assignment.getEstimatedHours();
+        }
+
         double hrsStudied = (double) assignment.getTotalMinutesWorked() / 60;
 
         System.out.println("Priority Value: " + priorityValue);
@@ -277,26 +298,53 @@ public class Model {
         return pp;
     }
 
+    private double getTotalDailyHrsNeeded() {
+        List<Assignment> validAssignments = getBDAssignments();
+
+        if (validAssignments == null || validAssignments.isEmpty()) {
+            return 0.0;
+        }
+
+        double totalDailyHrsNeeded = 0;
+
+        for (Assignment assignment : validAssignments) {
+            long daysToComplete = subtractDate(assignment.getStartDate(), assignment.getEndDate());
+
+            if (daysToComplete > 0) {
+                totalDailyHrsNeeded += (double) assignment.getEstimatedHours() / daysToComplete;
+            } else {
+                totalDailyHrsNeeded += assignment.getEstimatedHours(); 
+            }
+        }
+
+        return totalDailyHrsNeeded;
+    }
+
     // Helper method to get assignments that will be shown on burn down chart
     private List<Assignment> getBDAssignments() {
         if (repo.getAssignments() != null) {
             List<Assignment> validAssignments = new ArrayList<>();
+            Instant currentLocalTime = LocalDateTime.now().toInstant(ZoneOffset.UTC);
+
             for (Assignment a : repo.getAssignments()) {
                 Instant start = parseDate(a.getStartDate());
-                if (!start.isBefore(Instant.now())) {
+                if (!start.isBefore(currentLocalTime)) {
                     continue;
                 }
                 // Not accounting for late days yet
                 Instant end = parseDate(a.getEndDate()); 
-                if (!end.isAfter(Instant.now())) {
+                if (!end.isAfter(currentLocalTime)) {
                     continue;
                 }
+
                 validAssignments.add(a);
             }
+
             if (validAssignments.size() > 0) {
                 return validAssignments;
             }
         }
+        
         return null;
     }
 
@@ -482,8 +530,6 @@ public class Model {
     /*
      * I was thinking of adding a few more methods
      * 
-     * public int getWeeklyHours()
-     * public int setWeeklyHours()
      * public int updateStudyHrsRemaining(int hoursStudied)
      * public int getStudyHrsRemaining()
      * 
