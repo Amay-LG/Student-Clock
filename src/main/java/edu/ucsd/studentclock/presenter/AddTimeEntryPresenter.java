@@ -16,9 +16,6 @@ public class AddTimeEntryPresenter extends AbstractPresenter<AddTimeEntryView> {
         super(model, view);
         this.assignment = assignment;
 
-        String startTime = view.constructStartTimestamp();
-        String endTime = view.constructEndTimestamp();
-
         this.view.getAddBtn().setOnAction(e -> {
             double durationMinutes = view.getDurationMinutes();
 
@@ -28,6 +25,10 @@ public class AddTimeEntryPresenter extends AbstractPresenter<AddTimeEntryView> {
             }
 
             view.hideErrorMsg();
+
+            // Get timestamps when button is clicked, not in constructor
+            String startTime = view.constructStartTimestamp();
+            String endTime = view.constructEndTimestamp();
 
             TimeEntry newEntry = new TimeEntry(
                 0,
