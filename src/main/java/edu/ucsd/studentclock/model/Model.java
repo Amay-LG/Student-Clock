@@ -41,18 +41,6 @@ public class Model {
         repo.deleteCourse(course.getId());
     }
 
-    private Instant parseDate(String date) {
-        if (!date.endsWith("Z")) date = date + "Z";
-        return Instant.parse(date);
-    }
-
-    public boolean validateAssignmentDate(Assignment assignment) {
-        Instant start = parseDate(assignment.getStartDate());
-        Instant end = parseDate(assignment.getEndDate());
-
-        return start.isBefore(end);
-    }
-
     public boolean addAssignment(Assignment assignment, Integer seriesId, int courseId) {
         if (!validateAssignmentDate(assignment)) {
             return false;
@@ -68,21 +56,46 @@ public class Model {
         return true;
     }
 
-    public int getWeeklyHours() {
-        return repo.getWeeklyHours();
+    public boolean validateAssignmentDate(Assignment assignment) {
+        Instant start = parseDate(assignment.getStartDate());
+        Instant end = parseDate(assignment.getEndDate());
+
+        return start.isBefore(end);
     }
 
-    public void setWeeklyHours(int hours) {
-        repo.setWeeklyHours(hours);
+    private Instant parseDate(String date) {
+        if (!date.endsWith("Z")) date = date + "Z";
+        return Instant.parse(date);
+    }
+
+    public boolean addSeries(Series series, Course course) {
+        int newId = repo.addSeries(series, course.getId());
+
+        if (newId == -1) {
+            return false;
+        }
+
+        series.setId(newId);
+        return true;
+    }
+
+    public List<Series> getSeries() {
+        return repo.getSeries();
+    }
+
+    public void deleteSeries(Series series) {
+        repo.deleteSeries(series.getId());
     }
 
     public void addAssignment(Assignment assignment, Series series, Course course) {
         Integer seriesID = null;
+
         if (series != null) { 
             seriesID = series.getId();
         }
+
         assignment.setId(repo.addAssignment(assignment, seriesID, course.getId()));
-        course.addAssignment(assignment);  // ← Add this line!
+        course.addAssignment(assignment);
     }
 
     public Assignment getAssignmentById(int assignId){
@@ -113,23 +126,12 @@ public class Model {
         repo.deleteAssignment(assignment.getId());
     }
 
-    public boolean addSeries(Series series, Course course) {
-        int newId = repo.addSeries(series, course.getId());
-
-        if (newId == -1) {
-            return false;
-        }
-
-        series.setId(newId);
-        return true;
+    public int getWeeklyHours() {
+        return repo.getWeeklyHours();
     }
 
-    public List<Series> getSeries() {
-        return repo.getSeries();
-    }
-
-    public void deleteSeries(Series series) {
-        repo.deleteSeries(series.getId());
+    public void setWeeklyHours(int hours) {
+        repo.setWeeklyHours(hours);
     }
 
     //TODO: 
@@ -167,37 +169,66 @@ public class Model {
     }
 
 
-    private long subtractDate(String endDate, String startDate){
-        Instant end = parseDate(endDate);
+    public long subtractDate(String startDate, String endDate) {
         Instant start = parseDate(startDate);
+        Instant end = parseDate(endDate);
 
-        return ChronoUnit.DAYS.between(end, start);
+        return ChronoUnit.DAYS.between(start, end);
     }
 
-    //This is the main logic, the missing methods are not yet implemented
     public double getPriority(Assignment assignment){
-        String currDate = Instant.now().toString(); //Update to use Mocking
-        if(subtractDate(currDate, assignment.getStartDate()) > 0){            
+        String currDate = Instant.now().toString();
+
+        if (subtractDate(assignment.getStartDate(), currDate) < 0) {
             return Double.NEGATIVE_INFINITY;
-        } 
-        else if ((subtractDate(currDate, assignment.getEndDate()) < 0) &&
-            assignment.getLateDate() != null &&
-            subtractDate(currDate, assignment.getLateDate()) >= 0) {
+        } else if ((subtractDate(currDate, assignment.getEndDate()) < 0) 
+                    && assignment.getLateDate() != null 
+                    && subtractDate(currDate, assignment.getLateDate()) >= 0) {
             return Double.POSITIVE_INFINITY;
-        }
-        else {
-            int totalHrs = assignment.getEstimatedHours();
-            int hrsStudied = assignment.getTotalHoursWorked();
+        } else {
             long daysToComplete = subtractDate(assignment.getStartDate(), assignment.getEndDate());
+
             if (daysToComplete == 0) {
-                return Double.POSITIVE_INFINITY; // Same-day assignment, treat as highest priority
+                return Double.POSITIVE_INFINITY;
             }
 
-            double daysElapsed = subtractDate(assignment.getStartDate(), currDate);
+            int totalHrs = assignment.getEstimatedHours();
+            double daysElapsed = subtractDate(assignment.getStartDate(), currDate) + 1;
             double expectedHrsCompleted = (double) totalHrs * daysElapsed / daysToComplete;
+            double hrsStudied = (double) assignment.getTotalMinutesWorked() / 60;
 
-            return (expectedHrsCompleted - hrsStudied);
+            return expectedHrsCompleted - hrsStudied;
         }
+    }
+
+    public double getPriorityPercent(Assignment assignment) {
+        long daysToComplete = subtractDate(assignment.getStartDate(), assignment.getEndDate());
+
+        if (daysToComplete == 0) {
+            return Double.POSITIVE_INFINITY;
+        }
+
+        Double priorityValue = getPriority(assignment);
+
+        if (priorityValue.equals(Double.NEGATIVE_INFINITY)) {
+            return 0.0;
+        } else if (priorityValue.equals(Double.POSITIVE_INFINITY)) {
+            return 100.0;
+        }
+
+        int totalHrs = assignment.getEstimatedHours();
+        String currDate = Instant.now().toString(); // Update to use Mocking
+        double daysElapsed = subtractDate(assignment.getStartDate(), currDate) + 1;
+        double expectedHrsCompleted = (double) totalHrs * daysElapsed / daysToComplete;
+        double hrsStudied = (double) assignment.getTotalMinutesWorked() / 60;
+
+        System.out.println("Priority Value: " + priorityValue);
+        System.out.println("Expected hours completed: " + expectedHrsCompleted + ", Hours studied: " + hrsStudied);
+        
+        double pp = (1 - hrsStudied / expectedHrsCompleted) * 100;
+        System.out.println("Priority Percent: " + pp);
+
+        return pp;
     }
 
     // Helper method to get assignments that will be shown on burn down chart

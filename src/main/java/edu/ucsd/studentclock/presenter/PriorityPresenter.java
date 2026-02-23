@@ -8,8 +8,8 @@ import edu.ucsd.studentclock.presenter.ObserverSubjectInterfaces.*;
 import javafx.stage.Stage;
 import java.util.List;
 
-  import java.util.ArrayList;
-  import java.util.Comparator;
+import java.util.ArrayList;
+import java.util.Comparator;
 
 public class PriorityPresenter extends AbstractPresenter<PriorityView> implements Observer{
     private Runnable onBack;
@@ -119,13 +119,10 @@ public class PriorityPresenter extends AbstractPresenter<PriorityView> implement
             // Add to view
             view.addAssignmentView(assignView);
         }
-  }
+    }
 
     private double calcPercent(Assignment a) {
-        double priorityValue = model.getPriority(a);
-        if (priorityValue == Double.POSITIVE_INFINITY) return 100;
-        if (priorityValue == Double.NEGATIVE_INFINITY) return 0;
-        return Math.min(100, Math.max(0, priorityValue / a.getEstimatedHours() * 100));
+        return model.getPriorityPercent(a);
     }
 
     @Override

@@ -114,7 +114,8 @@ public class FullViewPresenter extends AbstractPresenter<FullView> implements Ob
                 } else if (priorityValue == Double.NEGATIVE_INFINITY) {
                     priorityPercent = 0; // Not started
                 } else {
-                    priorityPercent = Math.min(100, Math.max(0, priorityValue / assignment.getEstimatedHours() * 100));
+                    priorityPercent = model.getPriorityPercent(assignment);
+                    System.out.println("Priority percent in FullViewPresenter: " + priorityPercent);
                 }
 
                 AssignmentView assignView = new AssignmentView(assignment, assignment.getName(), assignment.getEndDate(), assignment.getEstimatedHours(), priorityPercent);

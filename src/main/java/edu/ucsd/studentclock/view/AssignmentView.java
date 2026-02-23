@@ -79,6 +79,7 @@ public class AssignmentView extends HBox {
         Color[] priorityColors = {Color.WHITE, Color.YELLOW, Color.ORANGE, Color.RED};
         int colorIdx = (int) status / 25;
         if (colorIdx == 4) colorIdx = 3;
+        if (colorIdx < 0) colorIdx = 0;
         rect = new Rectangle(18, 18);
         rect.setFill(priorityColors[colorIdx]);
         statusBox.getChildren().add(rect);    
@@ -155,10 +156,11 @@ public class AssignmentView extends HBox {
     }
 
     public void updateStatus(double newStatus) {
-        this.status = newStatus;
+        status = newStatus;
         Color[] priorityColors = {Color.WHITE, Color.YELLOW, Color.ORANGE, Color.RED};
-        int colorIdx = (int) newStatus / 25;
+        int colorIdx = (int) status / 25;
         if (colorIdx == 4) colorIdx = 3;
+        if (colorIdx < 0) colorIdx = 0;
         rect.setFill(priorityColors[colorIdx]);
         updateMetaLabel();
     }
@@ -168,11 +170,21 @@ public class AssignmentView extends HBox {
         int minutes = assignment.getRemainingMinutes();
 
         String hoursDisplay = hours + "h " + minutes + "m / " + hoursEstimated + " hrs";
+        String statusDisplay = "";
+
+        if (status < 0) {
+            statusDisplay = Math.round(Math.abs(status)) + "% ahead";
+        } else if (status > 0) {
+            statusDisplay = Math.round(status) + "% behind";
+        } else {
+            statusDisplay = "On Track";
+        }
+        System.out.println("Status: " + status);
 
         metaLabel.setText(
             "Due: " + dueDate +
             "   |   " + hoursDisplay +
-            "   |   " + Math.round(this.status) + "% behind"
+            "   |   " + statusDisplay
         );
     }
 
