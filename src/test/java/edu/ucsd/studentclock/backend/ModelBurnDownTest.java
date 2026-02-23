@@ -2,9 +2,9 @@ package edu.ucsd.studentclock.backend;
 
 import edu.ucsd.studentclock.model.*;
 import edu.ucsd.studentclock.repository.Repository;
-import javafx.scene.chart.Chart;
 import edu.ucsd.studentclock.datasource.InMemoryDataSource;
 import edu.ucsd.studentclock.datasource.SQLDataSource;
+import edu.ucsd.studentclock.datasource.*;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -16,14 +16,12 @@ import java.time.Instant;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.time.ZoneId;
-import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.List;
 
 public class ModelBurnDownTest {
     private Course course;
     private Assignment assignment;
-    private InMemoryDataSource dataSource; // Just testing 
+    private IDataSource dataSource; 
     private Repository repo;
     private Model model;
 
@@ -33,17 +31,10 @@ public class ModelBurnDownTest {
         repo = new Repository(dataSource);
         model = new Model(repo);
         model.clearData();
-
-        // course = new Course("CSE 110", 0);
-        // model.addCourse(course);
-
-        // assignment = new Assignment(
-        //     "Homework 1", 0,
-        //     "2026-02-16T09:00:00",
-        //     "2026-02-20T23:59:00",
-        //     null, false, null, course, 10
-        // );
-        // model.addAssignment(assignment, (Integer) null, course.getId());
+        dataSource = new SQLDataSource();
+        repo = new Repository(dataSource);
+        model = new Model(repo);
+        model.clearData();
     }
 
     // ==========================================
@@ -521,12 +512,6 @@ public class ModelBurnDownTest {
         ChartPoint[] expCp = {first, second, third, fourth, fifth, sixth};
         List<ChartPoint> actualCp = model.getChartPoints();
 
-        TimeEntry[] entries = model.sortEntries();
-        // System.out.println(entries[0].getId());
-        // System.out.println(entries[1].getId());
-        assertEquals(0, entries[0].getId());
-        assertEquals(1, entries[1].getId());
-
         assertEquals(6, actualCp.size());
         assertEquals(2, model.getTimeEntries().size());
 
@@ -643,12 +628,6 @@ public class ModelBurnDownTest {
         );
         ChartPoint[] expCp = {first, second, third, fourth, fifth, sixth};
         List<ChartPoint> actualCp = model.getChartPoints();
-
-        TimeEntry[] entries = model.sortEntries();
-        // System.out.println(entries[0].getId());
-        // System.out.println(entries[1].getId());
-        assertEquals(0, entries[0].getId());
-        assertEquals(1, entries[1].getId());
 
         assertEquals(6, actualCp.size());
         assertEquals(2, model.getTimeEntries().size());

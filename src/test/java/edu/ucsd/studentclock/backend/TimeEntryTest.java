@@ -59,7 +59,7 @@ public class TimeEntryTest {
     @Test
     @DisplayName("Adding a time entry updates totalMinutesWorked in memory")
     void testAddTimeEntryUpdatesMinutes() {
-        TimeEntry entry = createTimeEntry(assignment, 90.0, 1);
+        TimeEntry entry = new TimeEntry(0, assignment, 90.0, LocalDateTime.now().toString(), 1, "2026-02-20T14:00:00", "2026-02-20T15:30:00");
         model.addTimeEntry(entry);
 
         assertEquals(90.0, assignment.getTotalMinutesWorked());
@@ -68,8 +68,8 @@ public class TimeEntryTest {
     @Test
     @DisplayName("Multiple time entries accumulate correctly")
     void testMultipleEntriesAccumulate() {
-        TimeEntry entry1 = createTimeEntry(assignment, 60.0, 1);
-        TimeEntry entry2 = createTimeEntry(assignment, 45.0, 0);
+        TimeEntry entry1 = new TimeEntry(0, assignment, 60.0, LocalDateTime.now().toString(), 1, "2026-02-20T14:00:00", "2026-02-20T15:00:00");
+        TimeEntry entry2 = new TimeEntry(0, assignment, 45.0, LocalDateTime.now().toString(), 0, "2026-02-20T15:00:00", "2026-02-20T15:45:00");
         model.addTimeEntry(entry1);
         model.addTimeEntry(entry2);
 
@@ -79,7 +79,7 @@ public class TimeEntryTest {
     @Test
     @DisplayName("getTotalHoursWorked returns correct integer hours")
     void testGetTotalHoursWorked() {
-        TimeEntry entry = createTimeEntry(assignment, 150.0, 1);
+        TimeEntry entry = new TimeEntry(0, assignment, 150.0, LocalDateTime.now().toString(), 1, "2026-02-20T13:00:00", "2026-02-20T15:30:00");
         model.addTimeEntry(entry);
 
         assertEquals(2, assignment.getTotalHoursWorked()); // 150 mins = 2h 30m
@@ -88,7 +88,7 @@ public class TimeEntryTest {
     @Test
     @DisplayName("getRemainingMinutes returns correct leftover minutes")
     void testGetRemainingMinutes() {
-        TimeEntry entry = createTimeEntry(assignment, 150.0, 1);
+        TimeEntry entry = new TimeEntry(0, assignment, 150.0, LocalDateTime.now().toString(), 1, "2026-02-20T13:00:00", "2026-02-20T15:30:00");
         model.addTimeEntry(entry);
 
         assertEquals(30, assignment.getRemainingMinutes()); // 150 mins = 2h 30m
@@ -101,7 +101,7 @@ public class TimeEntryTest {
     @Test
     @DisplayName("Manual time entry persists to the database")
     void testManualEntryPersists() {
-        TimeEntry entry = createTimeEntry(assignment, 60.0, 1);
+        TimeEntry entry = new TimeEntry(0, assignment, 60.0, LocalDateTime.now().toString(), 1, "2026-02-20T14:00:00", "2026-02-20T15:00:00");
         model.addTimeEntry(entry);
 
         List<TimeEntry> entries = model.getTimeEntriesByAssignment(assignment.getId());
@@ -113,7 +113,7 @@ public class TimeEntryTest {
     @Test
     @DisplayName("Timer-based time entry persists to the database")
     void testTimerEntryPersists() {
-        TimeEntry entry = createTimeEntry(assignment, 30.0, 0);
+        TimeEntry entry = new TimeEntry(0, assignment, 30.0, LocalDateTime.now().toString(), 0, "2026-02-20T10:30:00", "2026-02-20T11:00:00");
         model.addTimeEntry(entry);
 
         List<TimeEntry> entries = model.getTimeEntriesByAssignment(assignment.getId());
@@ -125,9 +125,9 @@ public class TimeEntryTest {
     @Test
     @DisplayName("Multiple entries all persist to the database")
     void testMultipleEntriesPersist() {
-        model.addTimeEntry(createTimeEntry(assignment, 30.0, 0));
-        model.addTimeEntry(createTimeEntry(assignment, 45.0, 1));
-        model.addTimeEntry(createTimeEntry(assignment, 60.0, 1));
+        model.addTimeEntry(new TimeEntry(0, assignment, 30.0, LocalDateTime.now().toString(), 0, "2026-02-20T10:00:00", "2026-02-20T10:30:00"));
+        model.addTimeEntry(new TimeEntry(0, assignment, 45.0, LocalDateTime.now().toString(), 1, "2026-02-20T11:00:00", "2026-02-20T11:45:00"));
+        model.addTimeEntry(new TimeEntry(0, assignment, 60.0, LocalDateTime.now().toString(), 1, "2026-02-20T14:00:00", "2026-02-20T15:00:00"));
 
         List<TimeEntry> entries = model.getTimeEntriesByAssignment(assignment.getId());
         assertEquals(3, entries.size());
@@ -144,8 +144,8 @@ public class TimeEntryTest {
         );
         model.addAssignment(other, (Integer) null, course.getId());
 
-        model.addTimeEntry(createTimeEntry(assignment, 60.0, 1));
-        model.addTimeEntry(createTimeEntry(other, 30.0, 1));
+        model.addTimeEntry(new TimeEntry(0, assignment, 60.0, LocalDateTime.now().toString(), 1, "2026-02-20T14:00:00", "2026-02-20T15:00:00"));
+        model.addTimeEntry(new TimeEntry(0, other, 30.0, LocalDateTime.now().toString(), 1, "2026-02-20T16:00:00", "2026-02-20T16:30:00"));
 
         List<TimeEntry> entries = model.getTimeEntriesByAssignment(assignment.getId());
         assertEquals(1, entries.size());

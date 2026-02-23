@@ -16,6 +16,9 @@ public class AddTimeEntryPresenter extends AbstractPresenter<AddTimeEntryView> {
         super(model, view);
         this.assignment = assignment;
 
+        String startTime = view.constructStartTimestamp();
+        String endTime = view.constructEndTimestamp();
+
         this.view.getAddBtn().setOnAction(e -> {
             double durationMinutes = view.getDurationMinutes();
 
@@ -32,8 +35,8 @@ public class AddTimeEntryPresenter extends AbstractPresenter<AddTimeEntryView> {
                 durationMinutes,
                 LocalDateTime.now().toString(),
                 1,
-                null,
-                null
+                startTime,
+                endTime
             );
 
             model.addTimeEntry(newEntry);

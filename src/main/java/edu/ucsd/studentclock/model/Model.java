@@ -158,6 +158,10 @@ public class Model {
         return repo.getTimeEntriesByAssignment(assignmentId);
     }
 
+    public List<TimeEntry> getTotalTimeEntries() {
+        return repo.getTotalTimeEntries();
+    }
+
     public double getTotalAssignmentTime() {
         return repo.getTotalAssignmentTime();
     }
@@ -172,7 +176,7 @@ public class Model {
 
     //This is the main logic, the missing methods are not yet implemented
     public double getPriority(Assignment assignment){
-        String currDate = Instant.now().toString();
+        String currDate = Instant.now().toString(); //Update to use Mocking
         if(subtractDate(currDate, assignment.getStartDate()) > 0){            
             return Double.NEGATIVE_INFINITY;
         } 
@@ -296,13 +300,6 @@ public class Model {
         return null;
     }
 
-    public TimeEntry[] sortEntries() {
-        List<TimeEntry> timeEntriesList = getTimeEntries();
-        TimeEntry[] timeEntries = timeEntriesList.toArray(new TimeEntry[0]);
-        Arrays.sort(timeEntries);
-        return timeEntries;
-    }
-
     public List<ChartPoint> getChartPoints() {
         List<ChartPoint> points = new ArrayList<>();
         List<Assignment> validAssignments = getBDAssignments();
@@ -390,7 +387,7 @@ public class Model {
         }
         return null;
     }
-
+ 
     /*
      * I was thinking of adding a few more methods
      * 

@@ -26,4 +26,5 @@ public interface IDataSource {
     public int addTimeEntry(TimeEntry entry);
     public double getTotalMinutesByCourse(int courseId);
     public double getTotalMinutesByAssignment(int assignmentId);
+    public List<TimeEntry> getTotalTimeEntries();
 }

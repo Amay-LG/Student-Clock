@@ -89,4 +89,8 @@ public class Repository {
     public Assignment getAssignmentById(int assignId) {
         return dataSource.getAssignmentById(assignId);
     }
+
+    public List<TimeEntry> getTotalTimeEntries() {
+        return dataSource.getTotalTimeEntries();
+    }
 }
