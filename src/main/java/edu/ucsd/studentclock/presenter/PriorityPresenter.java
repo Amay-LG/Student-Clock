@@ -97,6 +97,8 @@ public class PriorityPresenter extends AbstractPresenter<PriorityView> implement
     }
 
     private void updateAssignments() {
+        System.out.println("DEBUG: PriorityView: Updating assignments");
+
         view.clearAssignments();
         assignmentPresenters.clear();
 
