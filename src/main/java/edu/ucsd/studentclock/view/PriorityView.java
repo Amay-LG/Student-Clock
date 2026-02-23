@@ -56,7 +56,7 @@ public class PriorityView extends BorderPane {
     }
 
     public void updateStudyHrs(int hours) {
-        studyHrsLeft.setText("Study Hours Left: " + Integer.toString(hours));
+        studyHrsLeft.setText("Study Hours Left: " + String.format("%02d:00", hours));
     }
 
     public void clearAssignments() {
