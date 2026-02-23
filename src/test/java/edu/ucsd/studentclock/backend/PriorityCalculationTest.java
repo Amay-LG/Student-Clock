@@ -168,8 +168,33 @@ public class PriorityCalculationTest {
     }
 
     @Test
+    @DisplayName("Assignment that is past due date but before late date")
     void testPastDueBeforeLate() {
         Assignment a = makeAssignment(START_PAST_DUE, END_PAST_DUE, END_FUTURE, 10);
         assertEquals(Double.POSITIVE_INFINITY, model.getPriority(a));
+    }
+
+    @Test
+    @DisplayName("Tests priority percent upon creating an assignment")
+    void testPriorityPercentInitial() {
+        model.setWeeklyHours(30);
+        Assignment a1 = makeAssignment(START_IN_PROGRESS, END_IN_PROGRESS, END_FUTURE, 22);
+        Assignment a2 = makeAssignment("2026-02-22T00:00:00", "2026-02-24T00:00:00", END_FUTURE, 2);
+        model.addTimeEntry(new TimeEntry(0, a1, 0, LocalDateTime.now().toString(), 1, START_IN_PROGRESS, END_IN_PROGRESS));
+        model.addTimeEntry(new TimeEntry(0, a2, 0, LocalDateTime.now().toString(), 1, "2026-02-22T00:00:00", "2026-02-24T00:00:00"));
+        assertEquals(100.0, model.getPriorityPercent(a1));
+        assertEquals(100.0, model.getPriorityPercent(a2));
+    }
+
+    @Test
+    @DisplayName("Tests priority percent after clocking in some hours")
+    void testPriorityPercentAfterClockingIn() {
+        model.setWeeklyHours(30);
+        Assignment a1 = makeAssignment(START_IN_PROGRESS, END_IN_PROGRESS, END_FUTURE, 22);
+        Assignment a2 = makeAssignment("2026-02-22T00:00:00", "2026-02-24T00:00:00", END_FUTURE, 2);
+        model.addTimeEntry(new TimeEntry(0, a1, 1020, LocalDateTime.now().toString(), 1, START_IN_PROGRESS, END_IN_PROGRESS));
+        model.addTimeEntry(new TimeEntry(0, a2, 30, LocalDateTime.now().toString(), 1, "2026-02-22T00:00:00", "2026-02-24T00:00:00"));
+        assertEquals(22.72727272727273, model.getPriorityPercent(a1));
+        assertEquals(75.0, model.getPriorityPercent(a2));
     }
 }
