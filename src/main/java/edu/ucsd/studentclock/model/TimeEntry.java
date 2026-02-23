@@ -59,6 +59,10 @@ public class TimeEntry implements Comparable<TimeEntry> {
 
     public int compareTo(TimeEntry t) {
         // Compare by start date
+        if (this.startTime.equals("Tnull:null:00Z") || t.getStartTime().equals("Tnull:null:00Z")) {
+            System.out.println("DEBUG: TimeEntry.compareTo: Start time: " + this.startTime);
+            return 0;
+        }
         Instant st = parseDate(this.startTime);
         Instant otherSt = parseDate(t.getStartTime());
         return st.compareTo(otherSt);
