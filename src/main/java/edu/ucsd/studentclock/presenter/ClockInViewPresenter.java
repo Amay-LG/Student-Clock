@@ -1,7 +1,7 @@
 package edu.ucsd.studentclock.presenter;
 
 import java.time.LocalDateTime;
-import java.time.Instant;
+import java.time.ZoneId;
 
 import edu.ucsd.studentclock.model.Assignment;
 import edu.ucsd.studentclock.model.Model;
@@ -22,7 +22,7 @@ public class ClockInViewPresenter extends AbstractPresenter<ClockInView> {
 
         this.view.getStartClockBtn().setOnAction(e -> {
             view.startTimer();
-            startTime = Instant.now().toString();
+            startTime = LocalDateTime.now().atZone(ZoneId.systemDefault()).toInstant().toString();
                 
             if (onStart != null)
                 onStart.run();
@@ -48,7 +48,7 @@ public class ClockInViewPresenter extends AbstractPresenter<ClockInView> {
 
         this.view.getStopClockBtn().setOnAction(e -> {
             view.stopTimer();
-            endTime = Instant.now().toString();
+            endTime = LocalDateTime.now().atZone(ZoneId.systemDefault()).toInstant().toString();
 
             // Only create time entry if start was clicked
             if (startTime != null) {
