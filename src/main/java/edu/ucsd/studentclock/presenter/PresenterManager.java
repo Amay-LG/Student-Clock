@@ -21,11 +21,12 @@ public class PresenterManager {
         });
 
         priority.setOnBack(() -> {
-            // fullView.updateView();
+            fullView.updateView();
             switcher.switchTo(fullView);
         });
 
         priority.setOnSwitchBD(() -> {
+            burnDown.updateView();
             switcher.switchTo(burnDown);
         });
 

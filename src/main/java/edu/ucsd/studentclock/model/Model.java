@@ -163,7 +163,7 @@ public class Model {
     }
 
 
-    private long subtractDate(String endDate, String startDate){
+    public long subtractDate(String endDate, String startDate){
         Instant end = parseDate(endDate);
         Instant start = parseDate(startDate);
 
@@ -305,7 +305,7 @@ public class Model {
 
     public List<ChartPoint> getChartPoints() {
         List<ChartPoint> points = new ArrayList<>();
-        List<Assignment> validAssignments = getBDAssignments(); 
+        List<Assignment> validAssignments = getBDAssignments();
 
         if (validAssignments != null) {
             List<TimeEntry> timeEntriesList = getTimeEntries();
@@ -333,32 +333,21 @@ public class Model {
                     }
                     else {
                         if (curEntries.size() > 0) {
-                            // Add starting points
-                            for (TimeEntry te : curEntries) {
-                                points.add(new ChartPoint(curStart, startHrsCnt, te.getAssignment().getCourse().getId(), true));
-                            }
-                            // Add ending points
-                            for (TimeEntry te : curEntries) {
-                                points.add(new ChartPoint(curEnd, hrsCnt, te.getAssignment().getCourse().getId(), false));
-                            }
+                            // Add point at end of day showing hours remaining after work
+                            points.add(new ChartPoint(curEnd, hrsCnt, 0, false));
+
                             curEnd = endTime.plusDays(1).with(LocalTime.MIN);
                             curStart = endTime.with(LocalTime.MIN);
                             curEntries.clear();
                             curEntries.add(t);
                             startHrsCnt = hrsCnt;
                         }
-                    }       
-                    hrsCnt = Math.max(0.0, hrsCnt - (t.getDurationMins() / 60.0));             
+                    }
+                    hrsCnt = Math.max(0.0, hrsCnt - (t.getDurationMins() / 60.0));
                 }
                 if (curEntries.size() > 0) {
-                    // Add starting points
-                    for (TimeEntry te : curEntries) {
-                        points.add(new ChartPoint(curStart, startHrsCnt, te.getAssignment().getCourse().getId(), true));
-                    }
-                    // Add ending points
-                    for (TimeEntry te : curEntries) {
-                        points.add(new ChartPoint(curEnd, hrsCnt, te.getAssignment().getCourse().getId(), false));
-                    }
+                    // Add point at end showing hours remaining after work
+                    points.add(new ChartPoint(curEnd, hrsCnt, 0, false));
                 }
                 // Add point for current day
                 if (LocalDateTime.now().isAfter(curEnd)) {
@@ -382,9 +371,10 @@ public class Model {
         LocalDateTime endDate = getBDEndDate();
         double expHours = getExpWorkHours();
         if (startDate != null && endDate != null) {
+            // Floor to midnight for consistency with actual points
             // Assume -1 course id for straight line
-            points.add(new ChartPoint(startDate, expHours, -1, true)); 
-            points.add(new ChartPoint(endDate, 0, -1, false));  
+            points.add(new ChartPoint(startDate.with(LocalTime.MIN), expHours, -1, true));
+            points.add(new ChartPoint(endDate.with(LocalTime.MIN), 0, -1, false));
             return points;
         }
         return null;
