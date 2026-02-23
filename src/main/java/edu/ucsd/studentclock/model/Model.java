@@ -149,29 +149,37 @@ public class Model {
      * Returns weekly hours minus hours already logged this week.
      */
     /**
-     * Calculates study hours remaining for the current week (Monday-Sunday in PST).
-     * @return Weekly hours commitment minus hours logged this week (minimum 0)
+     * Calculates study minutes remaining for the current week (Monday-Sunday in PST).
+     * @return Weekly minutes commitment minus minutes logged this week (minimum 0)
      */
     public int studyHrsRemaining() {
-        // Get the weekly commitment
+        // Get the weekly commitment in minutes
         int weeklyHours = repo.getWeeklyHours();
+        int weeklyMinutes = weeklyHours * 60;
 
         // Get all time entries
         List<TimeEntry> allEntries = repo.getTotalTimeEntries();
 
         if (allEntries == null || allEntries.isEmpty()) {
-            return weeklyHours;
+            return weeklyMinutes;
         }
 
         // Calculate start of current week (Monday at 00:00 PST)
         ZoneId pstZone = ZoneId.of("America/Los_Angeles");
-        LocalDateTime now = LocalDateTime.now(pstZone);
-        LocalDateTime startOfWeek = now.with(java.time.temporal.TemporalAdjusters.previousOrSame(java.time.DayOfWeek.MONDAY))
-                                       .with(LocalTime.MIN);
+        // Use mock time if set, otherwise use current time
+        Instant currentTime = parseDate(getTime());
+        LocalDateTime now = LocalDateTime.ofInstant(currentTime, pstZone);
+
+        // Calculate Monday of the current week
+        // If today is Sunday, go back to previous Monday (6 days ago)
+        // Otherwise, go back to the most recent Monday
+        int dayOfWeek = now.getDayOfWeek().getValue(); // Monday=1, Sunday=7
+        int daysToSubtract = (dayOfWeek == 7) ? 6 : (dayOfWeek - 1);
+        LocalDateTime startOfWeek = now.minusDays(daysToSubtract).with(LocalTime.MIN);
         Instant weekStart = startOfWeek.atZone(pstZone).toInstant();
 
-        // Sum hours logged this week
-        double minutesLoggedThisWeek = 0;
+        // Sum minutes logged this week
+        int minutesLoggedThisWeek = 0;
         for (TimeEntry entry : allEntries) {
             // Skip entries with null start times (defensive programming)
             if (entry.getStartTime() == null) {
@@ -180,13 +188,12 @@ public class Model {
 
             Instant entryTime = parseDate(entry.getStartTime());
             if (entryTime.isAfter(weekStart) || entryTime.equals(weekStart)) {
-                minutesLoggedThisWeek += entry.getDurationMins();
+                minutesLoggedThisWeek += (int) entry.getDurationMins();
             }
         }
 
-        // Convert to hours and calculate remaining
-        int hoursLogged = (int) Math.ceil(minutesLoggedThisWeek / 60.0);
-        int remaining = weeklyHours - hoursLogged;
+        // Calculate remaining minutes
+        int remaining = weeklyMinutes - minutesLoggedThisWeek;
 
         // Don't allow negative - show 0 if over commitment
         return Math.max(0, remaining);
@@ -297,7 +304,7 @@ public class Model {
             return 100.0;
         }
 
-        String currDate = LocalDateTime.now().toInstant(ZoneOffset.UTC).toString();
+        String currDate = getTime();
         double daysElapsed = subtractDate(assignment.getStartDate(), currDate) + 1;
         int weeklyHours = getWeeklyHours();
         double totalDailyHrsNeeded = getTotalDailyHrsNeeded();
@@ -361,7 +368,7 @@ public class Model {
     private List<Assignment> getBDAssignments() {
         if (repo.getAssignments() != null) {
             List<Assignment> validAssignments = new ArrayList<>();
-            Instant currentLocalTime = LocalDateTime.now().toInstant(ZoneOffset.UTC);
+            Instant currentLocalTime = parseDate(getTime());
 
             for (Assignment a : repo.getAssignments()) {
                 Instant start = parseDate(a.getStartDate());

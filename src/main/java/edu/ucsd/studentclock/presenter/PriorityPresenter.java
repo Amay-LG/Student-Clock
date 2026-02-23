@@ -92,8 +92,8 @@ public class PriorityPresenter extends AbstractPresenter<PriorityView> implement
     }
 
     public void updateStudyHrs() {
-        int hrs = model.studyHrsRemaining();
-        view.updateStudyHrs(hrs);
+        int mins = model.studyHrsRemaining();
+        view.updateStudyHrs(mins);
     }
 
     private void updateAssignments() {
