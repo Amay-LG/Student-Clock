@@ -29,10 +29,6 @@ public class AddTimeEntryPresenter extends AbstractPresenter<AddTimeEntryView> {
 
             view.hideErrorMsg();
 
-            if (startTime == null || startTime.equals("Tnull:null:00Z")) {
-                System.out.println("DEBUG: AddTimeEntryPresenter(): start time is null");
-            }
-
             TimeEntry newEntry = new TimeEntry(
                 0,
                 assignment,

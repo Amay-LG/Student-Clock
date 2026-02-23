@@ -134,9 +134,52 @@ public class Model {
         repo.deleteSeries(series.getId());
     }
 
-    //TODO: 
+    /**
+     * Calculates the remaining study hours for the current week.
+     * Returns weekly hours minus hours already logged this week.
+     */
+    /**
+     * Calculates study hours remaining for the current week (Monday-Sunday in PST).
+     * @return Weekly hours commitment minus hours logged this week (minimum 0)
+     */
     public int studyHrsRemaining() {
-        return 0;
+        // Get the weekly commitment
+        int weeklyHours = repo.getWeeklyHours();
+
+        // Get all time entries
+        List<TimeEntry> allEntries = repo.getTotalTimeEntries();
+
+        if (allEntries == null || allEntries.isEmpty()) {
+            return weeklyHours;
+        }
+
+        // Calculate start of current week (Monday at 00:00 PST)
+        ZoneId pstZone = ZoneId.of("America/Los_Angeles");
+        LocalDateTime now = LocalDateTime.now(pstZone);
+        LocalDateTime startOfWeek = now.with(java.time.temporal.TemporalAdjusters.previousOrSame(java.time.DayOfWeek.MONDAY))
+                                       .with(LocalTime.MIN);
+        Instant weekStart = startOfWeek.atZone(pstZone).toInstant();
+
+        // Sum hours logged this week
+        double minutesLoggedThisWeek = 0;
+        for (TimeEntry entry : allEntries) {
+            // Skip entries with null start times (defensive programming)
+            if (entry.getStartTime() == null) {
+                continue;
+            }
+
+            Instant entryTime = parseDate(entry.getStartTime());
+            if (entryTime.isAfter(weekStart) || entryTime.equals(weekStart)) {
+                minutesLoggedThisWeek += entry.getDurationMins();
+            }
+        }
+
+        // Convert to hours and calculate remaining
+        int hoursLogged = (int) Math.ceil(minutesLoggedThisWeek / 60.0);
+        int remaining = weeklyHours - hoursLogged;
+
+        // Don't allow negative - show 0 if over commitment
+        return Math.max(0, remaining);
     }
 
     //TODO:
