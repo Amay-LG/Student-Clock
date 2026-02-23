@@ -14,7 +14,7 @@ import javafx.stage.Modality;
 import javafx.stage.Stage;
 
 
-public class AssignmentPresenter extends AbstractPresenter<AssignmentView> implements Subject{
+public class AssignmentPresenter extends AbstractPresenter<AssignmentView> implements Subject, Observer{
     
     private Runnable onClockInBtn;
     private Runnable onAddTimeBtn;
@@ -24,8 +24,6 @@ public class AssignmentPresenter extends AbstractPresenter<AssignmentView> imple
     private AddTimeEntryView addTimeEntryView;
     private AddTimeEntryPresenter addTimeEntryPresenter;
     private List<Observer> observers = new ArrayList<>();
-
-
 
 
     public AssignmentPresenter(Model model, AssignmentView view, Assignment assignment) {
@@ -91,6 +89,12 @@ public class AssignmentPresenter extends AbstractPresenter<AssignmentView> imple
 
 
         //updateView();
+    }
+
+    @Override
+    public void update() {
+        refreshPriority();
+        notifyObservers();
     }
 
     @Override

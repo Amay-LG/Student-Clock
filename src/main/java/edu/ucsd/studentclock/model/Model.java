@@ -13,6 +13,7 @@ import java.time.temporal.ChronoUnit;
 
 public class Model {
     private Repository repo;
+    private String mockTime = null;
     
     public Model(Repository repo) {
         this.repo = repo;
@@ -74,6 +75,14 @@ public class Model {
 
     public void setWeeklyHours(int hours) {
         repo.setWeeklyHours(hours);
+    }
+
+    public void setMockTime(String mockTime){
+        this.mockTime = mockTime;
+    }
+
+    public void setCurrTime(){
+        mockTime = null;
     }
 
     public void addAssignment(Assignment assignment, Series series, Course course) {
@@ -174,9 +183,12 @@ public class Model {
         return ChronoUnit.DAYS.between(end, start);
     }
 
-    //This is the main logic, the missing methods are not yet implemented
+    private String getTime() {
+        return (mockTime == null) ? (Instant.now().toString()) : mockTime;
+    }   
+
     public double getPriority(Assignment assignment){
-        String currDate = Instant.now().toString(); //Update to use Mocking
+        String currDate = getTime(); //Update to use Mocking
         if(subtractDate(currDate, assignment.getStartDate()) > 0){            
             return Double.NEGATIVE_INFINITY;
         } 

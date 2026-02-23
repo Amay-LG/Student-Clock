@@ -4,11 +4,12 @@ import edu.ucsd.studentclock.model.*;
 import edu.ucsd.studentclock.view.AssignmentView;
 import edu.ucsd.studentclock.view.PriorityView;
 import edu.ucsd.studentclock.view.SettingsView;
+import edu.ucsd.studentclock.view.SetMockTimeView;
 import edu.ucsd.studentclock.presenter.ObserverSubjectInterfaces.*;
 import javafx.stage.Stage;
 import java.util.List;
-
-  import java.util.ArrayList;
+import java.util.Set;
+import java.util.ArrayList;
   import java.util.Comparator;
 
 public class PriorityPresenter extends AbstractPresenter<PriorityView> implements Observer{
@@ -16,6 +17,8 @@ public class PriorityPresenter extends AbstractPresenter<PriorityView> implement
     private Runnable onSwitchBD;
     private SettingsView settingsView;
     private SettingsPresenter settingsPresenter;
+    private SetMockTimeView setMockTimeView;
+    private SetMockTimePresenter setMockTimePresenter;
 
     public PriorityPresenter(Model model, PriorityView view) {
         super(model, view);
@@ -34,6 +37,11 @@ public class PriorityPresenter extends AbstractPresenter<PriorityView> implement
             updateView();
         });
 
+        Stage popupSetMockTime = new Stage();
+        setMockTimeView = new SetMockTimeView(popupSetMockTime);
+        setMockTimePresenter = new SetMockTimePresenter(model, setMockTimeView);
+
+
         this.view.getBackButton().setOnAction(e -> {
             if (onBack != null)
                 onBack.run();
@@ -47,6 +55,10 @@ public class PriorityPresenter extends AbstractPresenter<PriorityView> implement
             if (onSwitchBD != null) {
                 onSwitchBD.run();
             }
+        });
+
+        this.view.getSetMockTimeButton().setOnAction(e -> {
+            setMockTimeView.show();
         });
     }
 
@@ -112,9 +124,11 @@ public class PriorityPresenter extends AbstractPresenter<PriorityView> implement
             );
 
             // Create AssignmentPresenter to wire everything up
-            // Edit: added PriorityPresenter as an Observer
+            // Edit: added PriorityPresenter as an Observer, 
+            // Assignment is added as a Subject to the SetMockTimePresenter
             AssignmentPresenter ap = new AssignmentPresenter(model, assignView, a);
             ap.addObserver(this);
+            setMockTimePresenter.addObserver(ap);
 
             // Add to view
             view.addAssignmentView(assignView);
