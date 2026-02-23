@@ -17,6 +17,7 @@ public class PriorityView extends BorderPane {
     private Label studyStatus;
     private Label studyHrsLeft;
     private Button bigPictureBtn;
+    private Button setMockTimeBtn;
     private VBox assignmentsContainer;
     private ScrollPane assignmentsScroller;
 
@@ -26,10 +27,11 @@ public class PriorityView extends BorderPane {
         studyHrsLeft = new Label("Study Hours Left: 0");
         studyStatus = new Label("Study Status");
         bigPictureBtn = new Button("Big Picture");
+        setMockTimeBtn = new Button("Set Mock Time");
         HBox headerBox = new HBox(10);
         headerBox.setAlignment(Pos.CENTER);
         headerBox.setPadding(new Insets(20));
-        headerBox.getChildren().addAll(settingsBtn, studyHrsLeft, studyStatus, bigPictureBtn, backButton);
+        headerBox.getChildren().addAll(settingsBtn, studyHrsLeft, studyStatus, bigPictureBtn, backButton, setMockTimeBtn);
         headerBox.setSpacing(20);
         this.setTop(headerBox);
 
@@ -53,6 +55,10 @@ public class PriorityView extends BorderPane {
 
     public Button getBigPictureButton() {
         return bigPictureBtn;
+    }
+
+    public Button getSetMockTimeButton() {
+        return setMockTimeBtn;
     }
 
     public void updateStudyHrs(int hours) {
