@@ -129,4 +129,11 @@ public class FullViewPresenter extends AbstractPresenter<FullView> implements Ob
     public void update() {
         updateView();
     }
+
+
+    @Override
+    public void update2() {
+        // TODO Auto-generated method stub
+        throw new UnsupportedOperationException("Unimplemented method 'update2'");
+    }
 }

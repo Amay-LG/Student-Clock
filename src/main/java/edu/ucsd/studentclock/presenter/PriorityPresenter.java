@@ -4,22 +4,26 @@ import edu.ucsd.studentclock.model.*;
 import edu.ucsd.studentclock.view.AssignmentView;
 import edu.ucsd.studentclock.view.PriorityView;
 import edu.ucsd.studentclock.view.SettingsView;
+import edu.ucsd.studentclock.view.SetMockTimeView;
 import edu.ucsd.studentclock.presenter.ObserverSubjectInterfaces.*;
 import javafx.stage.Stage;
 import java.util.List;
-
+import java.util.Set;
 import java.util.ArrayList;
-import java.util.Comparator;
+  import java.util.Comparator;
 
 public class PriorityPresenter extends AbstractPresenter<PriorityView> implements Observer{
     private Runnable onBack;
     private Runnable onSwitchBD;
     private SettingsView settingsView;
     private SettingsPresenter settingsPresenter;
+    private SetMockTimeView setMockTimeView;
+    private SetMockTimePresenter setMockTimePresenter;
+    private List<AssignmentPresenter> assignmentPresenters;
 
     public PriorityPresenter(Model model, PriorityView view) {
         super(model, view);
-
+        assignmentPresenters = new ArrayList<>();
         // This is a duplicate SettingsView - should only have one (future me problem)
         Stage popupSettings = new Stage();
         // Violating srp, probably will refactor later
@@ -31,8 +35,13 @@ public class PriorityPresenter extends AbstractPresenter<PriorityView> implement
             int hrs = Integer.parseInt(studyHours);
             System.out.println("Setting hours to: " + hrs);
             model.setWeeklyHours(hrs); 
-            updateView();
+            updateStudyHrs();
         });
+
+        Stage popupSetMockTime = new Stage();
+        setMockTimeView = new SetMockTimeView(popupSetMockTime);
+        setMockTimePresenter = new SetMockTimePresenter(model, setMockTimeView);
+        setMockTimePresenter.addObserver(this);
 
         this.view.getBackButton().setOnAction(e -> {
             if (onBack != null)
@@ -48,10 +57,22 @@ public class PriorityPresenter extends AbstractPresenter<PriorityView> implement
                 onSwitchBD.run();
             }
         });
+
+        this.view.getSetMockTimeButton().setOnAction(e -> {
+            setMockTimeView.show();
+        });
+    }
+
+    // Sorry about the method name
+    public void update2() {
+        for (AssignmentPresenter av : assignmentPresenters) {
+            av.update();
+        }
     }
 
     @Override
     public void update() {
+        System.out.println("DEBUG: Updating priority presenter------");
         updateView();
     }
 
@@ -76,7 +97,10 @@ public class PriorityPresenter extends AbstractPresenter<PriorityView> implement
     }
 
     private void updateAssignments() {
+        System.out.println("DEBUG: PriorityView: Updating assignments");
+
         view.clearAssignments();
+        assignmentPresenters.clear();
 
         List<Assignment> allAssignments = new ArrayList<>();
         List<Course> courses = model.getCourses();
@@ -112,9 +136,16 @@ public class PriorityPresenter extends AbstractPresenter<PriorityView> implement
             );
 
             // Create AssignmentPresenter to wire everything up
-            // Edit: added PriorityPresenter as an Observer
+            // Edit: added PriorityPresenter as an Observer, 
+            // Assignment is added as a Subject to the SetMockTimePresenter
+            
+            // AssignmentPresenter ap = new AssignmentPresenter(model, assignView, a);
+            // ap.addObserver(this);
+            // setMockTimePresenter.addObserver(ap);
+
             AssignmentPresenter ap = new AssignmentPresenter(model, assignView, a);
             ap.addObserver(this);
+            assignmentPresenters.add(ap);
 
             // Add to view
             view.addAssignmentView(assignView);

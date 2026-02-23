@@ -14,6 +14,7 @@ import java.time.temporal.ChronoUnit;
 
 public class Model {
     private Repository repo;
+    private String mockTime = null;
     
     public Model(Repository repo) {
         this.repo = repo;
@@ -86,6 +87,14 @@ public class Model {
 
     public void deleteSeries(Series series) {
         repo.deleteSeries(series.getId());
+    }
+
+    public void setMockTime(String mockTime){
+        this.mockTime = mockTime;
+    }
+
+    public void setCurrTime(){
+        mockTime = null;
     }
 
     public void addAssignment(Assignment assignment, Series series, Course course) {
@@ -221,8 +230,12 @@ public class Model {
         return ChronoUnit.DAYS.between(start, end);
     }
 
+    private String getTime() {
+        return (mockTime == null) ? (Instant.now().toString()) : mockTime;
+    }   
+
     public double getPriority(Assignment assignment){
-        String currDate = LocalDateTime.now().toInstant(ZoneOffset.UTC).toString();
+        String currDate = getTime();
 
         if (subtractDate(assignment.getStartDate(), currDate) < 0) {
             return Double.NEGATIVE_INFINITY;
