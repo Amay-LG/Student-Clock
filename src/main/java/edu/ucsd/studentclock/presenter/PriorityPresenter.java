@@ -10,7 +10,11 @@ import javafx.stage.Stage;
 import java.util.List;
 import java.util.Set;
 import java.util.ArrayList;
-  import java.util.Comparator;
+import java.util.Comparator;
+
+import javafx.animation.KeyFrame;
+import javafx.animation.Timeline;
+import javafx.util.Duration;
 
 public class PriorityPresenter extends AbstractPresenter<PriorityView> implements Observer{
     private Runnable onBack;
@@ -20,6 +24,9 @@ public class PriorityPresenter extends AbstractPresenter<PriorityView> implement
     private SetMockTimeView setMockTimeView;
     private SetMockTimePresenter setMockTimePresenter;
     private List<AssignmentPresenter> assignmentPresenters;
+
+    // clock used to update the display every second
+    private Timeline clock;
 
     public PriorityPresenter(Model model, PriorityView view) {
         super(model, view);
@@ -61,9 +68,14 @@ public class PriorityPresenter extends AbstractPresenter<PriorityView> implement
         this.view.getSetMockTimeButton().setOnAction(e -> {
             setMockTimeView.show();
         });
+
+        clock = new Timeline(new KeyFrame(Duration.seconds(1), e -> updateTimeLabel()));
+        clock.setCycleCount(Timeline.INDEFINITE);
+        clock.play();
+
+        updateTimeLabel();
     }
 
-    // Sorry about the method name
     public void update2() {
         for (AssignmentPresenter av : assignmentPresenters) {
             av.update();
@@ -89,6 +101,7 @@ public class PriorityPresenter extends AbstractPresenter<PriorityView> implement
         //get data from model
         updateStudyHrs();
         updateAssignments();
+        updateTimeLabel();
     }
 
     public void updateStudyHrs() {
@@ -154,6 +167,26 @@ public class PriorityPresenter extends AbstractPresenter<PriorityView> implement
 
     private double calcPercent(Assignment a) {
         return model.getPriorityPercent(a);
+    }
+
+    /**
+     * Read current value from model and update view label with formatted string.
+     */
+    private void updateTimeLabel() {
+        String raw = model.getTime();
+        String formatted = Model.formatTime(raw, model.isUsingMockTime());
+        view.setTimeLabel(formatted);
+        // If mock time is active, the label should be static; stop the timeline.
+        if (model.isUsingMockTime()) {
+            if (clock != null && clock.getStatus() == javafx.animation.Animation.Status.RUNNING) {
+                clock.stop();
+            }
+        } else {
+            // Ensure the live clock is running when not using mock time.
+            if (clock != null && clock.getStatus() != javafx.animation.Animation.Status.RUNNING) {
+                clock.play();
+            }
+        }
     }
 
     @Override
