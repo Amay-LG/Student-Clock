@@ -18,6 +18,7 @@ public class PriorityView extends BorderPane {
     private Label studyHrsLeft;
     private Button bigPictureBtn;
     private Button setMockTimeBtn;
+    private Label timeLabel;
     private VBox assignmentsContainer;
     private ScrollPane assignmentsScroller;
 
@@ -28,10 +29,16 @@ public class PriorityView extends BorderPane {
         studyStatus = new Label("Study Status");
         bigPictureBtn = new Button("Big Picture");
         setMockTimeBtn = new Button("Set Mock Time");
+        timeLabel = new Label();
         HBox headerBox = new HBox(10);
         headerBox.setAlignment(Pos.CENTER);
         headerBox.setPadding(new Insets(20));
-        headerBox.getChildren().addAll(settingsBtn, studyHrsLeft, studyStatus, bigPictureBtn, backButton, setMockTimeBtn);
+
+        // spacer pushes the time label to the right edge
+        javafx.scene.layout.Region spacer = new javafx.scene.layout.Region();
+        HBox.setHgrow(spacer, javafx.scene.layout.Priority.ALWAYS);
+
+        headerBox.getChildren().addAll(settingsBtn, studyHrsLeft, studyStatus, bigPictureBtn, backButton, setMockTimeBtn, spacer, timeLabel);
         headerBox.setSpacing(20);
         this.setTop(headerBox);
 
@@ -59,6 +66,13 @@ public class PriorityView extends BorderPane {
 
     public Button getSetMockTimeButton() {
         return setMockTimeBtn;
+    }
+
+    /**
+     * Used by presenters to update the clock text in the UI.
+     */
+    public void setTimeLabel(String text) {
+        timeLabel.setText(text);
     }
 
     public void updateStudyHrs(int minutes) {

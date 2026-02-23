@@ -237,9 +237,41 @@ public class Model {
         return ChronoUnit.DAYS.between(start, end);
     }
 
-    private String getTime() {
+    public String getTime() {
         return (mockTime == null) ? (LocalDateTime.now().toInstant(ZoneOffset.UTC).toString()) : mockTime;
     }   
+
+    public boolean isUsingMockTime() {
+        return mockTime != null;
+    }
+
+    public static String formatTime(String isoInstant) {
+        try {
+            Instant instant = Instant.parse(isoInstant);
+            LocalDateTime dt = LocalDateTime.ofInstant(instant, ZoneId.systemDefault());
+            java.time.format.DateTimeFormatter fmt = java.time.format.DateTimeFormatter.ofPattern("MMMM d, yyyy HH:mm");
+            return dt.format(fmt);
+        } catch (Exception e) {
+            // in case someone passes an unexpected string
+            return isoInstant;
+        }
+    }
+
+    public static String formatTime(String isoInstant, boolean isMock) {
+        try {
+            Instant instant = Instant.parse(isoInstant);
+            LocalDateTime dt;
+            if (isMock) {
+                dt = LocalDateTime.ofInstant(instant, ZoneId.systemDefault());
+            } else {
+                dt = LocalDateTime.ofInstant(instant, ZoneOffset.UTC);
+            }
+            java.time.format.DateTimeFormatter fmt = java.time.format.DateTimeFormatter.ofPattern("MMMM d, yyyy HH:mm");
+            return dt.format(fmt);
+        } catch (Exception e) {
+            return isoInstant;
+        }
+    }
 
     public double getPriority(Assignment assignment) {
         String currDate = getTime();
