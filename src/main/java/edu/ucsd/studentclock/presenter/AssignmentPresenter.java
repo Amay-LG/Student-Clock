@@ -137,15 +137,7 @@ public class AssignmentPresenter extends AbstractPresenter<AssignmentView> imple
     }
 
     private void refreshPriority() {
-        double priorityValue = model.getPriority(assignment);
-        double priorityPercent;
-        if (priorityValue == Double.POSITIVE_INFINITY) {
-            priorityPercent = 100;
-        } else if (priorityValue == Double.NEGATIVE_INFINITY) {
-            priorityPercent = 0;
-        } else {
-            priorityPercent = Math.min(100, Math.max(0, priorityValue / assignment.getEstimatedHours() * 100));
-        }
+        double priorityPercent = model.getPriorityPercent(assignment);
         view.updateStatus(priorityPercent);
         // notifyObservers();
     }
