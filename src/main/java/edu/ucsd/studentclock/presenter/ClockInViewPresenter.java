@@ -50,25 +50,30 @@ public class ClockInViewPresenter extends AbstractPresenter<ClockInView> {
             view.stopTimer();
             endTime = Instant.now().toString();
 
-            double elapsedMinutes = view.getElapsedMinutes();
-            Assignment assignment = view.getAssignment();
-            
-            TimeEntry newEntry = new TimeEntry(
-                0,
-                assignment,
-                elapsedMinutes,
-                LocalDateTime.now().toString(),
-                0,
-                startTime,
-                endTime
-            );
+            // Only create time entry if start was clicked
+            if (startTime != null) {
+                double elapsedMinutes = view.getElapsedMinutes();
+                Assignment assignment = view.getAssignment();
 
-            model.addTimeEntry(newEntry);
+                TimeEntry newEntry = new TimeEntry(
+                    0,
+                    assignment,
+                    elapsedMinutes,
+                    LocalDateTime.now().toString(),
+                    0,
+                    startTime,
+                    endTime
+                );
+
+                model.addTimeEntry(newEntry);
+            }
 
             // reset
             view.restartTimer();
             view.showStartButton();
             view.hideResumeButton();
+            startTime = null;
+            endTime = null;
 
             if (onStop != null)
                 onStop.run();
