@@ -52,6 +52,9 @@ public class SarahScenarioE2ETest {
         repo = new Repository(new SQLDataSource());
         model = new Model(repo);
         model.clearData();
+
+        // Set mock time to Monday, February 16, 2026, 8:00 AM (start of Sarah's week)
+        model.setMockTime("2026-02-16T16:00:00Z"); // 8:00 AM PST = 16:00 UTC
     }
 
     @Test
@@ -86,16 +89,16 @@ public class SarahScenarioE2ETest {
         cogs108Id = cogs108.getId();
 
         // Step 3: Add assignments
-        // CSE 110: Lab 3 (4 hrs, due 2/21) and Project MS1 (8 hrs, due 2/23)
-        Assignment lab3 = createAssignment("Lab 3", cse110, "2026-02-17T00:00:00", "2026-02-21T23:59:00", 4);
-        Assignment projectMs1 = createAssignment("Project Milestone 1", cse110, "2026-02-17T00:00:00", "2026-02-23T23:59:00", 8);
+        // CSE 110: Lab 3 (4 hrs, due Fri 2/20) and Project MS1 (8 hrs, due Mon 2/23)
+        Assignment lab3 = createAssignment("Lab 3", cse110, "2026-02-16T00:00:00Z", "2026-02-21T07:59:00Z", 4); // Fri 11:59 PM PST
+        Assignment projectMs1 = createAssignment("Project Milestone 1", cse110, "2026-02-16T00:00:00Z", "2026-02-24T07:59:00Z", 8); // Mon 11:59 PM PST
 
-        // MATH 180: Homework 5 (3 hrs, due 2/20)
-        Assignment hw5 = createAssignment("Homework 5", math180, "2026-02-17T00:00:00", "2026-02-20T23:59:00", 3);
+        // MATH 180: Homework 5 (3 hrs, due Thu 2/19)
+        Assignment hw5 = createAssignment("Homework 5", math180, "2026-02-16T00:00:00Z", "2026-02-20T07:59:00Z", 3); // Thu 11:59 PM PST
 
-        // COGS 108: Reading Quiz (2 hrs, due 2/18) and Research Proposal (6 hrs, due 2/24)
-        Assignment readingQuiz = createAssignment("Reading Quiz", cogs108, "2026-02-17T00:00:00", "2026-02-18T23:59:00", 2);
-        Assignment researchProposal = createAssignment("Research Proposal", cogs108, "2026-02-17T00:00:00", "2026-02-24T23:59:00", 6);
+        // COGS 108: Reading Quiz (2 hrs, due Tue 2/17) and Research Proposal (6 hrs, due Tue 2/24)
+        Assignment readingQuiz = createAssignment("Reading Quiz", cogs108, "2026-02-16T00:00:00Z", "2026-02-18T07:59:00Z", 2); // Tue 11:59 PM PST
+        Assignment researchProposal = createAssignment("Research Proposal", cogs108, "2026-02-16T00:00:00Z", "2026-02-25T07:59:00Z", 6); // Tue 11:59 PM PST
 
         assertTrue(model.addAssignment(lab3, null, cse110.getId()), "Should add Lab 3");
         assertTrue(model.addAssignment(projectMs1, null, cse110.getId()), "Should add Project MS1");
@@ -126,16 +129,19 @@ public class SarahScenarioE2ETest {
         setupSarahsWeek();
         repo.setWeeklyHours(25);
 
-        // Tuesday 2/18: Sarah works on Reading Quiz from 10:00 AM to 12:00 PM (2 hours)
+        // Advance to Tuesday 2/17, 10:00 AM PST = 18:00 UTC
+        model.setMockTime("2026-02-17T18:00:00Z");
+
+        // Tuesday 2/17: Sarah works on Reading Quiz from 10:00 AM to 12:00 PM PST
         Assignment readingQuiz = findAssignmentById(readingQuizId);
         TimeEntry entry = new TimeEntry(
             0,
             readingQuiz,
             120.0, // 2 hours = 120 minutes
-            "2026-02-18T10:00:00Z",
+            "2026-02-17T18:00:00Z", // 10:00 AM PST
             1, // manual entry
-            "2026-02-18T10:00:00Z",
-            "2026-02-18T12:00:00Z"
+            "2026-02-17T18:00:00Z",
+            "2026-02-17T20:00:00Z" // 12:00 PM PST
         );
 
         model.addTimeEntry(entry);
@@ -160,9 +166,11 @@ public class SarahScenarioE2ETest {
         repo.setWeeklyHours(25);
 
         // Tuesday: Complete Reading Quiz (2 hours)
-        logTimeEntry(readingQuizId, "2026-02-18T10:00:00Z", "2026-02-18T12:00:00Z", 120.0, true);
+        model.setMockTime("2026-02-17T18:00:00Z");
+        logTimeEntry(readingQuizId, "2026-02-17T18:00:00Z", "2026-02-17T20:00:00Z", 120.0, true);
 
-        // Wednesday 2/19 2:00 PM - check what's behind
+        // Advance to Wednesday 2/18 2:00 PM PST = 22:00 UTC
+        model.setMockTime("2026-02-18T22:00:00Z");
         // Note: This test validates that priority calculation works
 
         Assignment hw5 = findAssignmentById(hw5Id);
@@ -192,11 +200,13 @@ public class SarahScenarioE2ETest {
         repo.setWeeklyHours(25);
 
         // Tuesday: Reading Quiz (2 hours)
-        logTimeEntry(readingQuizId, "2026-02-18T10:00:00Z", "2026-02-18T12:00:00Z", 120.0, true);
+        model.setMockTime("2026-02-17T18:00:00Z");
+        logTimeEntry(readingQuizId, "2026-02-17T18:00:00Z", "2026-02-17T20:00:00Z", 120.0, true);
 
-        // Thursday 2/20: Homework 5 (3 hours) + Lab 3 (3 hours)
-        logTimeEntry(hw5Id, "2026-02-20T09:00:00Z", "2026-02-20T12:00:00Z", 180.0, true);
-        logTimeEntry(lab3Id, "2026-02-20T14:00:00Z", "2026-02-20T17:00:00Z", 180.0, true);
+        // Advance to Thursday 2/19 9:00 AM PST = 17:00 UTC
+        model.setMockTime("2026-02-19T17:00:00Z");
+        logTimeEntry(hw5Id, "2026-02-19T17:00:00Z", "2026-02-19T20:00:00Z", 180.0, true); // Thu 9AM-12PM PST
+        logTimeEntry(lab3Id, "2026-02-19T22:00:00Z", "2026-02-20T01:00:00Z", 180.0, true); // Thu 2PM-5PM PST
 
         // Verify study hours remaining: 25 - 2 - 3 - 3 = 17
         int remaining = model.studyHrsRemaining();
@@ -230,22 +240,33 @@ public class SarahScenarioE2ETest {
         repo.setWeeklyHours(25);
 
         // Complete work through Thursday (2 + 3 + 3 = 8 hours)
-        logTimeEntry(readingQuizId, "2026-02-18T10:00:00Z", "2026-02-18T12:00:00Z", 120.0, true);
-        logTimeEntry(hw5Id, "2026-02-20T09:00:00Z", "2026-02-20T12:00:00Z", 180.0, true);
-        logTimeEntry(lab3Id, "2026-02-20T14:00:00Z", "2026-02-20T17:00:00Z", 180.0, true);
+        model.setMockTime("2026-02-17T18:00:00Z"); // Tue 10AM PST
+        logTimeEntry(readingQuizId, "2026-02-17T18:00:00Z", "2026-02-17T20:00:00Z", 120.0, true);
 
-        // Saturday 2/22: Project MS1 (8 hours total)
-        logTimeEntry(projectMs1Id, "2026-02-22T10:00:00Z", "2026-02-22T14:00:00Z", 240.0, false);
-        logTimeEntry(projectMs1Id, "2026-02-22T15:00:00Z", "2026-02-22T19:00:00Z", 240.0, true);
+        model.setMockTime("2026-02-19T17:00:00Z"); // Thu 9AM PST
+        logTimeEntry(hw5Id, "2026-02-19T17:00:00Z", "2026-02-19T20:00:00Z", 180.0, true);
+
+        model.setMockTime("2026-02-19T22:00:00Z"); // Thu 2PM PST
+        logTimeEntry(lab3Id, "2026-02-19T22:00:00Z", "2026-02-20T01:00:00Z", 180.0, true);
+
+        // Saturday 2/21: Project MS1 (8 hours total)
+        model.setMockTime("2026-02-21T18:00:00Z"); // Sat 10AM PST
+        logTimeEntry(projectMs1Id, "2026-02-21T18:00:00Z", "2026-02-21T22:00:00Z", 240.0, false);
+
+        model.setMockTime("2026-02-21T23:00:00Z"); // Sat 3PM PST
+        logTimeEntry(projectMs1Id, "2026-02-21T23:00:00Z", "2026-02-22T03:00:00Z", 240.0, true);
 
         // Verify study hours: 25 - 8 - 8 = 9
+        model.setMockTime("2026-02-22T04:00:00Z"); // Sat 8PM PST
         int afterSaturday = model.studyHrsRemaining();
         assertEquals(9, afterSaturday, "Should have 9 hours remaining after Saturday");
 
-        // Sunday 2/23: Research Proposal (3 hours)
-        logTimeEntry(researchProposalId, "2026-02-23T13:00:00Z", "2026-02-23T16:00:00Z", 180.0, false);
+        // Sunday 2/22: Research Proposal (3 hours)
+        model.setMockTime("2026-02-22T21:00:00Z"); // Sun 1PM PST
+        logTimeEntry(researchProposalId, "2026-02-22T21:00:00Z", "2026-02-23T00:00:00Z", 180.0, false);
 
         // Verify final study hours: 25 - 8 - 8 - 3 = 6
+        model.setMockTime("2026-02-23T01:00:00Z"); // Sun 5PM PST
         int afterSunday = model.studyHrsRemaining();
         assertEquals(6, afterSunday, "Should have 6 hours remaining after Sunday");
 
@@ -268,7 +289,8 @@ public class SarahScenarioE2ETest {
     public void completeE2EScenario() {
         // This test runs through the entire scenario from start to finish
 
-        // Step 1: Set weekly hours
+        // Step 1: Monday 2/16 8:00 AM PST = 16:00 UTC - Set weekly hours
+        model.setMockTime("2026-02-16T16:00:00Z");
         repo.setWeeklyHours(25);
         assertEquals(25, model.studyHrsRemaining(), "Start with 25 hours");
 
@@ -278,22 +300,38 @@ public class SarahScenarioE2ETest {
         List<Assignment> allAssignments = model.getAssignments();
         assertEquals(5, allAssignments.size(), "Should have 5 assignments");
 
-        // Step 5: Tuesday - Reading Quiz (2 hrs)
-        logTimeEntry(readingQuizId, "2026-02-18T10:00:00Z", "2026-02-18T12:00:00Z", 120.0, true);
+        // Step 5: Tuesday 2/17 10:00 AM PST - Reading Quiz (2 hrs)
+        model.setMockTime("2026-02-17T18:00:00Z");
+        logTimeEntry(readingQuizId, "2026-02-17T18:00:00Z", "2026-02-17T20:00:00Z", 120.0, true);
+
+        model.setMockTime("2026-02-17T21:00:00Z");
         assertEquals(23, model.studyHrsRemaining(), "After Tuesday: 23 hours");
 
-        // Step 7: Thursday - Homework 5 (3 hrs) + Lab 3 (3 hrs)
-        logTimeEntry(hw5Id, "2026-02-20T09:00:00Z", "2026-02-20T12:00:00Z", 180.0, true);
-        logTimeEntry(lab3Id, "2026-02-20T14:00:00Z", "2026-02-20T17:00:00Z", 180.0, true);
+        // Step 7: Thursday 2/19 - Homework 5 (3 hrs) + Lab 3 (3 hrs)
+        model.setMockTime("2026-02-19T17:00:00Z");
+        logTimeEntry(hw5Id, "2026-02-19T17:00:00Z", "2026-02-19T20:00:00Z", 180.0, true);
+
+        model.setMockTime("2026-02-19T22:00:00Z");
+        logTimeEntry(lab3Id, "2026-02-19T22:00:00Z", "2026-02-20T01:00:00Z", 180.0, true);
+
+        model.setMockTime("2026-02-20T02:00:00Z");
         assertEquals(17, model.studyHrsRemaining(), "After Thursday: 17 hours");
 
-        // Step 10: Saturday - Project MS1 (8 hrs)
-        logTimeEntry(projectMs1Id, "2026-02-22T10:00:00Z", "2026-02-22T14:00:00Z", 240.0, false);
-        logTimeEntry(projectMs1Id, "2026-02-22T15:00:00Z", "2026-02-22T19:00:00Z", 240.0, true);
+        // Step 10: Saturday 2/21 - Project MS1 (8 hrs)
+        model.setMockTime("2026-02-21T18:00:00Z");
+        logTimeEntry(projectMs1Id, "2026-02-21T18:00:00Z", "2026-02-21T22:00:00Z", 240.0, false);
+
+        model.setMockTime("2026-02-21T23:00:00Z");
+        logTimeEntry(projectMs1Id, "2026-02-21T23:00:00Z", "2026-02-22T03:00:00Z", 240.0, true);
+
+        model.setMockTime("2026-02-22T04:00:00Z");
         assertEquals(9, model.studyHrsRemaining(), "After Saturday: 9 hours");
 
-        // Step 10: Sunday - Research Proposal (3 hrs)
-        logTimeEntry(researchProposalId, "2026-02-23T13:00:00Z", "2026-02-23T16:00:00Z", 180.0, false);
+        // Step 10: Sunday 2/22 - Research Proposal (3 hrs)
+        model.setMockTime("2026-02-22T21:00:00Z");
+        logTimeEntry(researchProposalId, "2026-02-22T21:00:00Z", "2026-02-23T00:00:00Z", 180.0, false);
+
+        model.setMockTime("2026-02-23T01:00:00Z");
         assertEquals(6, model.studyHrsRemaining(), "After Sunday: 6 hours");
 
         // Verify outcomes
@@ -334,11 +372,11 @@ public class SarahScenarioE2ETest {
         cogs108Id = cogs108.getId();
 
         // Create assignments
-        Assignment lab3 = createAssignment("Lab 3", cse110, "2026-02-17T00:00:00", "2026-02-21T23:59:00", 4);
-        Assignment projectMs1 = createAssignment("Project Milestone 1", cse110, "2026-02-17T00:00:00", "2026-02-23T23:59:00", 8);
-        Assignment hw5 = createAssignment("Homework 5", math180, "2026-02-17T00:00:00", "2026-02-20T23:59:00", 3);
-        Assignment readingQuiz = createAssignment("Reading Quiz", cogs108, "2026-02-17T00:00:00", "2026-02-18T23:59:00", 2);
-        Assignment researchProposal = createAssignment("Research Proposal", cogs108, "2026-02-17T00:00:00", "2026-02-24T23:59:00", 6);
+        Assignment lab3 = createAssignment("Lab 3", cse110, "2026-02-16T00:00:00Z", "2026-02-21T07:59:00Z", 4);
+        Assignment projectMs1 = createAssignment("Project Milestone 1", cse110, "2026-02-16T00:00:00Z", "2026-02-24T07:59:00Z", 8);
+        Assignment hw5 = createAssignment("Homework 5", math180, "2026-02-16T00:00:00Z", "2026-02-20T07:59:00Z", 3);
+        Assignment readingQuiz = createAssignment("Reading Quiz", cogs108, "2026-02-16T00:00:00Z", "2026-02-18T07:59:00Z", 2);
+        Assignment researchProposal = createAssignment("Research Proposal", cogs108, "2026-02-16T00:00:00Z", "2026-02-25T07:59:00Z", 6);
 
         model.addAssignment(lab3, null, cse110.getId());
         model.addAssignment(projectMs1, null, cse110.getId());

@@ -164,9 +164,16 @@ public class Model {
 
         // Calculate start of current week (Monday at 00:00 PST)
         ZoneId pstZone = ZoneId.of("America/Los_Angeles");
-        LocalDateTime now = LocalDateTime.now(pstZone);
-        LocalDateTime startOfWeek = now.with(java.time.temporal.TemporalAdjusters.previousOrSame(java.time.DayOfWeek.MONDAY))
-                                       .with(LocalTime.MIN);
+        // Use mock time if set, otherwise use current time
+        Instant currentTime = parseDate(getTime());
+        LocalDateTime now = LocalDateTime.ofInstant(currentTime, pstZone);
+
+        // Calculate Monday of the current week
+        // If today is Sunday, go back to previous Monday (6 days ago)
+        // Otherwise, go back to the most recent Monday
+        int dayOfWeek = now.getDayOfWeek().getValue(); // Monday=1, Sunday=7
+        int daysToSubtract = (dayOfWeek == 7) ? 6 : (dayOfWeek - 1);
+        LocalDateTime startOfWeek = now.minusDays(daysToSubtract).with(LocalTime.MIN);
         Instant weekStart = startOfWeek.atZone(pstZone).toInstant();
 
         // Sum hours logged this week
