@@ -1,16 +1,16 @@
 package edu.ucsd.studentclock.model;
 
-import edu.ucsd.studentclock.repository.Repository;
+import java.time.Instant;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.time.ZoneId;
 import java.time.ZoneOffset;
-import java.time.format.DateTimeParseException;
+import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
-import java.time.Instant;
-import java.time.temporal.ChronoUnit;
+
+import edu.ucsd.studentclock.repository.Repository;
 
 public class Model {
     private Repository repo;
@@ -231,10 +231,10 @@ public class Model {
     }
 
     private String getTime() {
-        return (mockTime == null) ? (Instant.now().toString()) : mockTime;
+        return (mockTime == null) ? (LocalDateTime.now().toInstant(ZoneOffset.UTC).toString()) : mockTime;
     }   
 
-    public double getPriority(Assignment assignment){
+    public double getPriority(Assignment assignment) {
         String currDate = getTime();
 
         if (subtractDate(assignment.getStartDate(), currDate) < 0) {
@@ -251,7 +251,31 @@ public class Model {
             }
 
             double daysElapsed = subtractDate(assignment.getStartDate(), currDate) + 1;
-            double expectedHrsCompleted = (double) assignment.getEstimatedHours() * daysElapsed / daysToComplete;
+            int weeklyHours = getWeeklyHours();
+            double totalDailyHrsNeeded = getTotalDailyHrsNeeded();
+            double expectedHrsCompleted;
+
+            if (weeklyHours > 0 && totalDailyHrsNeeded > 0) {
+                double assignmentWeight = (double) assignment.getEstimatedHours() / (totalDailyHrsNeeded * daysToComplete);
+                System.out.println("Assignment weight: " + assignmentWeight);
+                double dailyHrs = weeklyHours / 7.0;
+                System.out.println("Daily hours (old): " + dailyHrs);
+                if (dailyHrs < totalDailyHrsNeeded) {
+                    dailyHrs = totalDailyHrsNeeded;
+                }
+
+                System.out.println("Daily hours (new): " + dailyHrs);
+                double assignmentDailyExpectedHrs = assignmentWeight * dailyHrs;
+                System.out.println("Hours that need to be completed daily for this assignment: " + assignmentDailyExpectedHrs);
+                expectedHrsCompleted = assignmentDailyExpectedHrs * daysElapsed;
+            } else {
+                expectedHrsCompleted = (double) assignment.getEstimatedHours() * daysElapsed / daysToComplete;
+            }
+
+            if (expectedHrsCompleted > assignment.getEstimatedHours()) {
+                expectedHrsCompleted = assignment.getEstimatedHours();
+            }
+            
             double hrsStudied = (double) assignment.getTotalMinutesWorked() / 60;
 
             return expectedHrsCompleted - hrsStudied;
