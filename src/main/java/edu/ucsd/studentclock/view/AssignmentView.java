@@ -39,7 +39,6 @@ public class AssignmentView extends HBox {
     private double status;
 
     public AssignmentView(Assignment assignment, String title, String dueDate, int hoursEstimated, double status) {
-
         this.assignment = assignment;
         this.dueDate = dueDate;
         this.hoursEstimated = hoursEstimated;

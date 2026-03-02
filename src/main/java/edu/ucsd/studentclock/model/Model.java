@@ -299,7 +299,8 @@ public class Model {
         double max = 100.0;
 
         if (daysToComplete == 0) {
-            return max;
+            return 100.0;
+            // return Double.POSITIVE_INFINITY;
         }
 
         Double priorityValue = getPriority(assignment);
@@ -547,14 +548,18 @@ public class Model {
                     }
                 }
                 // Add point for current day
-                if (LocalDateTime.now().isAfter(curEnd)) {
-                    LocalDateTime nowFloor = LocalDateTime.now().with(LocalTime.MIN);
+                String curTime = getTime();
+                LocalDateTime curDateTime = LocalDateTime.ofInstant(parseDate(curTime), ZoneId.of("Z"));
+                if (curDateTime.isAfter(curEnd)) {
+                    LocalDateTime nowFloor = curDateTime.with(LocalTime.MIN);
                     points.add(new ChartPoint(nowFloor, hrsCnt, 0, false));
                 }
             }
             else {
                 // Add point for current day
-                points.add(new ChartPoint(LocalDateTime.now().with(LocalTime.MIN), hrsCnt, 0, false));
+                String curTime = getTime();
+                LocalDateTime curDateTime = LocalDateTime.ofInstant(parseDate(curTime), ZoneId.of("Z"));
+                points.add(new ChartPoint(curDateTime.with(LocalTime.MIN), hrsCnt, 0, false));
             }
 
             return points;
