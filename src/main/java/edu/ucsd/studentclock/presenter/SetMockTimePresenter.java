@@ -6,6 +6,7 @@ import java.util.List;
 import edu.ucsd.studentclock.model.*;
 import edu.ucsd.studentclock.presenter.ObserverSubjectInterfaces.Observer;
 import edu.ucsd.studentclock.presenter.ObserverSubjectInterfaces.Subject;
+import edu.ucsd.studentclock.util.TimeFormatter;
 import edu.ucsd.studentclock.view.SetMockTimeView;
 
 public class SetMockTimePresenter extends AbstractPresenter<SetMockTimeView> implements Subject {
@@ -21,6 +22,7 @@ public class SetMockTimePresenter extends AbstractPresenter<SetMockTimeView> imp
 
         view.getSetMockTimeBtn().setOnAction(e -> {
             String mockTimeStr = view.constructTimestamp();
+            mockTimeStr = TimeFormatter.formatTimeFullToUTC(mockTimeStr);
             model.setMockTime(mockTimeStr);
             System.out.println("Setting mock time");
             notifyObservers();

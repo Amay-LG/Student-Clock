@@ -5,6 +5,7 @@ import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.time.ZoneId;
 import java.time.ZoneOffset;
+import java.time.ZonedDateTime;
 import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -238,39 +239,11 @@ public class Model {
     }
 
     public String getTime() {
-        return (mockTime == null) ? (LocalDateTime.now().toInstant(ZoneOffset.UTC).toString()) : mockTime;
-    }   
+        return (mockTime == null) ? (Instant.now().toString()) : mockTime;           
+    }                                                                                                          
 
     public boolean isUsingMockTime() {
         return mockTime != null;
-    }
-
-    public static String formatTime(String isoInstant) {
-        try {
-            Instant instant = Instant.parse(isoInstant);
-            LocalDateTime dt = LocalDateTime.ofInstant(instant, ZoneId.systemDefault());
-            java.time.format.DateTimeFormatter fmt = java.time.format.DateTimeFormatter.ofPattern("MMMM d, yyyy HH:mm");
-            return dt.format(fmt);
-        } catch (Exception e) {
-            // in case someone passes an unexpected string
-            return isoInstant;
-        }
-    }
-
-    public static String formatTime(String isoInstant, boolean isMock) {
-        try {
-            Instant instant = Instant.parse(isoInstant);
-            LocalDateTime dt;
-            if (isMock) {
-                dt = LocalDateTime.ofInstant(instant, ZoneId.systemDefault());
-            } else {
-                dt = LocalDateTime.ofInstant(instant, ZoneOffset.UTC);
-            }
-            java.time.format.DateTimeFormatter fmt = java.time.format.DateTimeFormatter.ofPattern("MMMM d, yyyy HH:mm");
-            return dt.format(fmt);
-        } catch (Exception e) {
-            return isoInstant;
-        }
     }
 
     public double getPriority(Assignment assignment) {
@@ -324,16 +297,19 @@ public class Model {
     public double getPriorityPercent(Assignment assignment) {
         long daysToComplete = subtractDate(assignment.getStartDate(), assignment.getEndDate());
 
+        double min = 0.0;
+        double max = 100.0;
+
         if (daysToComplete == 0) {
-            return Double.POSITIVE_INFINITY;
+            return max;
         }
 
         Double priorityValue = getPriority(assignment);
 
         if (priorityValue.equals(Double.NEGATIVE_INFINITY)) {
-            return 0.0;
+            return min;
         } else if (priorityValue.equals(Double.POSITIVE_INFINITY)) {
-            return 100.0;
+            return max;
         }
 
         String currDate = getTime();

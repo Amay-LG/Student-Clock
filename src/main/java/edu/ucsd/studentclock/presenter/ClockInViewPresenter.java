@@ -22,7 +22,7 @@ public class ClockInViewPresenter extends AbstractPresenter<ClockInView> {
 
         this.view.getStartClockBtn().setOnAction(e -> {
             view.startTimer();
-            startTime = LocalDateTime.now().atZone(ZoneId.systemDefault()).toInstant().toString();
+            startTime = model.getTime();
                 
             if (onStart != null)
                 onStart.run();
@@ -48,7 +48,7 @@ public class ClockInViewPresenter extends AbstractPresenter<ClockInView> {
 
         this.view.getStopClockBtn().setOnAction(e -> {
             view.stopTimer();
-            endTime = LocalDateTime.now().atZone(ZoneId.systemDefault()).toInstant().toString();
+            endTime = model.getTime();
 
             // Only create time entry if start was clicked
             if (startTime != null) {
