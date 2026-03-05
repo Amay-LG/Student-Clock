@@ -42,8 +42,13 @@ public class PriorityPresenter extends AbstractPresenter<PriorityView> implement
         settingsPresenter.setOnSave(() -> {
             settingsView.disableText();
             String studyHours = settingsView.getStudyHours();
-            int hrs = Integer.parseInt(studyHours);
-            System.out.println("Setting hours to: " + hrs);
+            int hrs;
+            try {
+                hrs = Integer.parseInt(studyHours);
+            } catch (NumberFormatException e) {
+                System.out.println("ERROR: Invalid input: '" + studyHours + "' is not a valid number.");
+                hrs = 0; // Could be anything, just need something to not crash.
+            }
             model.setWeeklyHours(hrs); 
             updateStudyHrs();
         });
