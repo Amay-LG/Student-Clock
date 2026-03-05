@@ -51,7 +51,7 @@ public class SetMockTimePresenter extends AbstractPresenter<SetMockTimeView> imp
     public void notifyObservers() {
         for (Observer o : observers) {
             System.out.println("DEBUG: Mock time presenter notifying observers");
-            o.update2();
+            o.update();
         }
     }
     

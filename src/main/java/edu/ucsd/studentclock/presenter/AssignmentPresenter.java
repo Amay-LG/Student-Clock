@@ -14,7 +14,7 @@ import javafx.stage.Modality;
 import javafx.stage.Stage;
 
 
-public class AssignmentPresenter extends AbstractPresenter<AssignmentView> implements Subject, Observer{
+public class AssignmentPresenter extends AbstractPresenter<AssignmentView> implements Subject{
     
     private Runnable onClockInBtn;
     private Runnable onAddTimeBtn;
@@ -75,6 +75,7 @@ public class AssignmentPresenter extends AbstractPresenter<AssignmentView> imple
 
         addTimeEntryPresenter.setOnSave(() -> {
             refreshPriority();
+            notifyObservers();
         });
 
         popUpAddTime.initOwner(view.getScene().getWindow());
@@ -89,19 +90,6 @@ public class AssignmentPresenter extends AbstractPresenter<AssignmentView> imple
 
 
         //updateView();
-    }
-
-
-    @Override
-    public void update() {
-        refreshPriority();
-        // notifyObservers();
-    }
-
-    @Override
-    public void update2() {
-        // TODO Auto-generated method stub
-        throw new UnsupportedOperationException("Unimplemented method 'update2'");
     }
 
     @Override
@@ -136,10 +124,9 @@ public class AssignmentPresenter extends AbstractPresenter<AssignmentView> imple
         throw new UnsupportedOperationException("Unimplemented method 'updateView'");
     }
 
-    private void refreshPriority() {
+    public void refreshPriority() { //Changed to public so it can be called in PriorityPresenter
         double priorityPercent = model.getPriorityPercent(assignment);
         view.updateStatus(priorityPercent);
-        // notifyObservers();
     }
 
     public void setOnClockIn(Runnable action) {
