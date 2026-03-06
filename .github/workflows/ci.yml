@@ -1,6 +1,6 @@
 name: Java CI (Maven)
 
-on: 
+on:
   push:
     branches: [ main ]
   pull_request:
@@ -13,7 +13,7 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
-
+    timeout-minutes: 5
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
