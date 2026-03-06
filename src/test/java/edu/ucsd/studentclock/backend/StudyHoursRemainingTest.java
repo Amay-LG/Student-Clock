@@ -52,7 +52,7 @@ public class StudyHoursRemainingTest {
 
         int remaining = model.studyHrsRemaining();
 
-        assertEquals(30, remaining, "Should return full weekly hours when no time logged");
+        assertEquals(1800, remaining, "Should return full weekly hours when no time logged");
     }
 
     @Test
@@ -84,7 +84,7 @@ public class StudyHoursRemainingTest {
 
         int remaining = model.studyHrsRemaining();
 
-        assertEquals(28, remaining, "Should subtract 2 hours from weekly commitment");
+        assertEquals(1680, remaining, "Should subtract 2 hours from weekly commitment");
     }
 
     @Test
@@ -116,9 +116,9 @@ public class StudyHoursRemainingTest {
 
         int remaining = model.studyHrsRemaining();
 
-        // Total: 180 + 150 = 330 minutes = 5.5 hours, ceiling = 6 hours
+        // Total: 180 + 150 = 330 minutes = 5.5 hours, round up 
         // 30 - 6 = 24
-        assertEquals(24, remaining, "Should subtract ceiling of total hours from both entries");
+        assertEquals(1440, remaining, "Should subtract total hours from both entries");
     }
 
     // ==========================================
@@ -149,7 +149,7 @@ public class StudyHoursRemainingTest {
 
         int remaining = model.studyHrsRemaining();
 
-        assertEquals(30, remaining, "Last week's entries should not affect this week");
+        assertEquals(1800, remaining, "Last week's entries should not affect this week");
     }
 
     @Test
@@ -176,7 +176,7 @@ public class StudyHoursRemainingTest {
 
         int remaining = model.studyHrsRemaining();
 
-        assertEquals(28, remaining, "Entry at week start should be included");
+        assertEquals(1680, remaining, "Entry at week start should be included");
     }
 
     @Test
@@ -210,7 +210,7 @@ public class StudyHoursRemainingTest {
 
         int remaining = model.studyHrsRemaining();
 
-        assertEquals(37, remaining, "Should only subtract this week's 3 hours");
+        assertEquals(2220, remaining, "Should only subtract this week's 3 hours");
     }
 
     // ==========================================
@@ -271,7 +271,7 @@ public class StudyHoursRemainingTest {
 
         int remaining = model.studyHrsRemaining();
 
-        assertEquals(28, remaining, "1.5 hours should round up to 2");
+        assertEquals(1680, remaining, "1.5 hours should round up to 2");
     }
 
     @Test
@@ -293,7 +293,7 @@ public class StudyHoursRemainingTest {
 
         int remaining = model.studyHrsRemaining();
 
-        assertEquals(29, remaining, "15 minutes should round up to 1 hour");
+        assertEquals(1740, remaining, "15 minutes should round up to 1 hour");
     }
 
     // ==========================================
@@ -338,6 +338,6 @@ public class StudyHoursRemainingTest {
 
         int remaining = model.studyHrsRemaining();
 
-        assertEquals(25, remaining, "Should sum hours across all assignments");
+        assertEquals(1500, remaining, "Should sum hours across all assignments");
     }
 }

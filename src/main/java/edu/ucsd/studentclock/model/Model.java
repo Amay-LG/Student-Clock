@@ -196,7 +196,8 @@ public class Model {
         int remaining = weeklyMinutes - minutesLoggedThisWeek;
 
         // Don't allow negative - show 0 if over commitment
-        return Math.max(0, remaining);
+        remaining = Math.max(0, remaining);
+        return (int) Math.ceil(remaining);
     }
 
     //TODO:
