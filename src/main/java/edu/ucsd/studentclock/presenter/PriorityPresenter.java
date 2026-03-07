@@ -77,17 +77,8 @@ public class PriorityPresenter extends AbstractPresenter<PriorityView> implement
         updateTimeLabel();
     }
 
-    public void update2() {
-        updateTimeLabel();
-        updateAssignments();
-        for (AssignmentPresenter av : assignmentPresenters) {
-            av.update();
-        }
-    }
-
     @Override
     public void update() {
-        System.out.println("DEBUG: Updating priority presenter------");
         updateView();
     }
 
