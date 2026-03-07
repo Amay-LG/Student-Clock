@@ -9,13 +9,15 @@ import edu.ucsd.studentclock.view.AddTimeEntryView;
 import edu.ucsd.studentclock.view.AssignmentView;
 import edu.ucsd.studentclock.view.ClockInView;
 import edu.ucsd.studentclock.presenter.ObserverSubjectInterfaces.*;
-import javafx.scene.Scene;
 import javafx.stage.Modality;
 import javafx.stage.Stage;
 
 
-public class AssignmentPresenter extends AbstractPresenter<AssignmentView> implements Subject{
-    
+public class AssignmentPresenter implements Subject {
+
+    protected Model model;
+    protected AssignmentView view;
+
     private Runnable onClockInBtn;
     private Runnable onAddTimeBtn;
     private Assignment assignment;
@@ -27,22 +29,21 @@ public class AssignmentPresenter extends AbstractPresenter<AssignmentView> imple
 
 
     public AssignmentPresenter(Model model, AssignmentView view, Assignment assignment) {
-        super(model, view);
+        this.model = model;
+        this.view = view;
         this.assignment = assignment;
 
         this.view.setCheckedStatus(assignment.isDone());
-        
+
         this.view.getStatusBox().setOnMouseClicked(e -> {
             boolean newCheckedStatus = !this.view.isChecked();
             this.view.setCheckedStatus(newCheckedStatus);
             model.setAssignmentDoneStatus(this.assignment, newCheckedStatus);
         });
-        
+
         Stage popUpClock = new Stage();
         this.clockInView = new ClockInView(popUpClock);
         this.clockInView.setAssignment(view.getAssignment());
-
-
 
         clockInViewPresenter = new ClockInViewPresenter(model, this.clockInView);
 
@@ -51,14 +52,15 @@ public class AssignmentPresenter extends AbstractPresenter<AssignmentView> imple
             System.out.println("Timer stopped, entry saved");
         });
 
-
-        popUpClock.setScene(clockInViewPresenter.getView()); 
+        popUpClock.setScene(clockInViewPresenter.getView());
         popUpClock.setTitle("Clock In");
-        popUpClock.initOwner(view.getScene().getWindow());
         popUpClock.initModality(Modality.APPLICATION_MODAL);
 
-            
+
         this.view.getClockInButton().setOnAction(e -> {
+            if (popUpClock.getOwner() == null) {
+                popUpClock.initOwner(view.getScene().getWindow());
+            }
 
             clockInView.setTitle(view.getAssignment().getName());
 
@@ -78,18 +80,17 @@ public class AssignmentPresenter extends AbstractPresenter<AssignmentView> imple
             notifyObservers();
         });
 
-        popUpAddTime.initOwner(view.getScene().getWindow());
         popUpAddTime.initModality(Modality.APPLICATION_MODAL);
 
         this.view.getAddTimeButton().setOnAction(e -> {
+            if (popUpAddTime.getOwner() == null) {
+                popUpAddTime.initOwner(view.getScene().getWindow());
+            }
             addTimeEntryView.show();
 
             if (onAddTimeBtn != null)
                 onAddTimeBtn.run();
         });
-
-
-        //updateView();
     }
 
     @Override
@@ -109,20 +110,15 @@ public class AssignmentPresenter extends AbstractPresenter<AssignmentView> imple
         }
     }
 
-    @Override
-    public String getViewTitle() {
-        return "Assignment";
-    }
-
     public ClockInView getClockInView() {
         return this.clockInView;
     }
 
     //we will add the implementation for this later
-    @Override
-    public void updateView() {
-        throw new UnsupportedOperationException("Unimplemented method 'updateView'");
-    }
+    // @Override
+    // public void updateView() {
+    //     throw new UnsupportedOperationException("Unimplemented method 'updateView'");
+    // }
 
     public void refreshPriority() { //Changed to public so it can be called in PriorityPresenter
         double priorityPercent = model.getPriorityPercent(assignment);
