@@ -13,7 +13,7 @@ import javafx.stage.Modality;
 import javafx.stage.Stage;
 
 
-public class AssignmentPresenter implements Subject, Observer {
+public class AssignmentPresenter implements Subject {
 
     protected Model model;
     protected AssignmentView view;
@@ -77,6 +77,7 @@ public class AssignmentPresenter implements Subject, Observer {
 
         addTimeEntryPresenter.setOnSave(() -> {
             refreshPriority();
+            notifyObservers();
         });
 
         popUpAddTime.initModality(Modality.APPLICATION_MODAL);
@@ -90,12 +91,6 @@ public class AssignmentPresenter implements Subject, Observer {
             if (onAddTimeBtn != null)
                 onAddTimeBtn.run();
         });
-    }
-
-
-    @Override
-    public void update() {
-        refreshPriority();
     }
 
     @Override
@@ -119,7 +114,13 @@ public class AssignmentPresenter implements Subject, Observer {
         return this.clockInView;
     }
 
-    private void refreshPriority() {
+    //we will add the implementation for this later
+    // @Override
+    // public void updateView() {
+    //     throw new UnsupportedOperationException("Unimplemented method 'updateView'");
+    // }
+
+    public void refreshPriority() { //Changed to public so it can be called in PriorityPresenter
         double priorityPercent = model.getPriorityPercent(assignment);
         view.updateStatus(priorityPercent);
     }

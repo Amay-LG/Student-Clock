@@ -35,13 +35,21 @@ public class PriorityPresenter extends AbstractPresenter<PriorityView> implement
         // This is a duplicate SettingsView - should only have one (future me problem)
         Stage popupSettings = new Stage();
         // Violating srp, probably will refactor later
+        
         settingsView = new SettingsView(popupSettings);
         settingsPresenter = new SettingsPresenter(model, settingsView);
+        settingsPresenter.addObserver(this);
+
         settingsPresenter.setOnSave(() -> {
             settingsView.disableText();
             String studyHours = settingsView.getStudyHours();
-            int hrs = Integer.parseInt(studyHours);
-            System.out.println("Setting hours to: " + hrs);
+            int hrs;
+            try {
+                hrs = Integer.parseInt(studyHours);
+            } catch (NumberFormatException e) {
+                System.out.println("ERROR: Invalid input: '" + studyHours + "' is not a valid number.");
+                hrs = 0; // Could be anything, just need something to not crash.
+            }
             model.setWeeklyHours(hrs); 
             updateStudyHrs();
         });
@@ -77,8 +85,16 @@ public class PriorityPresenter extends AbstractPresenter<PriorityView> implement
         updateTimeLabel();
     }
 
+    // public void update2() {
+        
+    // }
+
     @Override
     public void update() {
+        System.out.println("DEBUG: Updating priority presenter------");
+        // for (AssignmentPresenter av : assignmentPresenters) {
+        //     av.refreshPriority();
+        // }
         updateView();
     }
 
@@ -155,6 +171,7 @@ public class PriorityPresenter extends AbstractPresenter<PriorityView> implement
             assignmentPresenters.add(ap);
 
             // Add to view
+            System.out.println("DEBUG: Adding assignment to view: " + a.getName() + " with priority percent: " + priorityPercent);
             view.addAssignmentView(assignView);
         }
     }
