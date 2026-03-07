@@ -11,6 +11,7 @@ import org.junit.jupiter.api.DisplayName;
 import static org.junit.jupiter.api.Assertions.*;
 
 import java.sql.Time;
+import java.time.Clock;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -667,7 +668,10 @@ public class ModelBurnDownTest {
         course = new Course("cse110");
         model.addCourse(course);
 
-        model.setMockTime("2026-02-25T09:00:00");
+        String mockTimeStr = "2026-02-25T09:00:00Z";
+        ZoneId pst = ZoneId.of("America/Los_Angeles");
+        LocalDateTime localDt = LocalDateTime.parse(mockTimeStr.substring(0, mockTimeStr.length() - 1));
+        model.setClock(Clock.fixed(localDt.atZone(pst).toInstant(), pst));
 
         assignment = new Assignment(
             "HW", 0,
@@ -702,7 +706,12 @@ public class ModelBurnDownTest {
         course = new Course("cse110");
         model.addCourse(course);
 
-        model.setMockTime("2026-02-25T09:00:00");
+        String mockTimeStr = "2026-02-25T09:00:00Z";
+        ZoneId pst = ZoneId.of("America/Los_Angeles");
+        LocalDateTime localDt = LocalDateTime.parse(mockTimeStr.substring(0, mockTimeStr.length() - 1));
+        model.setClock(Clock.fixed(localDt.atZone(pst).toInstant(), pst));
+
+        // model.setMockTime("2026-02-25T09:00:00");
 
         assignment = new Assignment(
             "HW", 0,
