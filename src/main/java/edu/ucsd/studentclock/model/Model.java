@@ -1,10 +1,12 @@
 package edu.ucsd.studentclock.model;
 
+import java.time.Clock;
 import java.time.Instant;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.time.ZoneId;
 import java.time.ZoneOffset;
+import java.time.ZonedDateTime;
 import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -14,7 +16,7 @@ import edu.ucsd.studentclock.repository.Repository;
 
 public class Model {
     private Repository repo;
-    private String mockTime = null;
+    private Clock clock = Clock.systemDefaultZone();
     
     public Model(Repository repo) {
         this.repo = repo;
@@ -89,13 +91,8 @@ public class Model {
         repo.deleteSeries(series.getId());
     }
 
-    public void setMockTime(String mockTime){
-        this.mockTime = mockTime;
-    }
 
-    public void setCurrTime(){
-        mockTime = null;
-    }
+
 
     public void addAssignment(Assignment assignment, Series series, Course course) {
         Integer seriesID = null;
@@ -237,41 +234,15 @@ public class Model {
         return ChronoUnit.DAYS.between(start, end);
     }
 
+    public void setClock(Clock clock) {
+      this.clock = clock;
+    }
+                                                                                                        
     public String getTime() {
-        return (mockTime == null) ? (LocalDateTime.now().toInstant(ZoneOffset.UTC).toString()) : mockTime;
-    }   
-
-    public boolean isUsingMockTime() {
-        return mockTime != null;
+        return Instant.now(clock).toString();
     }
 
-    public static String formatTime(String isoInstant) {
-        try {
-            Instant instant = Instant.parse(isoInstant);
-            LocalDateTime dt = LocalDateTime.ofInstant(instant, ZoneId.systemDefault());
-            java.time.format.DateTimeFormatter fmt = java.time.format.DateTimeFormatter.ofPattern("MMMM d, yyyy HH:mm");
-            return dt.format(fmt);
-        } catch (Exception e) {
-            // in case someone passes an unexpected string
-            return isoInstant;
-        }
-    }
 
-    public static String formatTime(String isoInstant, boolean isMock) {
-        try {
-            Instant instant = Instant.parse(isoInstant);
-            LocalDateTime dt;
-            if (isMock) {
-                dt = LocalDateTime.ofInstant(instant, ZoneId.systemDefault());
-            } else {
-                dt = LocalDateTime.ofInstant(instant, ZoneOffset.UTC);
-            }
-            java.time.format.DateTimeFormatter fmt = java.time.format.DateTimeFormatter.ofPattern("MMMM d, yyyy HH:mm");
-            return dt.format(fmt);
-        } catch (Exception e) {
-            return isoInstant;
-        }
-    }
 
     public double getPriority(Assignment assignment) {
         String currDate = getTime();
@@ -324,16 +295,19 @@ public class Model {
     public double getPriorityPercent(Assignment assignment) {
         long daysToComplete = subtractDate(assignment.getStartDate(), assignment.getEndDate());
 
+        double min = 0.0;
+        double max = 100.0;
+
         if (daysToComplete == 0) {
-            return Double.POSITIVE_INFINITY;
+            return max;
         }
 
         Double priorityValue = getPriority(assignment);
 
         if (priorityValue.equals(Double.NEGATIVE_INFINITY)) {
-            return 0.0;
+            return min;
         } else if (priorityValue.equals(Double.POSITIVE_INFINITY)) {
-            return 100.0;
+            return max;
         }
 
         String currDate = getTime();

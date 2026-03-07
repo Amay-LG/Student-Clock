@@ -6,6 +6,7 @@ import edu.ucsd.studentclock.view.PriorityView;
 import edu.ucsd.studentclock.view.SettingsView;
 import edu.ucsd.studentclock.view.SetMockTimeView;
 import edu.ucsd.studentclock.presenter.ObserverSubjectInterfaces.*;
+import edu.ucsd.studentclock.util.TimeFormatter;
 import javafx.stage.Stage;
 import java.util.List;
 import java.util.Set;
@@ -76,15 +77,8 @@ public class PriorityPresenter extends AbstractPresenter<PriorityView> implement
         updateTimeLabel();
     }
 
-    public void update2() {
-        for (AssignmentPresenter av : assignmentPresenters) {
-            av.update();
-        }
-    }
-
     @Override
     public void update() {
-        System.out.println("DEBUG: Updating priority presenter------");
         updateView();
     }
 
@@ -174,19 +168,8 @@ public class PriorityPresenter extends AbstractPresenter<PriorityView> implement
      */
     private void updateTimeLabel() {
         String raw = model.getTime();
-        String formatted = Model.formatTime(raw, model.isUsingMockTime());
+        String formatted = TimeFormatter.formatTimeFullToPst(raw);
         view.setTimeLabel(formatted);
-        // If mock time is active, the label should be static; stop the timeline.
-        if (model.isUsingMockTime()) {
-            if (clock != null && clock.getStatus() == javafx.animation.Animation.Status.RUNNING) {
-                clock.stop();
-            }
-        } else {
-            // Ensure the live clock is running when not using mock time.
-            if (clock != null && clock.getStatus() != javafx.animation.Animation.Status.RUNNING) {
-                clock.play();
-            }
-        }
     }
 
     @Override
