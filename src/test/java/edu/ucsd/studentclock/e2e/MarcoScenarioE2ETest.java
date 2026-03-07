@@ -8,7 +8,10 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Disabled;
 
+import java.time.Clock;
+import java.time.Instant;
 import java.time.LocalDateTime;
+import java.time.ZoneOffset;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
 
@@ -58,7 +61,7 @@ public class MarcoScenarioE2ETest {
         model.clearData();
 
         // Set mock time to Monday, February 16, 2026, 8:00 AM PST = 16:00 UTC
-        model.setMockTime("2026-02-16T16:00:00Z");
+        model.setClock(Clock.fixed(Instant.parse("2026-02-16T16:00:00Z"), ZoneOffset.UTC));
     }
 
     @Test
@@ -159,7 +162,7 @@ public class MarcoScenarioE2ETest {
         repo.setWeeklyHours(20);
 
         // Advance to Thursday 2/19 2:00 PM PST = 22:00 UTC
-        model.setMockTime("2026-02-19T22:00:00Z");
+        model.setClock(Clock.fixed(Instant.parse("2026-02-19T22:00:00Z"), ZoneOffset.UTC));
 
         // Marco works 3 hours on Lab 2
         Assignment lab2 = findAssignmentById(lab2Id);
@@ -187,12 +190,12 @@ public class MarcoScenarioE2ETest {
         Assignment hw1 = findAssignmentById(hw1Id);
 
         // Advance to Friday 2/20 10:00 AM PST = 18:00 UTC
-        model.setMockTime("2026-02-20T18:00:00Z");
+        model.setClock(Clock.fixed(Instant.parse("2026-02-20T18:00:00Z"), ZoneOffset.UTC));
         // Log 2 hours on Friday (before deadline)
         logTimeEntry(hw1Id, "2026-02-20T18:00:00Z", "2026-02-20T20:00:00Z", 120.0, false); // Fri 10AM-12PM PST
 
         // Advance to Saturday 2/21 1:00 PM PST = 21:00 UTC (AFTER Friday deadline)
-        model.setMockTime("2026-02-21T21:00:00Z");
+        model.setClock(Clock.fixed(Instant.parse("2026-02-21T21:00:00Z"), ZoneOffset.UTC));
         // Log 2 more hours on Saturday (AFTER deadline, but within late window)
         logTimeEntry(hw1Id, "2026-02-21T21:00:00Z", "2026-02-21T23:00:00Z", 120.0, true); // Sat 1PM-3PM PST
 
@@ -247,13 +250,13 @@ public class MarcoScenarioE2ETest {
         repo.setWeeklyHours(20);
 
         // Log work in stages (simulating Marco's procrastination then catch-up)
-        model.setMockTime("2026-02-19T22:00:00Z"); // Thu 2PM PST
+        model.setClock(Clock.fixed(Instant.parse("2026-02-19T22:00:00Z"), ZoneOffset.UTC)); // Thu 2PM PST
         logTimeEntry(lab2Id, "2026-02-19T22:00:00Z", "2026-02-20T01:00:00Z", 180.0, true); // Thu 2PM-5PM PST  // 3 hrs
 
-        model.setMockTime("2026-02-20T18:00:00Z"); // Fri 10AM PST
+        model.setClock(Clock.fixed(Instant.parse("2026-02-20T18:00:00Z"), ZoneOffset.UTC)); // Fri 10AM PST
         logTimeEntry(hw1Id, "2026-02-20T18:00:00Z", "2026-02-20T20:00:00Z", 120.0, false); // Fri 10AM-12PM PST   // 2 hrs
 
-        model.setMockTime("2026-02-21T21:00:00Z"); // Sat 1PM PST
+        model.setClock(Clock.fixed(Instant.parse("2026-02-21T21:00:00Z"), ZoneOffset.UTC)); // Sat 1PM PST
         logTimeEntry(hw1Id, "2026-02-21T21:00:00Z", "2026-02-21T23:00:00Z", 120.0, true); // Sat 1PM-3PM PST    // 2 hrs
 
         // Get chart data (Story 11)

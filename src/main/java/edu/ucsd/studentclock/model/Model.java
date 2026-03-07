@@ -1,5 +1,6 @@
 package edu.ucsd.studentclock.model;
 
+import java.time.Clock;
 import java.time.Instant;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
@@ -15,7 +16,7 @@ import edu.ucsd.studentclock.repository.Repository;
 
 public class Model {
     private Repository repo;
-    private String mockTime = null;
+    private Clock clock = Clock.systemDefaultZone();
     
     public Model(Repository repo) {
         this.repo = repo;
@@ -90,13 +91,8 @@ public class Model {
         repo.deleteSeries(series.getId());
     }
 
-    public void setMockTime(String mockTime){
-        this.mockTime = mockTime;
-    }
 
-    public void setCurrTime(){
-        mockTime = null;
-    }
+
 
     public void addAssignment(Assignment assignment, Series series, Course course) {
         Integer seriesID = null;
@@ -238,13 +234,15 @@ public class Model {
         return ChronoUnit.DAYS.between(start, end);
     }
 
-    public String getTime() {
-        return (mockTime == null) ? (Instant.now().toString()) : mockTime;           
-    }                                                                                                          
-
-    public boolean isUsingMockTime() {
-        return mockTime != null;
+    public void setClock(Clock clock) {
+      this.clock = clock;
     }
+                                                                                                        
+    public String getTime() {
+        return Instant.now(clock).toString();
+    }
+
+
 
     public double getPriority(Assignment assignment) {
         String currDate = getTime();

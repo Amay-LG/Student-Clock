@@ -7,7 +7,10 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.DisplayName;
 
+import java.time.Clock;
+import java.time.Instant;
 import java.time.LocalDateTime;
+import java.time.ZoneOffset;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
 
@@ -54,7 +57,7 @@ public class SarahScenarioE2ETest {
         model.clearData();
 
         // Set mock time to Monday, February 16, 2026, 8:00 AM (start of Sarah's week)
-        model.setMockTime("2026-02-16T16:00:00Z"); // 8:00 AM PST = 16:00 UTC
+        model.setClock(Clock.fixed(Instant.parse("2026-02-16T16:00:00Z"), ZoneOffset.UTC)); // 8:00 AM PST = 16:00 UTC
     }
 
     @Test
@@ -130,7 +133,7 @@ public class SarahScenarioE2ETest {
         repo.setWeeklyHours(25);
 
         // Advance to Tuesday 2/17, 10:00 AM PST = 18:00 UTC
-        model.setMockTime("2026-02-17T18:00:00Z");
+        model.setClock(Clock.fixed(Instant.parse("2026-02-17T18:00:00Z"), ZoneOffset.UTC));
 
         // Tuesday 2/17: Sarah works on Reading Quiz from 10:00 AM to 12:00 PM PST
         Assignment readingQuiz = findAssignmentById(readingQuizId);
@@ -166,11 +169,11 @@ public class SarahScenarioE2ETest {
         repo.setWeeklyHours(25);
 
         // Tuesday: Complete Reading Quiz (2 hours)
-        model.setMockTime("2026-02-17T18:00:00Z");
+        model.setClock(Clock.fixed(Instant.parse("2026-02-17T18:00:00Z"), ZoneOffset.UTC));
         logTimeEntry(readingQuizId, "2026-02-17T18:00:00Z", "2026-02-17T20:00:00Z", 120.0, true);
 
         // Advance to Wednesday 2/18 2:00 PM PST = 22:00 UTC
-        model.setMockTime("2026-02-18T22:00:00Z");
+        model.setClock(Clock.fixed(Instant.parse("2026-02-18T22:00:00Z"), ZoneOffset.UTC));
         // Note: This test validates that priority calculation works
 
         Assignment hw5 = findAssignmentById(hw5Id);
@@ -200,11 +203,11 @@ public class SarahScenarioE2ETest {
         repo.setWeeklyHours(25);
 
         // Tuesday: Reading Quiz (2 hours)
-        model.setMockTime("2026-02-17T18:00:00Z");
+        model.setClock(Clock.fixed(Instant.parse("2026-02-17T18:00:00Z"), ZoneOffset.UTC));
         logTimeEntry(readingQuizId, "2026-02-17T18:00:00Z", "2026-02-17T20:00:00Z", 120.0, true);
 
         // Advance to Thursday 2/19 9:00 AM PST = 17:00 UTC
-        model.setMockTime("2026-02-19T17:00:00Z");
+        model.setClock(Clock.fixed(Instant.parse("2026-02-19T17:00:00Z"), ZoneOffset.UTC));
         logTimeEntry(hw5Id, "2026-02-19T17:00:00Z", "2026-02-19T20:00:00Z", 180.0, true); // Thu 9AM-12PM PST
         logTimeEntry(lab3Id, "2026-02-19T22:00:00Z", "2026-02-20T01:00:00Z", 180.0, true); // Thu 2PM-5PM PST
 
@@ -240,33 +243,33 @@ public class SarahScenarioE2ETest {
         repo.setWeeklyHours(25);
 
         // Complete work through Thursday (2 + 3 + 3 = 8 hours)
-        model.setMockTime("2026-02-17T18:00:00Z"); // Tue 10AM PST
+        model.setClock(Clock.fixed(Instant.parse("2026-02-17T18:00:00Z"), ZoneOffset.UTC)); // Tue 10AM PST
         logTimeEntry(readingQuizId, "2026-02-17T18:00:00Z", "2026-02-17T20:00:00Z", 120.0, true);
 
-        model.setMockTime("2026-02-19T17:00:00Z"); // Thu 9AM PST
+        model.setClock(Clock.fixed(Instant.parse("2026-02-19T17:00:00Z"), ZoneOffset.UTC)); // Thu 9AM PST
         logTimeEntry(hw5Id, "2026-02-19T17:00:00Z", "2026-02-19T20:00:00Z", 180.0, true);
 
-        model.setMockTime("2026-02-19T22:00:00Z"); // Thu 2PM PST
+        model.setClock(Clock.fixed(Instant.parse("2026-02-19T22:00:00Z"), ZoneOffset.UTC)); // Thu 2PM PST
         logTimeEntry(lab3Id, "2026-02-19T22:00:00Z", "2026-02-20T01:00:00Z", 180.0, true);
 
         // Saturday 2/21: Project MS1 (8 hours total)
-        model.setMockTime("2026-02-21T18:00:00Z"); // Sat 10AM PST
+        model.setClock(Clock.fixed(Instant.parse("2026-02-21T18:00:00Z"), ZoneOffset.UTC)); // Sat 10AM PST
         logTimeEntry(projectMs1Id, "2026-02-21T18:00:00Z", "2026-02-21T22:00:00Z", 240.0, false);
 
-        model.setMockTime("2026-02-21T23:00:00Z"); // Sat 3PM PST
+        model.setClock(Clock.fixed(Instant.parse("2026-02-21T23:00:00Z"), ZoneOffset.UTC)); // Sat 3PM PST
         logTimeEntry(projectMs1Id, "2026-02-21T23:00:00Z", "2026-02-22T03:00:00Z", 240.0, true);
 
         // Verify study hours: 25 - 8 - 8 = 9
-        model.setMockTime("2026-02-22T04:00:00Z"); // Sat 8PM PST
+        model.setClock(Clock.fixed(Instant.parse("2026-02-22T04:00:00Z"), ZoneOffset.UTC)); // Sat 8PM PST
         int afterSaturday = model.studyHrsRemaining();
         assertEquals(9 * 60, afterSaturday, "Should have 9 hours (540 minutes) remaining after Saturday");
 
         // Sunday 2/22: Research Proposal (3 hours)
-        model.setMockTime("2026-02-22T21:00:00Z"); // Sun 1PM PST
+        model.setClock(Clock.fixed(Instant.parse("2026-02-22T21:00:00Z"), ZoneOffset.UTC)); // Sun 1PM PST
         logTimeEntry(researchProposalId, "2026-02-22T21:00:00Z", "2026-02-23T00:00:00Z", 180.0, false);
 
         // Verify final study hours: 25 - 8 - 8 - 3 = 6
-        model.setMockTime("2026-02-23T01:00:00Z"); // Sun 5PM PST
+        model.setClock(Clock.fixed(Instant.parse("2026-02-23T01:00:00Z"), ZoneOffset.UTC)); // Sun 5PM PST
         int afterSunday = model.studyHrsRemaining();
         assertEquals(6 * 60, afterSunday, "Should have 6 hours (360 minutes) remaining after Sunday");
 
@@ -290,7 +293,7 @@ public class SarahScenarioE2ETest {
         // This test runs through the entire scenario from start to finish
 
         // Step 1: Monday 2/16 8:00 AM PST = 16:00 UTC - Set weekly hours
-        model.setMockTime("2026-02-16T16:00:00Z");
+        model.setClock(Clock.fixed(Instant.parse("2026-02-16T16:00:00Z"), ZoneOffset.UTC));
         repo.setWeeklyHours(25);
         assertEquals(25 * 60, model.studyHrsRemaining(), "Start with 25 hours");
 
@@ -301,37 +304,37 @@ public class SarahScenarioE2ETest {
         assertEquals(5, allAssignments.size(), "Should have 5 assignments");
 
         // Step 5: Tuesday 2/17 10:00 AM PST - Reading Quiz (2 hrs)
-        model.setMockTime("2026-02-17T18:00:00Z");
+        model.setClock(Clock.fixed(Instant.parse("2026-02-17T18:00:00Z"), ZoneOffset.UTC));
         logTimeEntry(readingQuizId, "2026-02-17T18:00:00Z", "2026-02-17T20:00:00Z", 120.0, true);
 
-        model.setMockTime("2026-02-17T21:00:00Z");
+        model.setClock(Clock.fixed(Instant.parse("2026-02-17T21:00:00Z"), ZoneOffset.UTC));
         assertEquals(23 * 60, model.studyHrsRemaining(), "After Tuesday: 23 hours");
 
         // Step 7: Thursday 2/19 - Homework 5 (3 hrs) + Lab 3 (3 hrs)
-        model.setMockTime("2026-02-19T17:00:00Z");
+        model.setClock(Clock.fixed(Instant.parse("2026-02-19T17:00:00Z"), ZoneOffset.UTC));
         logTimeEntry(hw5Id, "2026-02-19T17:00:00Z", "2026-02-19T20:00:00Z", 180.0, true);
 
-        model.setMockTime("2026-02-19T22:00:00Z");
+        model.setClock(Clock.fixed(Instant.parse("2026-02-19T22:00:00Z"), ZoneOffset.UTC));
         logTimeEntry(lab3Id, "2026-02-19T22:00:00Z", "2026-02-20T01:00:00Z", 180.0, true);
 
-        model.setMockTime("2026-02-20T02:00:00Z");
+        model.setClock(Clock.fixed(Instant.parse("2026-02-20T02:00:00Z"), ZoneOffset.UTC));
         assertEquals(17 * 60, model.studyHrsRemaining(), "After Thursday: 17 hours");
 
         // Step 10: Saturday 2/21 - Project MS1 (8 hrs)
-        model.setMockTime("2026-02-21T18:00:00Z");
+        model.setClock(Clock.fixed(Instant.parse("2026-02-21T18:00:00Z"), ZoneOffset.UTC));
         logTimeEntry(projectMs1Id, "2026-02-21T18:00:00Z", "2026-02-21T22:00:00Z", 240.0, false);
 
-        model.setMockTime("2026-02-21T23:00:00Z");
+        model.setClock(Clock.fixed(Instant.parse("2026-02-21T23:00:00Z"), ZoneOffset.UTC));
         logTimeEntry(projectMs1Id, "2026-02-21T23:00:00Z", "2026-02-22T03:00:00Z", 240.0, true);
 
-        model.setMockTime("2026-02-22T04:00:00Z");
+        model.setClock(Clock.fixed(Instant.parse("2026-02-22T04:00:00Z"), ZoneOffset.UTC));
         assertEquals(9 * 60, model.studyHrsRemaining(), "After Saturday: 9 hours");
 
         // Step 10: Sunday 2/22 - Research Proposal (3 hrs)
-        model.setMockTime("2026-02-22T21:00:00Z");
+        model.setClock(Clock.fixed(Instant.parse("2026-02-22T21:00:00Z"), ZoneOffset.UTC));
         logTimeEntry(researchProposalId, "2026-02-22T21:00:00Z", "2026-02-23T00:00:00Z", 180.0, false);
 
-        model.setMockTime("2026-02-23T01:00:00Z");
+        model.setClock(Clock.fixed(Instant.parse("2026-02-23T01:00:00Z"), ZoneOffset.UTC));
         assertEquals(6 * 60, model.studyHrsRemaining(), "After Sunday: 6 hours");
 
         // Verify outcomes

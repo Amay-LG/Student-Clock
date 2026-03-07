@@ -179,17 +179,6 @@ public class PriorityPresenter extends AbstractPresenter<PriorityView> implement
         String raw = model.getTime();
         String formatted = TimeFormatter.formatTimeFullToPst(raw);
         view.setTimeLabel(formatted);
-        // If mock time is active, the label should be static; stop the timeline.
-        if (model.isUsingMockTime()) {
-            if (clock != null && clock.getStatus() == javafx.animation.Animation.Status.RUNNING) {
-                clock.stop();
-            }
-        } else {
-            // Ensure the live clock is running when not using mock time.
-            if (clock != null && clock.getStatus() != javafx.animation.Animation.Status.RUNNING) {
-                clock.play();
-            }
-        }
     }
 
     @Override
