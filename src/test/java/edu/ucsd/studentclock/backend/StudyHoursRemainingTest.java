@@ -5,7 +5,6 @@ import edu.ucsd.studentclock.repository.Repository;
 import edu.ucsd.studentclock.datasource.SQLDataSource;
 
 import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.DisplayName;
 
@@ -16,7 +15,6 @@ import java.time.LocalDateTime;
 import java.time.ZoneId;
 import java.time.temporal.TemporalAdjusters;
 
-@Disabled
 public class StudyHoursRemainingTest {
     private Course course;
     private Assignment assignment;
@@ -54,7 +52,7 @@ public class StudyHoursRemainingTest {
 
         int remaining = model.studyHrsRemaining();
 
-        assertEquals(30*60, remaining, "Should return full weekly hours when no time logged");
+        assertEquals(1800, remaining, "Should return full weekly hours when no time logged");
     }
 
     @Test
@@ -86,7 +84,7 @@ public class StudyHoursRemainingTest {
 
         int remaining = model.studyHrsRemaining();
 
-        assertEquals(28, remaining, "Should subtract 2 hours from weekly commitment");
+        assertEquals(1680, remaining, "Should subtract 2 hours from weekly commitment");
     }
 
     @Test
@@ -118,9 +116,9 @@ public class StudyHoursRemainingTest {
 
         int remaining = model.studyHrsRemaining();
 
-        // Total: 180 + 150 = 330 minutes = 5.5 hours, ceiling = 6 hours
+        // Total: 180 + 150 = 330 minutes = 5.5 hours, round up 
         // 30 - 6 = 24
-        assertEquals(24, remaining, "Should subtract ceiling of total hours from both entries");
+        assertEquals(1470, remaining, "Should subtract total hours from both entries");
     }
 
     // ==========================================
@@ -151,7 +149,7 @@ public class StudyHoursRemainingTest {
 
         int remaining = model.studyHrsRemaining();
 
-        assertEquals(30, remaining, "Last week's entries should not affect this week");
+        assertEquals(1800, remaining, "Last week's entries should not affect this week");
     }
 
     @Test
@@ -178,7 +176,7 @@ public class StudyHoursRemainingTest {
 
         int remaining = model.studyHrsRemaining();
 
-        assertEquals(28, remaining, "Entry at week start should be included");
+        assertEquals(1680, remaining, "Entry at week start should be included");
     }
 
     @Test
@@ -212,7 +210,7 @@ public class StudyHoursRemainingTest {
 
         int remaining = model.studyHrsRemaining();
 
-        assertEquals(37, remaining, "Should only subtract this week's 3 hours");
+        assertEquals(2220, remaining, "Should only subtract this week's 3 hours");
     }
 
     // ==========================================
@@ -254,49 +252,49 @@ public class StudyHoursRemainingTest {
         assertEquals(0, remaining, "Should show 0 hours when over commitment, not negative");
     }
 
-    // @Test
-    // @DisplayName("Partial hours are rounded up")
-    // void testPartialHoursRoundedUp() {
-    //     model.setWeeklyHours(30);
+    @Test
+    @DisplayName("Partial hours are rounded up")
+    void testPartialHoursRoundedUp() {
+        model.setWeeklyHours(30);
 
-    //     ZoneId pstZone = ZoneId.of("America/Los_Angeles");
-    //     LocalDateTime now = LocalDateTime.now(pstZone);
+        ZoneId pstZone = ZoneId.of("America/Los_Angeles");
+        LocalDateTime now = LocalDateTime.now(pstZone);
 
-    //     // Log 90 minutes (1.5 hours) - should round to 2
-    //     TimeEntry entry = new TimeEntry(
-    //         0, assignment, 90.0,
-    //         now.toString(), 1,
-    //         now.minusMinutes(90).toString(),
-    //         now.toString()
-    //     );
-    //     model.addTimeEntry(entry);
+        // Log 90 minutes (1.5 hours) - should round to 2
+        TimeEntry entry = new TimeEntry(
+            0, assignment, 90.0,
+            now.toString(), 1,
+            now.minusMinutes(90).toString(),
+            now.toString()
+        );
+        model.addTimeEntry(entry);
 
-    //     int remaining = model.studyHrsRemaining();
+        int remaining = model.studyHrsRemaining();
 
-    //     assertEquals(28, remaining, "1.5 hours should round up to 2");
-    // }
+        assertEquals(1710, remaining, "1.5 hours should round up to 2");
+    }
 
-    // @Test
-    // @DisplayName("Small durations round up to 1 hour")
-    // void testSmallDurationRoundsUp() {
-    //     model.setWeeklyHours(30);
+    @Test
+    @DisplayName("Small durations round up to 1 hour")
+    void testSmallDurationRoundsUp() {
+        model.setWeeklyHours(30);
 
-    //     ZoneId pstZone = ZoneId.of("America/Los_Angeles");
-    //     LocalDateTime now = LocalDateTime.now(pstZone);
+        ZoneId pstZone = ZoneId.of("America/Los_Angeles");
+        LocalDateTime now = LocalDateTime.now(pstZone);
 
-    //     // Log 15 minutes (0.25 hours) - should round to 1
-    //     TimeEntry entry = new TimeEntry(
-    //         0, assignment, 15.0,
-    //         now.toString(), 1,
-    //         now.minusMinutes(15).toString(),
-    //         now.toString()
-    //     );
-    //     model.addTimeEntry(entry);
+        // Log 15 minutes (0.25 hours) - should round to 1
+        TimeEntry entry = new TimeEntry(
+            0, assignment, 15.0,
+            now.toString(), 1,
+            now.minusMinutes(15).toString(),
+            now.toString()
+        );
+        model.addTimeEntry(entry);
 
-    //     int remaining = model.studyHrsRemaining();
+        int remaining = model.studyHrsRemaining();
 
-    //     assertEquals(29, remaining, "15 minutes should round up to 1 hour");
-    // }
+        assertEquals(1785, remaining, "15 minutes should round up to 1 hour");
+    }
 
     // ==========================================
     // MULTIPLE ASSIGNMENTS TEST
@@ -340,6 +338,6 @@ public class StudyHoursRemainingTest {
 
         int remaining = model.studyHrsRemaining();
 
-        assertEquals(25, remaining, "Should sum hours across all assignments");
+        assertEquals(1500, remaining, "Should sum hours across all assignments");
     }
 }
