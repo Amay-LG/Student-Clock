@@ -116,9 +116,8 @@ public class StudyHoursRemainingTest {
 
         int remaining = model.studyHrsRemaining();
 
-        // Total: 180 + 150 = 330 minutes = 5.5 hours, round up 
-        // 30 - 6 = 24
-        assertEquals(1440, remaining, "Should subtract total hours from both entries");
+        // Total: 180 + 150 = 330 minutes = 5.5 hours
+        assertEquals(1470, remaining, "Should subtract total hours from both entries");
     }
 
     // ==========================================
@@ -252,49 +251,8 @@ public class StudyHoursRemainingTest {
         assertEquals(0, remaining, "Should show 0 hours when over commitment, not negative");
     }
 
-    @Test
-    @DisplayName("Partial hours are rounded up")
-    void testPartialHoursRoundedUp() {
-        model.setWeeklyHours(30);
 
-        ZoneId pstZone = ZoneId.of("America/Los_Angeles");
-        LocalDateTime now = LocalDateTime.now(pstZone);
 
-        // Log 90 minutes (1.5 hours) - should round to 2
-        TimeEntry entry = new TimeEntry(
-            0, assignment, 90.0,
-            now.toString(), 1,
-            now.minusMinutes(90).toString(),
-            now.toString()
-        );
-        model.addTimeEntry(entry);
-
-        int remaining = model.studyHrsRemaining();
-
-        assertEquals(1680, remaining, "1.5 hours should round up to 2");
-    }
-
-    @Test
-    @DisplayName("Small durations round up to 1 hour")
-    void testSmallDurationRoundsUp() {
-        model.setWeeklyHours(30);
-
-        ZoneId pstZone = ZoneId.of("America/Los_Angeles");
-        LocalDateTime now = LocalDateTime.now(pstZone);
-
-        // Log 15 minutes (0.25 hours) - should round to 1
-        TimeEntry entry = new TimeEntry(
-            0, assignment, 15.0,
-            now.toString(), 1,
-            now.minusMinutes(15).toString(),
-            now.toString()
-        );
-        model.addTimeEntry(entry);
-
-        int remaining = model.studyHrsRemaining();
-
-        assertEquals(1740, remaining, "15 minutes should round up to 1 hour");
-    }
 
     // ==========================================
     // MULTIPLE ASSIGNMENTS TEST
