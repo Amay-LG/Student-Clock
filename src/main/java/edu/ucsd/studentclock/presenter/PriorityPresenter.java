@@ -149,6 +149,10 @@ public class PriorityPresenter extends AbstractPresenter<PriorityView> implement
         for (Assignment a : allAssignments) {
             double priorityPercent = calcPercent(a);
 
+            if (priorityPercent < 25) {
+                continue;
+            }
+
             // Create AssignmentView with calculated priority
             AssignmentView assignView = new AssignmentView(
                 a,
