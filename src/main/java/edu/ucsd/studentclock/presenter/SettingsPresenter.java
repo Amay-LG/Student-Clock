@@ -1,10 +1,16 @@
 package edu.ucsd.studentclock.presenter;
 
 import edu.ucsd.studentclock.view.SettingsView;
-import edu.ucsd.studentclock.model.Model;
 
-public class SettingsPresenter extends AbstractPresenter<SettingsView> {
+import java.util.ArrayList;
+import java.util.List;
+
+import edu.ucsd.studentclock.model.Model;
+import edu.ucsd.studentclock.presenter.ObserverSubjectInterfaces.*;
+
+public class SettingsPresenter extends AbstractPresenter<SettingsView> implements Subject{
     private Runnable onSave;
+    private List<Observer> observers = new ArrayList<Observer>();
 
     public SettingsPresenter(Model model, SettingsView view) {
         super(model, view);
@@ -21,6 +27,7 @@ public class SettingsPresenter extends AbstractPresenter<SettingsView> {
             if (onSave != null) {
                 onSave.run();
             }
+            notifyObservers();
         });
 
         updateView();
@@ -40,5 +47,22 @@ public class SettingsPresenter extends AbstractPresenter<SettingsView> {
 
     public String getViewTitle() {
         return "Settings View";
+    }
+
+    @Override
+    public void addObserver(Observer o) {
+        observers.add(o);
+    }
+
+    @Override
+    public void removeObserver(Observer o) {
+        observers.remove(o);
+    }
+
+    @Override
+    public void notifyObservers() {
+        for (Observer o : observers) {
+            o.update();
+        }
     }
 }
