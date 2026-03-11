@@ -63,7 +63,7 @@ public class OverallStudyStatusTest {
         model.addCourse(course);
 
         model.setMockTime(TODAY);
-        model.setWeeklyHours(20);
+        model.setWeeklyHours(0);
     }
 
     @AfterEach
@@ -139,27 +139,49 @@ public class OverallStudyStatusTest {
     }
 
     @Test
-    @Disabled
+    //@Disabled
     @DisplayName("Assignment percentages should be averaged out correctly")
     void testStudyStatusTwoAssignmentsDifferentWeight() {
         Assignment a = makeAssignment(START_IN_PROGRESS, END_IN_PROGRESS, null, 10);
         Assignment b = makeAssignment(START_IN_PROGRESS, END_IN_PROGRESS2, null, 10);
         assertEquals("100% behind", model.getStudyStatus());
-        //model.addTimeEntry(new TimeEntry(0, a, 330+165 , START_IN_PROGRESS, 1, TIME_START, TIME_END));
-        //model.addTimeEntry(new TimeEntry(0, b, 165, START_IN_PROGRESS2, 1, TIME_START2, TIME_END2));
-        //assertEquals("On track", model.getStudyStatus());
+        model.addTimeEntry(new TimeEntry(0, a, 330+165 , START_IN_PROGRESS, 1, TIME_START, TIME_END));
+        model.addTimeEntry(new TimeEntry(0, b, 165, START_IN_PROGRESS2, 1, TIME_START2, TIME_END2));
+        assertEquals("33% ahead", model.getStudyStatus());
     }
 
     @Test
-    @Disabled
+    //@Disabled
     @DisplayName("Assignment percentages should be averaged out correctly")
     void testStudyStatusTwoAssignmentsDifferentWeights() {
-        Assignment a = makeAssignment(TODAY, END_IN_PROGRESS, null, 10);
-        Assignment b = makeAssignment(START_IN_PROGRESS, END_IN_PROGRESS2, null, 10);
+        Assignment a = makeAssignment(START_IN_PROGRESS, END_IN_PROGRESS, null, 10);
+        Assignment b = makeAssignment(START_IN_PROGRESS2, END_IN_PROGRESS2, null, 10);
         assertEquals("100% behind", model.getStudyStatus());
-        //model.addTimeEntry(new TimeEntry(0, a, 330+165 , START_IN_PROGRESS, 1, TIME_START, TIME_END));
-        //model.addTimeEntry(new TimeEntry(0, b, 165, START_IN_PROGRESS2, 1, TIME_START2, TIME_END2));
-        //assertEquals("On track", model.getStudyStatus());
+        model.addTimeEntry(new TimeEntry(0, a, 330, START_IN_PROGRESS, 1, TIME_START, TIME_END));
+        model.addTimeEntry(new TimeEntry(0, b, 165, START_IN_PROGRESS2, 1, TIME_START2, TIME_END2));
+        assertEquals("On track", model.getStudyStatus());
+    }
+
+    @Test
+    //@Disabled
+    @DisplayName("Assignment percentages should be averaged out correctly")
+    void testStudyStatusTwoAssignmentsDifferentWeights2() {
+        Assignment a = makeAssignment(START_IN_PROGRESS, END_IN_PROGRESS, null, 10);
+        Assignment b = makeAssignment(START_IN_PROGRESS2, END_IN_PROGRESS2, null, 10);
+        assertEquals("100% behind", model.getStudyStatus());
+        model.addTimeEntry(new TimeEntry(0, a, 330, START_IN_PROGRESS, 1, TIME_START, TIME_END));
+        model.addTimeEntry(new TimeEntry(0, b, 0, START_IN_PROGRESS2, 1, TIME_START2, TIME_END2));
+        assertEquals("33% behind", model.getStudyStatus());
+    }
+
+    @Test
+    @DisplayName("Changing weekly study hours should affect how behind you are")
+    void testStudyStatusOneWeeklyStudyHours() {
+        Assignment a = makeAssignment(START_IN_PROGRESS, END_IN_PROGRESS, null, 10);
+        model.addTimeEntry(new TimeEntry(0, a, 330, START_IN_PROGRESS, 1, TIME_START, TIME_END));
+        assertEquals("On track", model.getStudyStatus());
+        model.setWeeklyHours(10);
+        assertEquals("45% behind", model.getStudyStatus());
     }
 
 

@@ -238,19 +238,19 @@ public class Model {
                         double assignmentWeight = 0;
                         assignmentWeight = (double) a.getEstimatedHours() / (totalDailyHrsNeeded * daysToComplete);
                         sumOfPercents += this.getPriorityPercent(a)*assignmentWeight;
-                        System.out.println(totalDailyHrsNeeded);
+                        System.out.println(sumOfPercents);
                         totalAssignments += 1;
                     }
                 }
             }
             if(totalAssignments != 0){
-                status = (int) sumOfPercents;
+                status = (int) Math.round(sumOfPercents);
             }
             if(sumOfPercents==Double.POSITIVE_INFINITY){
                 status = 100;
             }
             if(sumOfPercents==Double.NEGATIVE_INFINITY){
-                status = 100;
+                status = -100;
             }
         }
         
