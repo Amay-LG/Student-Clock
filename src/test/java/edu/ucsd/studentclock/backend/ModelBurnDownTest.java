@@ -403,12 +403,16 @@ public class ModelBurnDownTest {
             assign2.getCourse().getId(), 
             false
         );
+        // Last point should correspond with current day
         ChartPoint fourth = new ChartPoint(
             LocalDateTime.now(ZoneId.of("Z")).with(LocalTime.MIN), 
             19.25, 
             0, 
             false
         );
+
+        // assertEquals(0, fourth.getDate());
+
         ChartPoint[] expCp = {first, second, third, fourth};
         List<ChartPoint> actualCp = model.getChartPoints();
 

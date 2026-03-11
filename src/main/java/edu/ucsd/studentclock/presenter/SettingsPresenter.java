@@ -9,7 +9,6 @@ import edu.ucsd.studentclock.model.Model;
 import edu.ucsd.studentclock.presenter.ObserverSubjectInterfaces.*;
 
 public class SettingsPresenter extends AbstractPresenter<SettingsView> implements Subject{
-    private Runnable onSave;
     private List<Observer> observers = new ArrayList<Observer>();
 
     public SettingsPresenter(Model model, SettingsView view) {
@@ -27,9 +26,17 @@ public class SettingsPresenter extends AbstractPresenter<SettingsView> implement
 
         //save button 
         this.view.getSaveButton().setOnAction(e -> {
-            if (onSave != null) {
-                onSave.run();
+            view.disableText();
+            String studyHours = view.getStudyHours();
+            int hrs;
+            try {
+                hrs = Integer.parseInt(studyHours);
+            } catch (NumberFormatException ex) {
+                System.out.println("ERROR: Invalid input: '" + studyHours + "' is not a valid number.");
+                hrs = 0;
             }
+
+            model.setWeeklyHours(hrs);
             notifyObservers();
         });
 
@@ -49,10 +56,6 @@ public class SettingsPresenter extends AbstractPresenter<SettingsView> implement
     // public void setOnCancel(Runnable action) {
     //    this.onCancel = action;
     // } 
-
-    public void setOnSave(Runnable action) {
-        onSave = action;
-    }
 
     public void updateView() {
 
