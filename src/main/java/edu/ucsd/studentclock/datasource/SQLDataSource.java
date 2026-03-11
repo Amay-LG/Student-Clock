@@ -386,6 +386,7 @@ public class SQLDataSource implements IDataSource {
     }
 
     public List<Assignment> getAssignments() {
+        System.out.println("DEBUG: getAssignments() called");
         String query = "SELECT * FROM assignments;";
         List<Assignment> assignments = new ArrayList<>();
 
