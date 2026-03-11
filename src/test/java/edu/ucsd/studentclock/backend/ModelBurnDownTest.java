@@ -2,8 +2,6 @@ package edu.ucsd.studentclock.backend;
 
 import edu.ucsd.studentclock.model.*;
 import edu.ucsd.studentclock.repository.Repository;
-import edu.ucsd.studentclock.datasource.InMemoryDataSource;
-import edu.ucsd.studentclock.datasource.SQLDataSource;
 import edu.ucsd.studentclock.datasource.*;
 
 import org.junit.jupiter.api.BeforeEach;
@@ -12,7 +10,10 @@ import org.junit.jupiter.api.DisplayName;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+import java.sql.Time;
+import java.time.Clock;
 import java.time.Instant;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.time.ZoneId;
@@ -27,14 +28,11 @@ public class ModelBurnDownTest {
 
     @BeforeEach
     void setup() {
-        dataSource = new InMemoryDataSource();
-        repo = new Repository(dataSource);
-        model = new Model(repo);
-        model.clearData();
         dataSource = new SQLDataSource();
         repo = new Repository(dataSource);
         model = new Model(repo);
         model.clearData();
+        
     }
 
     // ==========================================
@@ -665,6 +663,109 @@ public class ModelBurnDownTest {
         assertEquals(expCp[5].getCourseId(), actualCp.get(5).getCourseId());
     }
 
+    @Test
+    @DisplayName("BD Flat line: no time entry")
+    void testChartPointsMockTimeNoTE() {
+        course = new Course("cse110");
+        model.addCourse(course);
+
+        String mockTimeStr = "2026-02-25T09:00:00Z";
+        ZoneId pst = ZoneId.of("America/Los_Angeles");
+        LocalDateTime localDt = LocalDateTime.parse(mockTimeStr.substring(0, mockTimeStr.length() - 1));
+        model.setClock(Clock.fixed(localDt.atZone(pst).toInstant(), pst));
+
+        assignment = new Assignment(
+            "HW", 0,
+            "2026-02-22T09:00:00", 
+            "2026-02-28T23:59:00", // End date is after the end of this quarter
+            null, false, null, course, 10
+        );
+
+        model.addAssignment(assignment, null, course);
+
+        ChartPoint first = new ChartPoint(
+            LocalDateTime.ofInstant(parseDate(assignment.getStartDate()), ZoneId.of("Z")).with(LocalTime.MIN), 
+            10.0, 
+            0, 
+            true
+        );
+        ChartPoint second = new ChartPoint(
+            LocalDateTime.ofInstant(parseDate("2026-02-25T00:00:00"), ZoneId.of("Z")), 
+            10.0, 
+            0, 
+            true
+        );
+
+        assertEquals(2, model.getChartPoints().size());
+        assertEquals(first.getDate(), model.getChartPoints().get(0).getDate());
+        assertEquals(second.getDate(), model.getChartPoints().get(1).getDate());
+    }
+
+    @Test
+    @DisplayName("BD Flat line: time entry with gap day")
+    void testChartPointsMockTime() {
+        course = new Course("cse110");
+        model.addCourse(course);
+
+        String mockTimeStr = "2026-02-25T09:00:00Z";
+        ZoneId pst = ZoneId.of("America/Los_Angeles");
+        LocalDateTime localDt = LocalDateTime.parse(mockTimeStr.substring(0, mockTimeStr.length() - 1));
+        model.setClock(Clock.fixed(localDt.atZone(pst).toInstant(), pst));
+
+        // model.setMockTime("2026-02-25T09:00:00");
+
+        assignment = new Assignment(
+            "HW", 0,
+            "2026-02-22T09:00:00", 
+            "2026-02-28T23:59:00", // End date is after the end of this quarter
+            null, false, null, course, 10
+        );
+
+        TimeEntry te = new TimeEntry(
+            1, assignment, 120, 
+            "2026-02-23T11:00:00", 1, 
+            "2026-02-23T11:00:00", "2026-02-23T13:00:00"
+        );
+
+        model.addAssignment(assignment, null, course);
+        model.addTimeEntry(te);
+
+        ChartPoint first = new ChartPoint(
+            LocalDateTime.ofInstant(parseDate("2026-02-22T00:00:00"), ZoneId.of("Z")).with(LocalTime.MIN), 
+            10.0, 
+            0, 
+            true
+        );
+        ChartPoint second = new ChartPoint(
+            LocalDateTime.ofInstant(parseDate("2026-02-23T00:00:00"), ZoneId.of("Z")), 
+            10.0, 
+            0, 
+            true
+        );
+        ChartPoint third = new ChartPoint(
+            LocalDateTime.ofInstant(parseDate("2026-02-24T00:00:00"), ZoneId.of("Z")), 
+            8.0, 
+            0, 
+            true
+        );
+        ChartPoint fourth = new ChartPoint(
+            LocalDateTime.ofInstant(parseDate("2026-02-25T00:00:00"), ZoneId.of("Z")), 
+            8.0, 
+            0, 
+            true
+        );
+
+        assertEquals(4, model.getChartPoints().size());
+        assertEquals(first.getDate(), model.getChartPoints().get(0).getDate());
+        assertEquals(second.getDate(), model.getChartPoints().get(1).getDate());
+        assertEquals(third.getDate(), model.getChartPoints().get(2).getDate());
+        assertEquals(fourth.getDate(), model.getChartPoints().get(3).getDate());
+
+        assertEquals(first.getHours(), model.getChartPoints().get(0).getHours());
+        assertEquals(second.getHours(), model.getChartPoints().get(1).getHours());
+        assertEquals(third.getHours(), model.getChartPoints().get(2).getHours());
+        assertEquals(fourth.getHours(), model.getChartPoints().get(3).getHours());
+    }
 
     // Copied from model
     private Instant parseDate(String date) {

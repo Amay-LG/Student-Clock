@@ -116,7 +116,8 @@ public class StudyHoursRemainingTest {
 
         int remaining = model.studyHrsRemaining();
 
-        // Total: 180 + 150 = 330 minutes = 5.5 hours
+        // Total: 180 + 150 = 330 minutes = 5.5 hours, round up 
+        // 30 - 6 = 24
         assertEquals(1470, remaining, "Should subtract total hours from both entries");
     }
 

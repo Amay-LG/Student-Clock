@@ -11,6 +11,7 @@ import java.time.temporal.ChronoUnit;
 import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
+import edu.ucsd.studentclock.util.TimeFormatter;
 
 public class BurnDownPresenter extends AbstractPresenter<BurnDownView> {
     private Runnable onSwitch;
@@ -65,7 +66,7 @@ public class BurnDownPresenter extends AbstractPresenter<BurnDownView> {
             double dayOffset = getDayOffset(date);
             double hours = point.getHours();
 
-            System.out.println("Ideal: Day " + dayOffset + " (" + dateTimeFormatter(date) + " @ " + date.toLocalTime() + ") = " + hours + " hrs");
+            System.out.println("Ideal: Day " + dayOffset + " (" + TimeFormatter.formatTimeShortToPST(date) + " @ " + date.toLocalTime() + ") = " + hours + " hrs");
             idealSeries.getData().add(new XYChart.Data<>(dayOffset, hours));
         }
 
@@ -75,7 +76,7 @@ public class BurnDownPresenter extends AbstractPresenter<BurnDownView> {
             double dayOffset = getDayOffset(date);
             double hours = point.getHours();
 
-            System.out.println("Actual: Day " + dayOffset + " (" + dateTimeFormatter(date) + " @ " + date.toLocalTime() + ") = " + hours + " hrs (course " + point.getCourseId() + ", start=" + point.getStart() + ")");
+            System.out.println("Actual: Day " + dayOffset + " (" + TimeFormatter.formatTimeShortToPST(date) + " @ " + date.toLocalTime() + ") = " + hours + " hrs (course " + point.getCourseId() + ", start=" + point.getStart() + ")");
             actualSeries.getData().add(new XYChart.Data<>(dayOffset, hours));
         }
 
@@ -95,8 +96,5 @@ public class BurnDownPresenter extends AbstractPresenter<BurnDownView> {
         return Instant.parse(date);
     }
 
-    private String dateTimeFormatter(LocalDateTime date) {
-        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("MM/dd");
-        return formatter.format(date);
-    }
+
 }

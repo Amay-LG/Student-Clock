@@ -11,11 +11,12 @@ import org.junit.jupiter.api.Disabled;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+import java.time.Clock;
 import java.time.LocalDateTime;
+import java.time.ZoneId;
 
 // NOTE: Tests marked with (*) assume today is 2026-02-20.
 // The in-progress date range is 2026-02-10 to 2026-03-02 (10 days elapsed, 20 total).
-
 public class PriorityCalculationTest {
     private Course course;
     private SQLDataSource dataSource;
@@ -40,7 +41,12 @@ public class PriorityCalculationTest {
         repo = new Repository(dataSource);
         model = new Model(repo);
         model.clearData();
-        model.setMockTime("2026-03-04T09:00:00");
+
+        String mockTimeStr = "2026-03-04T09:00:00Z";
+        ZoneId pst = ZoneId.of("America/Los_Angeles");
+        LocalDateTime localDt = LocalDateTime.parse(mockTimeStr.substring(0, mockTimeStr.length() - 1));
+        model.setClock(Clock.fixed(localDt.atZone(pst).toInstant(), pst));
+
 
         course = new Course("CSE 110", 0);
         model.addCourse(course);
