@@ -9,7 +9,6 @@ import edu.ucsd.studentclock.view.AddTimeEntryView;
 import edu.ucsd.studentclock.view.AssignmentView;
 import edu.ucsd.studentclock.view.ClockInView;
 import edu.ucsd.studentclock.presenter.ObserverSubjectInterfaces.*;
-import javafx.scene.Scene;
 import javafx.stage.Modality;
 import javafx.stage.Stage;
 
@@ -21,6 +20,7 @@ public class AssignmentPresenter extends AbstractPresenter<AssignmentView> imple
     private Assignment assignment;
     private ClockInView clockInView;
     private ClockInViewPresenter clockInViewPresenter;
+    
     private AddTimeEntryView addTimeEntryView;
     private AddTimeEntryPresenter addTimeEntryPresenter;
     private List<Observer> observers = new ArrayList<>();
@@ -40,11 +40,11 @@ public class AssignmentPresenter extends AbstractPresenter<AssignmentView> imple
         
         Stage popUpClock = new Stage();
         this.clockInView = new ClockInView(popUpClock);
-        this.clockInView.setAssignment(view.getAssignment());
 
 
 
         clockInViewPresenter = new ClockInViewPresenter(model, this.clockInView);
+        clockInViewPresenter.setAssignment(this.assignment);
 
         clockInViewPresenter.setOnStop(() -> {
             refreshPriority();
@@ -60,7 +60,7 @@ public class AssignmentPresenter extends AbstractPresenter<AssignmentView> imple
             
         this.view.getClockInButton().setOnAction(e -> {
 
-            clockInView.setTitle(view.getAssignment().getName());
+            clockInView.setTitle(assignment.getName());
 
             clockInView.show();
 
@@ -138,8 +138,12 @@ public class AssignmentPresenter extends AbstractPresenter<AssignmentView> imple
 
     private void refreshPriority() {
         double priorityPercent = model.getPriorityPercent(assignment);
-        view.updateStatus(priorityPercent);
-        // notifyObservers();
+
+        view.updateMeta(
+            assignment.getTotalHoursWorked(),
+            assignment.getRemainingMinutes(),
+            priorityPercent
+        );
     }
 
     public void setOnClockIn(Runnable action) {

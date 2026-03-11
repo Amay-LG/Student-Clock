@@ -15,6 +15,7 @@ public class ClockInViewPresenter extends AbstractPresenter<ClockInView> {
     private Runnable onCancel;
     private String startTime;
     private String endTime;
+    private Assignment assignment;
 
     public ClockInViewPresenter(Model model, ClockInView view) {
         super(model, view);
@@ -53,7 +54,7 @@ public class ClockInViewPresenter extends AbstractPresenter<ClockInView> {
             // Only create time entry if start was clicked
             if (startTime != null) {
                 double elapsedMinutes = view.getElapsedMinutes();
-                Assignment assignment = view.getAssignment();
+                Assignment assignment = this.assignment;
 
                 TimeEntry newEntry = new TimeEntry(
                     0,
@@ -67,6 +68,7 @@ public class ClockInViewPresenter extends AbstractPresenter<ClockInView> {
 
                 model.addTimeEntry(newEntry);
             }
+
 
             // reset
             view.restartTimer();
@@ -118,5 +120,9 @@ public class ClockInViewPresenter extends AbstractPresenter<ClockInView> {
 
     public void setOnCancel(Runnable action) {
         this.onCancel = action;
+    }
+
+    public void setAssignment(Assignment assignment) {
+        this.assignment = assignment;
     }
 }

@@ -16,6 +16,7 @@ public class AddTimeEntryPresenter extends AbstractPresenter<AddTimeEntryView> {
         super(model, view);
         this.assignment = assignment;
 
+        
         this.view.getAddBtn().setOnAction(e -> {
             double durationMinutes = view.getDurationMinutes();
 

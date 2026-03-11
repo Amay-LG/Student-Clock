@@ -1,6 +1,5 @@
 package edu.ucsd.studentclock.view;
 
-import edu.ucsd.studentclock.model.Assignment;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Cursor;
@@ -13,10 +12,6 @@ import javafx.scene.shape.Rectangle;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.layout.StackPane;
-
-import java.util.List;
-import java.util.ArrayList;
-import java.util.Arrays;
 
 public class AssignmentView extends HBox {
 
@@ -31,16 +26,16 @@ public class AssignmentView extends HBox {
 
 
         //general layout for the labels, buttons etc.
-    private Assignment assignment;
 
     private Label metaLabel;
     private String dueDate;
     private int hoursEstimated;
     private double status;
+    private int hoursWorked;
+    private int minutesWorked;
 
-    public AssignmentView(Assignment assignment, String title, String dueDate, int hoursEstimated, double status) {
+    public AssignmentView(String title, String dueDate, int hoursEstimated, double status) {
 
-        this.assignment = assignment;
         this.dueDate = dueDate;
         this.hoursEstimated = hoursEstimated;
         this.status = status;
@@ -72,12 +67,11 @@ public class AssignmentView extends HBox {
 
         checkIcon.setFitWidth(14); //makes the image smaller 
         checkIcon.setFitHeight(14);
-        checkIcon.setVisible(true); //makes the button visible (later we will make it so that at default not visible until clicked)
 
         // initialize priorityColors stuff
         // String[] priorityColors = {"white", "yellow", "orange", "red"};
         Color[] priorityColors = {Color.WHITE, Color.YELLOW, Color.ORANGE, Color.RED};
-        int colorIdx = (int) status / 25;
+        int colorIdx = (int) (status / 25);
         if (colorIdx == 4) colorIdx = 3;
         if (colorIdx < 0) colorIdx = 0;
         rect = new Rectangle(18, 18);
@@ -100,7 +94,7 @@ public class AssignmentView extends HBox {
         metaLabel = new Label();
         metaLabel.setStyle("-fx-font-size: 10px; -fx-text-fill: gray;");
 
-        updateMetaLabel();  // initialize with correct time
+        updateMetaLabel(hoursWorked, minutesWorked);  // initialize with correct time
 
         textBox.getChildren().addAll(titleLabel, metaLabel);
 
@@ -147,28 +141,21 @@ public class AssignmentView extends HBox {
         }
     }
 
-    public Assignment getAssignment() {
-        return assignment;
-    }
-
     public void refresh() {
-        updateMetaLabel();
+        updateMetaLabel(hoursWorked, minutesWorked);
     }
 
     public void updateStatus(double newStatus) {
         status = newStatus;
         Color[] priorityColors = {Color.WHITE, Color.YELLOW, Color.ORANGE, Color.RED};
-        int colorIdx = (int) status / 25;
+        int colorIdx = (int) (status / 25);
         if (colorIdx == 4) colorIdx = 3;
         if (colorIdx < 0) colorIdx = 0;
         rect.setFill(priorityColors[colorIdx]);
-        updateMetaLabel();
+        updateMetaLabel(hoursWorked, minutesWorked);
     }
 
-    private void updateMetaLabel() {
-        int hours = assignment.getTotalHoursWorked();
-        int minutes = assignment.getRemainingMinutes();
-
+    private void updateMetaLabel(int hours, int minutes) {
         String hoursDisplay = hours + "h " + minutes + "m / " + hoursEstimated + " hrs";
         String statusDisplay = "";
 
@@ -186,6 +173,14 @@ public class AssignmentView extends HBox {
             "   |   " + hoursDisplay +
             "   |   " + statusDisplay
         );
+    }
+
+    public void updateMeta(int hours, int minutes, double newStatus) {
+        this.hoursWorked = hours;
+        this.minutesWorked = minutes;
+        this.status = newStatus;
+
+        updateMetaLabel(hoursWorked, minutesWorked);
     }
 
 }

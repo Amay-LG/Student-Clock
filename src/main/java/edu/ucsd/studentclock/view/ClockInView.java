@@ -1,6 +1,5 @@
 package edu.ucsd.studentclock.view;
 
-import edu.ucsd.studentclock.model.Assignment;
 import javafx.animation.KeyFrame;
 import javafx.animation.Timeline;
 import javafx.geometry.HPos;
@@ -21,8 +20,6 @@ public class ClockInView extends GridPane {
     private Button pauseClockBtn = new Button ("Pause");
     private Button cancelClockBtn = new Button ("Cancel");
     private Button resumeClockBtn = new Button ("Resume");
-
-    private Assignment assignment = null;
 
     private Text clockText = new Text("00:00:00");
 
@@ -104,10 +101,6 @@ public class ClockInView extends GridPane {
         );
 
          time = new Timeline(oneMillisecondFrame);
-
-        cancelClockBtn.setOnAction(e->{
-            this.hide();
-        });
 
         time.setCycleCount(Timeline.INDEFINITE); //time keeps going until stopped
 
@@ -227,11 +220,4 @@ public class ClockInView extends GridPane {
         return String.format("%02d:%02d:%02d", hours, minutes, seconds);
     }
 
-    public void setAssignment(Assignment assignment) {
-        this.assignment = assignment;
-    }
-    
-    public Assignment getAssignment() {
-        return this.assignment;
-    }
 }

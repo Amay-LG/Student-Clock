@@ -141,12 +141,13 @@ public class PriorityPresenter extends AbstractPresenter<PriorityView> implement
 
             // Create AssignmentView with calculated priority
             AssignmentView assignView = new AssignmentView(
-                a,
                 a.getName(),
                 a.getEndDate(),
                 a.getEstimatedHours(),
                 priorityPercent
             );
+
+            assignView.updateMeta(a.getTotalHoursWorked(), a.getRemainingMinutes(), priorityPercent);
 
             // Create AssignmentPresenter to wire everything up
             // Edit: added PriorityPresenter as an Observer, 

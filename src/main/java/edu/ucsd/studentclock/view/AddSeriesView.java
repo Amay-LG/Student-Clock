@@ -37,28 +37,24 @@ public class AddSeriesView extends GridPane {
         ButtonBar btnBar = new ButtonBar();
         btnBar.getButtons().addAll(addBtn, cancelBtn);
 
-        cancelBtn.setOnAction(e->{
-            this.hide();
-        });
 
         this.setStyle("-fx-background-color: #FFFFFF;");
 
-        GridPane grid = new GridPane();
-        grid.setMinSize(400, 200);
-        grid.setAlignment(Pos.CENTER);
-        grid.setHgap(10);
-        grid.setVgap(10);
-        grid.setPadding(new Insets(25, 25, 25, 25));
+        this.setMinSize(400, 200);
+        this.setAlignment(Pos.CENTER);
+        this.setHgap(10);
+        this.setVgap(10);
+        this.setPadding(new Insets(25, 25, 25, 25));
 
-        grid.add(lblSeriesName, 0, 0);
-        grid.add(txtSeriesName, 1, 0);
-        grid.add(lblClassName, 0, 1);
-        grid.add(courseComboBox, 1, 1);
-        grid.add(lblLateDays, 0, 2);
-        grid.add(txtLateDays, 1, 2);
-        grid.add(btnBar, 1, 3);
+        this.add(lblSeriesName, 0, 0);
+        this.add(txtSeriesName, 1, 0);
+        this.add(lblClassName, 0, 1);
+        this.add(courseComboBox, 1, 1);
+        this.add(lblLateDays, 0, 2);
+        this.add(txtLateDays, 1, 2);
+        this.add(btnBar, 1, 3);
 
-        Scene scene = new Scene(grid);
+        Scene scene = new Scene(this);
         stage.setTitle("Add Series");
         stage.setScene(scene);
         // stage.show();

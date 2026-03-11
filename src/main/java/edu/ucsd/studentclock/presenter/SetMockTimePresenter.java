@@ -20,7 +20,7 @@ public class SetMockTimePresenter extends AbstractPresenter<SetMockTimeView> imp
         });
 
         view.getSetMockTimeBtn().setOnAction(e -> {
-            String mockTimeStr = view.constructTimestamp();
+            String mockTimeStr = view.getDateString() + "T" + view.getHour() + ":" + view.getMinute() + ":00Z";
             model.setMockTime(mockTimeStr);
             System.out.println("Setting mock time");
             notifyObservers();
