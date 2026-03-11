@@ -404,7 +404,7 @@ public class ModelBurnDownTest {
             false
         );
         ChartPoint fourth = new ChartPoint(
-            LocalDateTime.now().with(LocalTime.MIN), 
+            LocalDateTime.now(ZoneId.of("Z")).with(LocalTime.MIN), 
             19.25, 
             0, 
             false
@@ -502,7 +502,7 @@ public class ModelBurnDownTest {
             false
         );
         ChartPoint sixth = new ChartPoint(
-            LocalDateTime.now().with(LocalTime.MIN), 
+            LocalDateTime.now(ZoneId.of("Z")).with(LocalTime.MIN), 
             17.0, 
             0, 
             false
@@ -619,7 +619,7 @@ public class ModelBurnDownTest {
             false
         );
         ChartPoint sixth = new ChartPoint(
-            LocalDateTime.now().with(LocalTime.MIN), 
+            LocalDateTime.now(ZoneId.of("Z")).with(LocalTime.MIN), 
             17.0, 
             0, 
             false
