@@ -12,6 +12,7 @@ import java.util.List;
 
 import edu.ucsd.studentclock.presenter.ObserverSubjectInterfaces.Observer;
 import edu.ucsd.studentclock.repository.Repository;
+import edu.ucsd.studentclock.view.PriorityView;
 
 public class Model {
     private Repository repo;
@@ -218,6 +219,53 @@ public class Model {
         return 0;
     }
 
+    public String getStudyStatus(){
+        List<Course> courses = this.getCourses();
+
+        double sumOfPercents = 0;
+        double totalAssignments = 0;
+        int status = 0;
+        String studyStatus = "On track";
+        double value = 0;
+
+        if (courses != null) {
+            for (Course c : courses) {
+                List<Assignment> assignments = c.getAssignments();
+                if (assignments != null) {
+                    for(Assignment a: assignments){
+                        long daysToComplete = this.subtractDate(a.getStartDate(), a.getEndDate());
+                        double totalDailyHrsNeeded = this.getTotalDailyHrsNeeded();
+                        double assignmentWeight = 0;
+                        assignmentWeight = (double) a.getEstimatedHours() / (totalDailyHrsNeeded * daysToComplete);
+                        sumOfPercents += this.getPriorityPercent(a)*assignmentWeight;
+                        System.out.println(totalDailyHrsNeeded);
+                        totalAssignments += 1;
+                    }
+                }
+            }
+            if(totalAssignments != 0){
+                status = (int) sumOfPercents;
+            }
+            if(sumOfPercents==Double.POSITIVE_INFINITY){
+                status = 100;
+            }
+            if(sumOfPercents==Double.NEGATIVE_INFINITY){
+                status = 100;
+            }
+        }
+        
+        if(status == 0){
+            studyStatus = "On track";
+        }
+        else if(status < 0){
+            studyStatus = -status + "% ahead";
+        }
+        else{
+            studyStatus = status + "% behind";
+        }
+        return studyStatus;
+    }
+
     public void clearData() {
         repo.clearData();
     }
@@ -390,6 +438,7 @@ public class Model {
 
     public double getTotalDailyHrsNeeded() {
         List<Assignment> validAssignments = getBDAssignments();
+        //System.out.println(validAssignments.size());
 
         if (validAssignments == null || validAssignments.isEmpty()) {
             return 0.0;
@@ -412,6 +461,8 @@ public class Model {
 
     // Helper method to get assignments that will be shown on burn down chart
     private List<Assignment> getBDAssignments() {
+        //TODO
+        System.out.println("repo size " + repo.getAssignments().size());
         if (repo.getAssignments() != null) {
             List<Assignment> validAssignments = new ArrayList<>();
             Instant currentLocalTime = parseDate(getTime());

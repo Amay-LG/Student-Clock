@@ -108,45 +108,13 @@ public class PriorityPresenter extends AbstractPresenter<PriorityView> implement
         updateStudyHrs();
         updateAssignments();
         updateTimeLabel();
-        //TODO 
         updateStudyStatus();
     }
-
     
+
+    //TODO update study status
     public void updateStudyStatus(){
-        List<Course> courses = model.getCourses();
-
-        double sumOfPercents = 0;
-        double totalAssignments = 0;
-        int status = 0;
-        String studyStatus = "On track";
-
-        if (courses != null) {
-            for (Course c : courses) {
-                List<Assignment> assignments = c.getAssignments();
-                if (assignments != null) {
-                    for(Assignment a: assignments){
-                        long daysToComplete = model.subtractDate(a.getStartDate(), a.getEndDate());
-                        double totalDailyHrsNeeded = model.getTotalDailyHrsNeeded();
-                        double assignmentWeight = (double) a.getEstimatedHours() / (totalDailyHrsNeeded * daysToComplete);
-                        sumOfPercents += model.getPriorityPercent(a)*assignmentWeight;
-                        totalAssignments += 1;
-                    }
-                }
-            }
-            if(totalAssignments != 0){
-                status = (int) Math.round(sumOfPercents);
-            }
-        }
-        if(status == 0){
-            studyStatus = "On track";
-        }
-        else if(status < 0){
-            studyStatus = -status + "% ahead";
-        }
-        else{
-            studyStatus = status + "% behind";
-        }
+        String studyStatus = model.getStudyStatus();
         view.updateOverallStudyStatus(studyStatus);
     }
     
