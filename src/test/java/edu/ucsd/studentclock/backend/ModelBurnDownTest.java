@@ -20,16 +20,42 @@ import java.time.ZoneId;
 import java.util.List;
 
 public class ModelBurnDownTest {
-    private Course course;
-    private Assignment assignment;
-    private IDataSource dataSource; 
+    private DatabaseInitializer databaseInitializer;
+    private ICourseDAO courseDAO;
+    private ISeriesDAO seriesDAO;
+    private IAssignmentDAO assignmentDAO;
+    private IWeeklyStudyHoursDAO weeklyStudyHoursDAO;
+    private ITimeEntryDAO timeEntryDAO;
     private Repository repo;
     private Model model;
-
+    private Course course;
+    private Assignment assignment;
+    
     @BeforeEach
     void setup() {
-        dataSource = new SQLDataSource();
-        repo = new Repository(dataSource);
+        databaseInitializer = new DatabaseInitializer();
+        databaseInitializer.initialize();
+        
+        courseDAO = new CourseSQLDAO();
+        seriesDAO = new SeriesSQLDAO();
+        assignmentDAO = new AssignmentSQLDAO();
+        weeklyStudyHoursDAO = new WeeklyStudyHoursSQLDAO();
+        timeEntryDAO = new TimeEntrySQLDAO();
+
+        courseDAO.setSeriesDAO(seriesDAO);
+        courseDAO.setTimeEntryDAO(timeEntryDAO);
+
+        seriesDAO.setCourseDAO(courseDAO);
+        seriesDAO.setTimeEntryDAO(timeEntryDAO);
+
+        assignmentDAO.setCourseDAO(courseDAO);
+        assignmentDAO.setSeriesDAO(seriesDAO);
+        assignmentDAO.setTimeEntryDAO(timeEntryDAO);
+
+        timeEntryDAO.setAssignmentDAO(assignmentDAO);
+
+        repo = new Repository(courseDAO, seriesDAO, assignmentDAO, weeklyStudyHoursDAO, timeEntryDAO);
+
         model = new Model(repo);
         model.clearData();
     }

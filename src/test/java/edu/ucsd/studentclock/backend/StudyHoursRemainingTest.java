@@ -2,7 +2,17 @@ package edu.ucsd.studentclock.backend;
 
 import edu.ucsd.studentclock.model.*;
 import edu.ucsd.studentclock.repository.Repository;
-import edu.ucsd.studentclock.datasource.SQLDataSource;
+import edu.ucsd.studentclock.datasource.AssignmentSQLDAO;
+import edu.ucsd.studentclock.datasource.CourseSQLDAO;
+import edu.ucsd.studentclock.datasource.DatabaseInitializer;
+import edu.ucsd.studentclock.datasource.IAssignmentDAO;
+import edu.ucsd.studentclock.datasource.ICourseDAO;
+import edu.ucsd.studentclock.datasource.ISeriesDAO;
+import edu.ucsd.studentclock.datasource.ITimeEntryDAO;
+import edu.ucsd.studentclock.datasource.IWeeklyStudyHoursDAO;
+import edu.ucsd.studentclock.datasource.SeriesSQLDAO;
+import edu.ucsd.studentclock.datasource.TimeEntrySQLDAO;
+import edu.ucsd.studentclock.datasource.WeeklyStudyHoursSQLDAO;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -16,18 +26,45 @@ import java.time.ZoneId;
 import java.time.temporal.TemporalAdjusters;
 
 public class StudyHoursRemainingTest {
-    private Course course;
-    private Assignment assignment;
-    private SQLDataSource dataSource;
+    private DatabaseInitializer databaseInitializer;
+    private ICourseDAO courseDAO;
+    private ISeriesDAO seriesDAO;
+    private IAssignmentDAO assignmentDAO;
+    private IWeeklyStudyHoursDAO weeklyStudyHoursDAO;
+    private ITimeEntryDAO timeEntryDAO;
     private Repository repo;
     private Model model;
+    private Course course;
+    private Assignment assignment;
 
     @BeforeEach
     void setup() {
-        dataSource = new SQLDataSource();
-        repo = new Repository(dataSource);
+        databaseInitializer = new DatabaseInitializer();
+        databaseInitializer.initialize();
+        
+        courseDAO = new CourseSQLDAO();
+        seriesDAO = new SeriesSQLDAO();
+        assignmentDAO = new AssignmentSQLDAO();
+        weeklyStudyHoursDAO = new WeeklyStudyHoursSQLDAO();
+        timeEntryDAO = new TimeEntrySQLDAO();
+
+        courseDAO.setSeriesDAO(seriesDAO);
+        courseDAO.setTimeEntryDAO(timeEntryDAO);
+
+        seriesDAO.setCourseDAO(courseDAO);
+        seriesDAO.setTimeEntryDAO(timeEntryDAO);
+
+        assignmentDAO.setCourseDAO(courseDAO);
+        assignmentDAO.setSeriesDAO(seriesDAO);
+        assignmentDAO.setTimeEntryDAO(timeEntryDAO);
+
+        timeEntryDAO.setAssignmentDAO(assignmentDAO);
+
+        repo = new Repository(courseDAO, seriesDAO, assignmentDAO, weeklyStudyHoursDAO, timeEntryDAO);
+
         model = new Model(repo);
         model.clearData();
+        model.addWeeklyHours();
 
         course = new Course("CSE 110", 0);
         model.addCourse(course);

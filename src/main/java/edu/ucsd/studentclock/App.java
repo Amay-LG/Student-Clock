@@ -1,8 +1,7 @@
 package edu.ucsd.studentclock;
 
-import edu.ucsd.studentclock.datasource.IDataSource;
-
-import edu.ucsd.studentclock.datasource.SQLDataSource;
+import edu.ucsd.studentclock.datasource.*;
+import edu.ucsd.studentclock.repository.Repository;
 import edu.ucsd.studentclock.model.Model;
 
 import edu.ucsd.studentclock.presenter.AddAssignPresenter;
@@ -14,8 +13,6 @@ import edu.ucsd.studentclock.presenter.PresenterManager;
 import edu.ucsd.studentclock.presenter.PriorityPresenter;
 import edu.ucsd.studentclock.presenter.SettingsPresenter;
 import edu.ucsd.studentclock.presenter.WelcomePresenter;
-
-import edu.ucsd.studentclock.repository.Repository;
 
 import edu.ucsd.studentclock.view.AddAssignView;
 import edu.ucsd.studentclock.view.AddCourseView;
@@ -33,12 +30,28 @@ public class App extends Application {
 
     @Override
     public void start(Stage primaryStage) {
+        DatabaseInitializer databaseInitializer = new DatabaseInitializer();
+        databaseInitializer.initialize();
+        
+        ICourseDAO courseDAO = new CourseSQLDAO();
+        ISeriesDAO seriesDAO = new SeriesSQLDAO();
+        IAssignmentDAO assignmentDAO = new AssignmentSQLDAO();
+        IWeeklyStudyHoursDAO weeklyStudyHoursDAO = new WeeklyStudyHoursSQLDAO();
+        ITimeEntryDAO timeEntryDAO = new TimeEntrySQLDAO();
 
-        IDataSource dataSource = new SQLDataSource();
+        courseDAO.setSeriesDAO(seriesDAO);
+        courseDAO.setTimeEntryDAO(timeEntryDAO);
 
+        seriesDAO.setCourseDAO(courseDAO);
+        seriesDAO.setTimeEntryDAO(timeEntryDAO);
 
+        assignmentDAO.setCourseDAO(courseDAO);
+        assignmentDAO.setSeriesDAO(seriesDAO);
+        assignmentDAO.setTimeEntryDAO(timeEntryDAO);
 
-        Repository repository = new Repository(dataSource);
+        timeEntryDAO.setAssignmentDAO(assignmentDAO);
+
+        Repository repository = new Repository(courseDAO, seriesDAO, assignmentDAO, weeklyStudyHoursDAO, timeEntryDAO);
         Model sharedModel = new Model(repository);
 
         // Popup stages

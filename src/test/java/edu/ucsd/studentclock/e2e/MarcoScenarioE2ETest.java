@@ -1,6 +1,16 @@
 package edu.ucsd.studentclock.e2e;
 
-import edu.ucsd.studentclock.datasource.SQLDataSource;
+import edu.ucsd.studentclock.datasource.AssignmentSQLDAO;
+import edu.ucsd.studentclock.datasource.CourseSQLDAO;
+import edu.ucsd.studentclock.datasource.DatabaseInitializer;
+import edu.ucsd.studentclock.datasource.IAssignmentDAO;
+import edu.ucsd.studentclock.datasource.ICourseDAO;
+import edu.ucsd.studentclock.datasource.ISeriesDAO;
+import edu.ucsd.studentclock.datasource.ITimeEntryDAO;
+import edu.ucsd.studentclock.datasource.IWeeklyStudyHoursDAO;
+import edu.ucsd.studentclock.datasource.SeriesSQLDAO;
+import edu.ucsd.studentclock.datasource.TimeEntrySQLDAO;
+import edu.ucsd.studentclock.datasource.WeeklyStudyHoursSQLDAO;
 import edu.ucsd.studentclock.model.*;
 import edu.ucsd.studentclock.repository.Repository;
 import org.junit.jupiter.api.BeforeEach;
@@ -38,9 +48,14 @@ import static org.junit.jupiter.api.Assertions.*;
  */
 @DisplayName("E2E Scenario: Marco Falls Behind and Recovers")
 public class MarcoScenarioE2ETest {
-
-    private Model model;
+    private DatabaseInitializer databaseInitializer;
+    private ICourseDAO courseDAO;
+    private ISeriesDAO seriesDAO;
+    private IAssignmentDAO assignmentDAO;
+    private IWeeklyStudyHoursDAO weeklyStudyHoursDAO;
+    private ITimeEntryDAO timeEntryDAO;
     private Repository repo;
+    private Model model;
 
     // Course IDs
     private int cse110Id;
@@ -56,9 +71,32 @@ public class MarcoScenarioE2ETest {
 
     @BeforeEach
     public void setUp() {
-        repo = new Repository(new SQLDataSource());
+        databaseInitializer = new DatabaseInitializer();
+        databaseInitializer.initialize();
+        
+        courseDAO = new CourseSQLDAO();
+        seriesDAO = new SeriesSQLDAO();
+        assignmentDAO = new AssignmentSQLDAO();
+        weeklyStudyHoursDAO = new WeeklyStudyHoursSQLDAO();
+        timeEntryDAO = new TimeEntrySQLDAO();
+
+        courseDAO.setSeriesDAO(seriesDAO);
+        courseDAO.setTimeEntryDAO(timeEntryDAO);
+
+        seriesDAO.setCourseDAO(courseDAO);
+        seriesDAO.setTimeEntryDAO(timeEntryDAO);
+
+        assignmentDAO.setCourseDAO(courseDAO);
+        assignmentDAO.setSeriesDAO(seriesDAO);
+        assignmentDAO.setTimeEntryDAO(timeEntryDAO);
+
+        timeEntryDAO.setAssignmentDAO(assignmentDAO);
+
+        repo = new Repository(courseDAO, seriesDAO, assignmentDAO, weeklyStudyHoursDAO, timeEntryDAO);
+
         model = new Model(repo);
         model.clearData();
+        model.addWeeklyHours();
 
         // Set mock time to Monday, February 16, 2026, 8:00 AM PST = 16:00 UTC
         model.setClock(Clock.fixed(Instant.parse("2026-02-16T16:00:00Z"), ZoneOffset.UTC));
