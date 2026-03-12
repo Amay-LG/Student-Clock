@@ -19,12 +19,13 @@ public class SetMockTimePresenter extends AbstractPresenter<SetMockTimeView> imp
         super(model, view);
 
 
-        view.getCurrTimeBtn().setOnAction(e -> {                                                                             model.setClock(Clock.systemDefaultZone());                                                                 
+        view.getCurrTimeBtn().setOnAction(e -> { 
+            model.setClock(Clock.systemDefaultZone());                                                                 
             notifyObservers();
         });
 
         view.getSetMockTimeBtn().setOnAction(e -> {
-            String mockTimeStr = view.constructTimestamp();
+            String mockTimeStr = view.getDateString() + "T" + view.getHour() + ":" + view.getMinute() + ":00Z";
             // constructTimestamp() appends "Z" but the user entered PST time, not UTC.
             // Strip the Z and interpret as America/Los_Angeles, then convert to UTC.
             ZoneId pst = ZoneId.of("America/Los_Angeles");
