@@ -8,12 +8,12 @@ import java.util.List;
 
 import edu.ucsd.studentclock.repository.Repository;
 
-public class StatsService {
+public class StatsService implements IStatsService{
     private final Repository repo;
     private final ZoneId pstZone = ZoneId.of("America/Los_Angeles");
-    private final TimeService timeService;
+    private final ITimeService timeService;
 
-    public StatsService(Repository repo, TimeService timeService) {
+    public StatsService(Repository repo, ITimeService timeService) {
         this.repo = repo;
         this.timeService = timeService;
     }

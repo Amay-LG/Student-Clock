@@ -6,11 +6,11 @@ import java.util.List;
 
 import edu.ucsd.studentclock.repository.Repository;
 
-public class PriorityService {
-    Repository repo;
-    TimeService timeService;
+public class PriorityService implements IPriorityService{
+    private Repository repo;
+    private ITimeService timeService;
 
-    public PriorityService (Repository repo, TimeService timeService) {
+    public PriorityService (Repository repo, ITimeService timeService) {
         this.repo = repo;
         this.timeService = timeService;
     }
@@ -54,13 +54,18 @@ public class PriorityService {
     public double getPriority(Assignment assignment){
         String currDate = timeService.getTime();
 
+        if (DateUtils.daysBetween(assignment.getStartDate(), assignment.getEndDate()) == 0) {
+            return Double.POSITIVE_INFINITY;
+        }
+
         if (DateUtils.daysBetween(assignment.getStartDate(), currDate) < 0) {
             return Double.NEGATIVE_INFINITY;
-        } else if ((DateUtils.daysBetween(currDate, assignment.getEndDate()) < 0) 
+        } else if ((DateUtils.daysBetween(currDate, assignment.getEndDate()) <= 0) 
                     && assignment.getLateDate() != null 
                     && DateUtils.daysBetween(currDate, assignment.getLateDate()) >= 0) {
             return Double.POSITIVE_INFINITY;
-        } else {
+        } 
+        else {
             double expectedHrsCompleted = calculateExpectedHours(assignment);
 
             if (expectedHrsCompleted > assignment.getEstimatedHours()) {
@@ -75,10 +80,6 @@ public class PriorityService {
 
     private double calculateExpectedHours(Assignment assignment){
         long daysToComplete = DateUtils.daysBetween(assignment.getStartDate(), assignment.getEndDate());
-
-        if (daysToComplete == 0) {
-            return Double.POSITIVE_INFINITY;
-        }
 
         String currDate = timeService.getTime();
 

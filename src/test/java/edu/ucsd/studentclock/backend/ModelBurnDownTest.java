@@ -80,8 +80,8 @@ public class ModelBurnDownTest {
             null, false, null, course, 15
         );
 
-        model.addAssignment(assignment, null, course);
-        model.addAssignment(assign2, null, course);
+        model.addAssignment(assignment, null, course.getId());
+        model.addAssignment(assign2, null, course.getId());
 
         assertEquals(25.0, model.getExpWorkHours());
     }
@@ -109,8 +109,8 @@ public class ModelBurnDownTest {
             null, false, null, course2, 5
         );
 
-        model.addAssignment(assignment, null, course);
-        model.addAssignment(assign2, null, course2);
+        model.addAssignment(assignment, null, course.getId());
+        model.addAssignment(assign2, null, course2.getId());
 
         assertEquals(15, model.getExpWorkHours());
     }
@@ -149,8 +149,8 @@ public class ModelBurnDownTest {
             null, false, null, course, 10
         );
 
-        model.addAssignment(assignment, null, course);
-        model.addAssignment(assignment2, null, course);
+        model.addAssignment(assignment, null, course.getId());
+        model.addAssignment(assignment2, null, course.getId());
 
         assertEquals(null, model.getBDStartDate());
     }
@@ -175,8 +175,8 @@ public class ModelBurnDownTest {
             null, false, null, course, 10
         );
 
-        model.addAssignment(assignment, null, course);
-        model.addAssignment(assign2, null, course);
+        model.addAssignment(assignment, null, course.getId());
+        model.addAssignment(assign2, null, course.getId());
 
         LocalDateTime start = LocalDateTime.ofInstant(Instant.parse(assign2.getStartDate() + "Z"), ZoneId.of("Z"));
         assertEquals(start, model.getBDStartDate());
@@ -205,8 +205,8 @@ public class ModelBurnDownTest {
             null, false, null, course2, 10
         );
 
-        model.addAssignment(assignment, null, course);
-        model.addAssignment(assign2, null, course2);
+        model.addAssignment(assignment, null, course.getId());
+        model.addAssignment(assign2, null, course2.getId());
 
         LocalDateTime start = LocalDateTime.ofInstant(Instant.parse(assign2.getStartDate() + "Z"), ZoneId.of("Z"));
         assertEquals(start, model.getBDStartDate());
@@ -246,8 +246,8 @@ public class ModelBurnDownTest {
             null, false, null, course, 10
         );
 
-        model.addAssignment(assignment, null, course);
-        model.addAssignment(assignment2, null, course);
+        model.addAssignment(assignment, null, course.getId());
+        model.addAssignment(assignment2, null, course.getId());
 
         assertEquals(null, model.getBDEndDate());
     }
@@ -272,8 +272,8 @@ public class ModelBurnDownTest {
             null, false, null, course, 10
         );
 
-        model.addAssignment(assignment, null, course);
-        model.addAssignment(assign2, null, course);
+        model.addAssignment(assignment, null, course.getId());
+        model.addAssignment(assign2, null, course.getId());
 
         LocalDateTime start = LocalDateTime.ofInstant(Instant.parse(assign2.getEndDate() + "Z"), ZoneId.of("Z"));
         assertEquals(start, model.getBDEndDate());
@@ -302,8 +302,8 @@ public class ModelBurnDownTest {
             null, false, null, course2, 10
         );
 
-        model.addAssignment(assignment, null, course);
-        model.addAssignment(assign2, null, course2);
+        model.addAssignment(assignment, null, course.getId());
+        model.addAssignment(assign2, null, course2.getId());
 
         LocalDateTime start = LocalDateTime.ofInstant(Instant.parse(assign2.getEndDate() + "Z"), ZoneId.of("Z"));
         assertEquals(start, model.getBDEndDate());
@@ -343,8 +343,8 @@ public class ModelBurnDownTest {
             null, false, null, course, 10
         );
 
-        model.addAssignment(assignment, null, course);
-        model.addAssignment(assignment2, null, course);
+        model.addAssignment(assignment, null, course.getId());
+        model.addAssignment(assignment2, null, course.getId());
 
         assertEquals(null, model.getChartPoints());
     }
@@ -369,8 +369,8 @@ public class ModelBurnDownTest {
             null, false, null, course, 10
         );
 
-        model.addAssignment(assignment, null, course);
-        model.addAssignment(assign2, null, course);
+        model.addAssignment(assignment, null, course.getId());
+        model.addAssignment(assign2, null, course.getId());
 
         TimeEntry te = new TimeEntry(
             0, assign2, 45, 
@@ -448,8 +448,8 @@ public class ModelBurnDownTest {
             null, false, null, course, 10
         );
 
-        model.addAssignment(assignment, null, course);
-        model.addAssignment(assign2, null, course);
+        model.addAssignment(assignment, null, course.getId());
+        model.addAssignment(assign2, null, course.getId());
 
         TimeEntry te = new TimeEntry(
             0, assign2, 45, 
@@ -565,8 +565,8 @@ public class ModelBurnDownTest {
             null, false, null, course, 10
         );
 
-        model.addAssignment(assignment, null, course);
-        model.addAssignment(assign2, null, course);
+        model.addAssignment(assignment, null, course.getId());
+        model.addAssignment(assign2, null, course.getId());
 
         TimeEntry te = new TimeEntry(
             0, assign2, 45, 
@@ -680,7 +680,7 @@ public class ModelBurnDownTest {
             null, false, null, course, 10
         );
 
-        model.addAssignment(assignment, null, course);
+        model.addAssignment(assignment, null, course.getId());
 
         ChartPoint first = new ChartPoint(
             LocalDateTime.ofInstant(parseDate(assignment.getStartDate()), ZoneId.of("Z")).with(LocalTime.MIN), 
@@ -726,7 +726,7 @@ public class ModelBurnDownTest {
             "2026-02-23T11:00:00", "2026-02-23T13:00:00"
         );
 
-        model.addAssignment(assignment, null, course);
+        model.addAssignment(assignment, null, course.getId());
         model.addTimeEntry(te);
 
         ChartPoint first = new ChartPoint(

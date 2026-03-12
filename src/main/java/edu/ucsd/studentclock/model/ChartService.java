@@ -11,11 +11,11 @@ import java.util.List;
 
 import edu.ucsd.studentclock.repository.Repository;
 
-public class ChartService {
-    Repository repo;
-    TimeService timeService;
-    PriorityService priorityService;
-    public ChartService(Repository repo, TimeService timeService, PriorityService priorityService){
+public class ChartService implements IChartService {
+    private Repository repo;
+    private ITimeService timeService;
+    private IPriorityService priorityService;
+    public ChartService(Repository repo, ITimeService timeService, IPriorityService priorityService){
         this.repo = repo;
         this.timeService = timeService;
         this.priorityService = priorityService;

@@ -8,10 +8,10 @@ import edu.ucsd.studentclock.repository.Repository;
 
 public class Model {
     private Repository repo;
-    private TimeService timeService;
-    private PriorityService priorityService;
-    private ChartService chartService;
-    private StatsService statsService;
+    private ITimeService timeService;
+    private IPriorityService priorityService;
+    private IChartService chartService;
+    private IStatsService statsService;
 
 
     // default constructor with hardcoded instances of services
@@ -24,8 +24,8 @@ public class Model {
     }
 
     // constructing for testing with injected services
-    public Model(Repository repo, TimeService timeService, PriorityService priorityService,
-                 ChartService chartService, StatsService statsService) {
+    public Model(Repository repo, ITimeService timeService, IPriorityService priorityService,
+                 IChartService chartService, IStatsService statsService) {
         this.repo = repo;
         this.timeService = timeService;
         this.priorityService = priorityService;
@@ -71,17 +71,12 @@ public class Model {
         int newId = repo.addAssignment(assignment, seriesId, courseId);
         if (newId == -1) return false;
         assignment.setId(newId);
+        assignment.getCourse().addAssignment(assignment);
         return true;
     }
 
-    public void addAssignment(Assignment assignment, Series series, Course course) {
-        Integer seriesID = (series != null) ? series.getId() : null;
-        assignment.setId(repo.addAssignment(assignment, seriesID, course.getId()));
-        course.addAssignment(assignment);
-    }
-
     public boolean validateAssignmentDate(Assignment assignment) {
-        return DateUtils.daysBetween(assignment.getStartDate(), assignment.getEndDate()) > 0;
+        return DateUtils.daysBetween(assignment.getStartDate(), assignment.getEndDate()) >= 0;
     }
 
     public Assignment getAssignmentById(int assignId) {
@@ -99,11 +94,10 @@ public class Model {
 
     public void deleteAssignment(Assignment assignment) {
         repo.deleteAssignment(assignment.getId());
+        assignment.getCourse().removeAssignment(assignment);
     }
 
-    public int behindSchedule(Assignment assignment) {
-        return 0;
-    }
+
 
     // series methods
 
@@ -209,5 +203,10 @@ public class Model {
 
     public void clearData() {
         repo.clearData();
+    }
+
+    public int behindSchedule(Assignment assignment) {
+        double percent = priorityService.getPriorityPercent(assignment);
+        return (int) Math.max(0, Math.min(100, percent));
     }
 }

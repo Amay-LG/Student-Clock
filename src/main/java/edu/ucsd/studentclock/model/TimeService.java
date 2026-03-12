@@ -3,7 +3,7 @@ package edu.ucsd.studentclock.model;
 import java.time.Clock;
 import java.time.Instant;
 
-public class TimeService {
+public class TimeService implements ITimeService{
     private Clock clock;
 
     public TimeService() {
