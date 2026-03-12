@@ -26,27 +26,22 @@ public class AddCourseView extends GridPane {
         txtCourseName = new TextField();
         ButtonBar btnBar = new ButtonBar();
         btnBar.getButtons().addAll(addBtn, cancelBtn);
-
-        cancelBtn.setOnAction(e->{
-            this.hide();
-        });
         
         this.setStyle("-fx-background-color: #FFFFFF;");
 
-        GridPane grid = new GridPane();
-        grid.setMinSize(400, 100);
-        grid.setAlignment(Pos.CENTER);
-        grid.setHgap(10);
-        grid.setVgap(10);
-        grid.setPadding(new Insets(25, 25, 25, 25));
+        this.setMinSize(400, 100);
+        this.setAlignment(Pos.CENTER);
+        this.setHgap(10);
+        this.setVgap(10);
+        this.setPadding(new Insets(25, 25, 25, 25));
 
-        grid.add(lblCourseName, 0, 0);
-        grid.add(txtCourseName, 1, 0);
-        grid.add(errorLabel, 1, 1);
+        this.add(lblCourseName, 0, 0);
+        this.add(txtCourseName, 1, 0);
+        this.add(errorLabel, 1, 1);
         errorLabel.setVisible(false);
-        grid.add(btnBar, 1, 2);
+        this.add(btnBar, 1, 2);
 
-        Scene scene = new Scene(grid);
+        Scene scene = new Scene(this);
         stage.setTitle("Add Course");
         stage.setScene(scene);
         // stage.show();

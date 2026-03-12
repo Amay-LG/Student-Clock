@@ -11,7 +11,6 @@ import edu.ucsd.studentclock.model.TimeEntry;
 public class Repository {
     private IDataSource dataSource;
     public Repository(IDataSource dataSource) {
-
         this.dataSource = dataSource;
     }
 

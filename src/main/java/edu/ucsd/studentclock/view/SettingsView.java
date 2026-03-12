@@ -10,7 +10,7 @@ import javafx.stage.Stage;
 import javafx.scene.control.*;
 import javafx.scene.text.Text;
 
-public class SettingsView extends BorderPane {
+public class SettingsView extends BorderPane{
     private Runnable onSave;
     private Stage stage;
     private Button cancelBtn;
@@ -28,22 +28,22 @@ public class SettingsView extends BorderPane {
 
         cancelBtn = new Button("Cancel");
         // Should maybe have event handlers in the presenter (future me problem)
-        cancelBtn.setOnAction(e -> {
-            this.hide();
-        });
+        // cancelBtn.setOnAction(e -> {
+        //     this.hide();
+        // });
 
         editBtn = new Button("Edit");
-        editBtn.setOnAction(e -> {
-            weeklyHrsText.setDisable(false);
-        });
+        // editBtn.setOnAction(e -> {
+        //     weeklyHrsText.setDisable(false);
+        // });
 
         saveBtn = new Button("Save");
-        saveBtn.setOnAction(e -> {
-            if (onSave != null) {
-                System.out.println("saving");
-                onSave.run();
-            }
-        });
+        // saveBtn.setOnAction(e -> {
+        //     if (onSave != null) {
+        //         System.out.println("saving");
+        //         onSave.run();
+        //     }
+        // });
 
         ButtonBar btnBar = new ButtonBar();
         btnBar.getButtons().addAll(cancelBtn, editBtn, saveBtn);
@@ -76,8 +76,16 @@ public class SettingsView extends BorderPane {
         weeklyHrsText.setDisable(true);
     }
 
+    public void enableText() {
+        weeklyHrsText.setDisable(false);
+    }
+
     public String getStudyHours() {
         return weeklyHrsText.getText();
+    }
+
+    public Button getEditButton() {
+        return editBtn;
     }
 
     public Button getCancelButton() {
