@@ -2,6 +2,7 @@ package edu.ucsd.studentclock.model;
 
 import java.time.Clock;
 import java.time.Instant;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.time.ZoneId;
@@ -68,8 +69,14 @@ public class Model {
     }
 
     private Instant parseDate(String date) {
-        if (!date.endsWith("Z")) date = date + "Z";
-        return Instant.parse(date);
+
+        if (date.contains("T")) {
+            return Instant.parse(date);
+        }
+
+        return LocalDate.parse(date)
+                .atStartOfDay(ZoneOffset.UTC)
+                .toInstant();
     }
 
     public boolean addSeries(Series series, Course course) {
