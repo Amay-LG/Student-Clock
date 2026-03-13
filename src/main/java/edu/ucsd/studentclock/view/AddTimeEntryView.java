@@ -117,7 +117,6 @@ public class AddTimeEntryView extends GridPane {
 
     public String getStartDateString() {
         if (startDate.getValue() == null) {
-            System.out.println("DEBUG: View: Start date value null");
             return "";
         }
         return startDate.getValue().toString();
@@ -129,7 +128,6 @@ public class AddTimeEntryView extends GridPane {
     }
 
     public String constructStartTimestamp() {
-        System.out.println("DEBUG: View construct start timestamp: " + getStartDateString());
         if (startHour.getValue() == null || startMin.getValue() == null) {
             return "";
         }
