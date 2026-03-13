@@ -1,31 +1,40 @@
 package edu.ucsd.studentclock.model;
 
-import java.util.List;
 import java.util.ArrayList;
+import java.util.List;
 
+/**
+ * Represents a course and its associated assignments and series.
+ */
 public class Course {
-    
     private String name;
     private int id;
     private List<Assignment> assignmentList;
     private List<Series> seriesList;
 
-
-
-    public Course(String name){
+    /**
+     * Creates a course with a default id of 0.
+     *
+     * @param name the course name
+     */
+    public Course(String name) {
         this.name = name;
         this.id = 0;
-
-        assignmentList = new ArrayList<Assignment>();
-        seriesList = new ArrayList<Series>();
+        assignmentList = new ArrayList<>();
+        seriesList = new ArrayList<>();
     }
 
-    public Course(String name, int id){
+    /**
+     * Creates a course with the given id.
+     *
+     * @param name the course name
+     * @param id the course id
+     */
+    public Course(String name, int id) {
         this.name = name;
         this.id = id;
-
-        assignmentList = new ArrayList<Assignment>();
-        seriesList = new ArrayList<Series>();
+        assignmentList = new ArrayList<>();
+        seriesList = new ArrayList<>();
     }
 
     public int getId() {
@@ -44,7 +53,7 @@ public class Course {
         return assignmentList;
     }
 
-    public void setSeries(List<Series> input){
+    public void setSeries(List<Series> input) {
         this.seriesList = input;
     }
 
@@ -53,13 +62,10 @@ public class Course {
     }
 
     public void setAssignments(List<Assignment> input) {
-        System.out.println("DEBUG Course.setAssignments: Setting " + input.size() + " assignments for course " + this.name);
         this.assignmentList = input;
-        System.out.println("DEBUG Course.setAssignments: assignmentList.size() is now " + this.assignmentList.size());     
     }
 
-
-    public void addAssignment(Assignment assignment){
+    public void addAssignment(Assignment assignment) {
         assignmentList.add(assignment);
     }
 
@@ -67,10 +73,9 @@ public class Course {
         assignmentList.remove(assignment);
     }
 
-    public void addSeries(Series series){
+    public void addSeries(Series series) {
         seriesList.add(series);
     }
-
 
     @Override
     public String toString() {

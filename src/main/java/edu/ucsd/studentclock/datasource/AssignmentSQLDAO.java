@@ -1,14 +1,21 @@
 package edu.ucsd.studentclock.datasource;
 
+import edu.ucsd.studentclock.model.Assignment;
 import edu.ucsd.studentclock.model.Course;
 import edu.ucsd.studentclock.model.Series;
-import edu.ucsd.studentclock.model.Assignment;
+
 import java.sql.*;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.logging.Level;
+import java.util.logging.Logger;
 
+/**
+ * SQLite-backed data access object for assignments.
+ */
 public class AssignmentSQLDAO implements IAssignmentDAO {
     private static final String url = "jdbc:sqlite:studentclock.db?foreign_keys=on";
+    private static final Logger LOGGER = Logger.getLogger(AssignmentSQLDAO.class.getName());
 
     private ICourseDAO courseDAO;
     private ISeriesDAO seriesDAO;
@@ -32,6 +39,12 @@ public class AssignmentSQLDAO implements IAssignmentDAO {
         this.timeEntryDAO = timeEntryDAO;
     }
 
+    /**
+     * Returns all persisted assignments with their associated course, series,
+     * and accumulated time worked.
+     *
+     * @return the stored assignments
+     */
     public List<Assignment> getAssignments() {
         String query = "SELECT * FROM assignments;";
         List<Assignment> assignments = new ArrayList<>();
@@ -52,19 +65,24 @@ public class AssignmentSQLDAO implements IAssignmentDAO {
                 Course course = courseDAO.getShallowCourseById(resultSet.getInt("course_id"), connection);
 
                 Assignment assignment = new Assignment(name, id, startDate, endDate, lateDate, isDone, series, course, estimatedHours);
-                // Load total minutes worked from time_entries table
                 double totalMinutes = timeEntryDAO.getTotalMinutesWorked(id, connection);
                 assignment.addMinutes(totalMinutes);
 
                 assignments.add(assignment);
             }
         } catch (SQLException e) {
-            e.printStackTrace();
+            LOGGER.log(Level.SEVERE, "Failed to load assignments.", e);
         }
 
         return assignments;
     }
 
+    /**
+     * Returns the assignment with the given id, or null if none is found.
+     *
+     * @param id the assignment id
+     * @return the matching assignment, or null
+     */
     public Assignment getAssignmentById(int id) {
         String query = "SELECT * FROM assignments WHERE id = ?;";
 
@@ -85,35 +103,37 @@ public class AssignmentSQLDAO implements IAssignmentDAO {
                     Course course = courseDAO.getShallowCourseById(resultSet.getInt("course_id"), connection);
 
                     Assignment assignment = new Assignment(name, id, startDate, endDate, lateDate, isDone, series, course, estimatedHours);
-                    // Load total minutes worked from time_entries table
                     double totalMinutes = timeEntryDAO.getTotalMinutesWorked(id, connection);
                     assignment.addMinutes(totalMinutes);
 
                     return assignment;
                 }
-            } catch (SQLException e) {
-                e.printStackTrace();
             }
         } catch (SQLException e) {
-            e.printStackTrace();
+            LOGGER.log(Level.SEVERE, "Failed to load assignment with id " + id + ".", e);
         }
 
         return null;
     }
 
+    /**
+     * Persists an assignment and returns its generated id.
+     *
+     * @param assignment the assignment to store
+     * @param seriesId the optional parent series id
+     * @param courseId the owning course id
+     * @return the generated id, or -1 on failure
+     */
     public int addAssignment(Assignment assignment, Integer seriesId, int courseId) {
-        System.out.println("DEBUG: addAssignment called with: " + assignment.getName() + ", seriesId=" + seriesId + ", courseId=" + courseId);
-
         String query = "INSERT INTO assignments(name, start_date, end_date, late_date, is_done, estimated_hours, series_id, course_id) VALUES(?, ?, ?, ?, ?, ?, ?, ?);";
 
         try (Connection connection = DriverManager.getConnection(url);
-             PreparedStatement preparedStatement = connection.prepareStatement(query)) {
+             PreparedStatement preparedStatement = connection.prepareStatement(query, Statement.RETURN_GENERATED_KEYS)) {
             preparedStatement.setString(1, assignment.getName());
             preparedStatement.setString(2, assignment.getStartDate());
             preparedStatement.setString(3, assignment.getEndDate());
 
             String lateDate = assignment.getLateDate();
-
             if (lateDate != null) {
                 preparedStatement.setString(4, lateDate);
             } else {
@@ -132,23 +152,17 @@ public class AssignmentSQLDAO implements IAssignmentDAO {
             preparedStatement.setInt(8, courseId);
 
             int affectedRows = preparedStatement.executeUpdate();
-
             if (affectedRows > 0) {
                 try (ResultSet generatedKeys = preparedStatement.getGeneratedKeys()) {
                     if (generatedKeys.next()) {
-                        int id = generatedKeys.getInt(1);
-                        System.out.println("DEBUG: Assignment inserted successfully with ID: " + id);
-                        return id;
+                        return generatedKeys.getInt(1);
                     }
                 }
             }
-            System.out.println("DEBUG: No rows affected or no generated keys");
-        } catch(SQLException e) {
-            System.out.println("DEBUG: SQLException in addAssignment: " + e.getMessage());
-            e.printStackTrace();
+        } catch (SQLException e) {
+            LOGGER.log(Level.SEVERE, "Failed to add assignment " + assignment.getName() + ".", e);
         }
 
-        System.out.println("DEBUG: addAssignment returning -1 (failure)");
         return -1;
     }
 
@@ -160,11 +174,14 @@ public class AssignmentSQLDAO implements IAssignmentDAO {
             preparedStatement.setInt(1, isDone ? 1 : 0);
             preparedStatement.setInt(2, id);
             preparedStatement.executeUpdate();
-        } catch(SQLException e) {
-            e.printStackTrace();
+        } catch (SQLException e) {
+            LOGGER.log(Level.SEVERE, "Failed to update done status for assignment " + id + ".", e);
         }
     }
 
+    /**
+     * Removes all assignment data and resets SQLite id sequences.
+     */
     public void clearData() {
         String deleteAssignments = "DELETE FROM assignments;";
         String resetSequences = "DELETE FROM sqlite_sequence;";
@@ -174,7 +191,7 @@ public class AssignmentSQLDAO implements IAssignmentDAO {
             statement.execute(deleteAssignments);
             statement.execute(resetSequences);
         } catch (SQLException e) {
-            e.printStackTrace();
+            LOGGER.log(Level.SEVERE, "Failed to clear assignment data.", e);
         }
     }
 }

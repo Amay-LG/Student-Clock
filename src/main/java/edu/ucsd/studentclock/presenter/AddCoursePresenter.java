@@ -1,9 +1,5 @@
 package edu.ucsd.studentclock.presenter;
 
-import java.util.ArrayList;
-import java.util.List;
-
-import edu.ucsd.studentclock.model.Assignment;
 import edu.ucsd.studentclock.model.Course;
 import edu.ucsd.studentclock.model.Model;
 import edu.ucsd.studentclock.view.AddCourseView;
@@ -11,7 +7,6 @@ import edu.ucsd.studentclock.view.AddCourseView;
 public class AddCoursePresenter extends AbstractPresenter<AddCourseView> {
 
     private Runnable onAdd;
-    private Runnable onCancel;
 
     public AddCoursePresenter(Model model, AddCourseView view) {
         super(model, view);
@@ -27,15 +22,12 @@ public class AddCoursePresenter extends AbstractPresenter<AddCourseView> {
                 view.hide();
                 if (onAdd != null) { onAdd.run(); }
             }
-                
         });
         this.view.getCancelBtn().setOnAction(e -> {
             view.hideErrorMsg();
             view.eraseText();
             view.hide();
         });
-
-        updateView();
     }
 
     @Override
@@ -47,13 +39,7 @@ public class AddCoursePresenter extends AbstractPresenter<AddCourseView> {
         this.onAdd = action;
     }
 
-    public void setOnCancel(Runnable action) {
-        this.onCancel = action;
-    }
-
     public void updateView() {
-        //get data from model
-
+        throw new UnsupportedOperationException("Not implemented yet");
     }
-
 }

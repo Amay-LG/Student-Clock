@@ -15,7 +15,6 @@ import edu.ucsd.studentclock.datasource.TimeEntrySQLDAO;
 import edu.ucsd.studentclock.datasource.WeeklyStudyHoursSQLDAO;
 
 import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.DisplayName;
 
