@@ -2,6 +2,7 @@ package edu.ucsd.studentclock.model;
 
 import java.time.Clock;
 import java.time.Instant;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
 
@@ -98,6 +99,7 @@ public class Model {
         }
 
         return Instant.parse(date);
+
     }
 
     public List<Assignment> getAssignments() {

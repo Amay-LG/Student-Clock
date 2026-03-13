@@ -10,6 +10,7 @@ import javafx.scene.control.TitledPane;
 import javafx.scene.control.Label;
 import javafx.scene.text.Font;
 import javafx.scene.text.FontWeight;
+import javafx.scene.control.ScrollPane;
 
 import edu.ucsd.studentclock.model.Course;
 import edu.ucsd.studentclock.model.Series;
@@ -30,7 +31,6 @@ public class FullView extends BorderPane {
     private VBox coursesContainer;
     private Consumer<AssignmentView> onAssignmentCreated;
 
-
     public FullView() {
         HBox headerBox = new HBox(10);
         headerBox.setAlignment(Pos.CENTER);
@@ -46,7 +46,9 @@ public class FullView extends BorderPane {
         this.setTop(headerBox);
 
         coursesContainer = new VBox();
-        this.setCenter(coursesContainer);
+        ScrollPane scrollPane = new ScrollPane(coursesContainer);
+        scrollPane.setFitToWidth(true);
+        this.setCenter(scrollPane);
         
         // hardcoded courses for testing
         // addCoursePane("cse110", Arrays.asList("abc", "def"));
