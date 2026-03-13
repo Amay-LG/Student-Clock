@@ -27,23 +27,10 @@ public class SettingsView extends BorderPane{
         weeklyHrsText.setDisable(true);
 
         cancelBtn = new Button("Cancel");
-        // Should maybe have event handlers in the presenter (future me problem)
-        // cancelBtn.setOnAction(e -> {
-        //     this.hide();
-        // });
 
         editBtn = new Button("Edit");
-        // editBtn.setOnAction(e -> {
-        //     weeklyHrsText.setDisable(false);
-        // });
 
         saveBtn = new Button("Save");
-        // saveBtn.setOnAction(e -> {
-        //     if (onSave != null) {
-        //         System.out.println("saving");
-        //         onSave.run();
-        //     }
-        // });
 
         ButtonBar btnBar = new ButtonBar();
         btnBar.getButtons().addAll(cancelBtn, editBtn, saveBtn);
