@@ -80,46 +80,45 @@ public class AddAssignView extends GridPane {
 
         this.setStyle("-fx-background-color: #FFFFFF;");
 
-        this.setMinSize(400, 200);
-        this.setAlignment(Pos.CENTER);
-        this.setHgap(10);
-        this.setVgap(10);
-        this.setPadding(new Insets(25, 25, 25, 25));
+        GridPane grid = new GridPane();
+        grid.setMinSize(400, 200);
+        grid.setAlignment(Pos.CENTER);
+        grid.setHgap(10);
+        grid.setVgap(10);
+        grid.setPadding(new Insets(25, 25, 25, 25));
 
-        this.add(lblAssignName, 0, 0);
-        this.add(txtAssignName, 1, 0);
+        grid.add(lblAssignName, 0, 0);
+        grid.add(txtAssignName, 1, 0);
 
-        this.add(lblClassName, 0, 1);
-        this.add(courseComboBox, 1, 1);
+        grid.add(lblClassName, 0, 1);
+        grid.add(courseComboBox, 1, 1);
 
-        this.add(lblSeriesName, 0, 2);
-        this.add(seriesComboBox, 1, 2);
+        grid.add(lblSeriesName, 0, 2);
+        grid.add(seriesComboBox, 1, 2);
 
-        this.add(lblStartDate, 0, 3);
-        this.add(startDate, 1, 3);
-        this.add(lblStartHour, 2, 3);
-        this.add(startHour, 3, 3);
-        this.add(lblStartMin, 4, 3);
-        this.add(startMin, 5, 3);
+        grid.add(lblStartDate, 0, 3);
+        grid.add(startDate, 1, 3);
+        grid.add(lblStartHour, 2, 3);
+        grid.add(startHour, 3, 3);
+        grid.add(lblStartMin, 4, 3);
+        grid.add(startMin, 5, 3);
 
-        this.add(lblEndDate, 0, 4);
-        this.add(endDate, 1, 4);
-        this.add(lblEndHour, 2, 4);
-        this.add(endHour, 3, 4);
-        this.add(lblEndMin, 4, 4);
-        this.add(endMin, 5, 4);
+        grid.add(lblEndDate, 0, 4);
+        grid.add(endDate, 1, 4);
+        grid.add(lblEndHour, 2, 4);
+        grid.add(endHour, 3, 4);
+        grid.add(lblEndMin, 4, 4);
+        grid.add(endMin, 5, 4);
 
-        this.add(lblEstimatedHours, 0, 5);
-        this.add(txtEstimatedHours, 1, 5);
+        grid.add(lblEstimatedHours, 0, 5);
+        grid.add(txtEstimatedHours, 1, 5);
 
-        this.add(errorLabel, 0, 6);   // was row 5
-        errorLabel.setVisible(false);
-        this.add(btnBar, 1, 7);       // was row 6
+        grid.add(errorLabel, 0, 6);   // was row 5
+        grid.add(btnBar, 1, 7);       // was row 6
 
-        Scene scene = new Scene(this);
+        Scene scene = new Scene(grid);
         stage.setTitle("Add Assignment");
         stage.setScene(scene);
-        // stage.show();
     }
 
     // made method to explicitly show the stage when we want to
@@ -161,12 +160,10 @@ public class AddAssignView extends GridPane {
 
 
     public String getStartDate(){
-        if (startDate.getValue() == null) return "";
         return startDate.getValue().toString();
     }
 
     public String getDueDate(){
-        if (endDate.getValue() == null) return "";
         return endDate.getValue().toString();
     }
 

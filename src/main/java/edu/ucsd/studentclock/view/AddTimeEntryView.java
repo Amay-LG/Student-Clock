@@ -59,32 +59,33 @@ public class AddTimeEntryView extends GridPane {
         ButtonBar btnBar = new ButtonBar();
         btnBar.getButtons().addAll(addBtn, cancelBtn);
 
-        this.setStyle("-fx-background-color: #FFFFFF;");
+        GridPane grid = new GridPane();
+        grid.setStyle("-fx-background-color: #FFFFFF;");
 
-        this.setMinSize(550, 200); 
-        this.setAlignment(Pos.CENTER);
-        this.setHgap(10);
-        this.setVgap(10);
-        this.setPadding(new Insets(25, 25, 25, 25));
+        grid.setMinSize(550, 200); 
+        grid.setAlignment(Pos.CENTER);
+        grid.setHgap(10);
+        grid.setVgap(10);
+        grid.setPadding(new Insets(25, 25, 25, 25));
 
-        this.add(new Text("Start date"), 0, 0);
-        this.add(startDate, 1, 0);
-        this.add(new Text("Hour"), 2, 0);
-        this.add(startHour, 3, 0);
-        this.add(new Text("Min"), 4, 0);
-        this.add(startMin, 5, 0);
+        grid.add(new Text("Start date"), 0, 0);
+        grid.add(startDate, 1, 0);
+        grid.add(new Text("Hour"), 2, 0);
+        grid.add(startHour, 3, 0);
+        grid.add(new Text("Min"), 4, 0);
+        grid.add(startMin, 5, 0);
 
-        this.add(new Text("End date"), 0, 1);
-        this.add(endDate, 1, 1);
-        this.add(new Text("Hour"), 2, 1);
-        this.add(endHour, 3, 1);
-        this.add(new Text("Min"), 4, 1);
-        this.add(endMin, 5, 1);
+        grid.add(new Text("End date"), 0, 1);
+        grid.add(endDate, 1, 1);
+        grid.add(new Text("Hour"), 2, 1);
+        grid.add(endHour, 3, 1);
+        grid.add(new Text("Min"), 4, 1);
+        grid.add(endMin, 5, 1);
 
-        this.add(errorLabel, 0, 2, 2, 1);
-        this.add(btnBar, 1, 3, 5, 1);
+        grid.add(errorLabel, 0, 2, 2, 1);
+        grid.add(btnBar, 1, 3, 5, 1);
 
-        Scene scene = new Scene(this);
+        Scene scene = new Scene(grid);
         stage.setTitle("Add Time Manually");
         stage.setScene(scene);
     }
