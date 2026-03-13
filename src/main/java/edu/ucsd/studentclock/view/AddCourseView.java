@@ -27,24 +27,24 @@ public class AddCourseView extends GridPane {
         ButtonBar btnBar = new ButtonBar();
         btnBar.getButtons().addAll(addBtn, cancelBtn);
         
-        this.setStyle("-fx-background-color: #FFFFFF;");
+        GridPane grid = new GridPane();
+        grid.setStyle("-fx-background-color: #FFFFFF;");
 
-        this.setMinSize(400, 100);
-        this.setAlignment(Pos.CENTER);
-        this.setHgap(10);
-        this.setVgap(10);
-        this.setPadding(new Insets(25, 25, 25, 25));
+        grid.setMinSize(400, 100);
+        grid.setAlignment(Pos.CENTER);
+        grid.setHgap(10);
+        grid.setVgap(10);
+        grid.setPadding(new Insets(25, 25, 25, 25));
 
-        this.add(lblCourseName, 0, 0);
-        this.add(txtCourseName, 1, 0);
-        this.add(errorLabel, 1, 1);
+        grid.add(lblCourseName, 0, 0);
+        grid.add(txtCourseName, 1, 0);
+        grid.add(errorLabel, 1, 1);
         errorLabel.setVisible(false);
-        this.add(btnBar, 1, 2);
+        grid.add(btnBar, 1, 2);
 
-        Scene scene = new Scene(this);
+        Scene scene = new Scene(grid);
         stage.setTitle("Add Course");
         stage.setScene(scene);
-        // stage.show();
     }
 
     // made method to explicitly show the stage when we want to

@@ -1,6 +1,7 @@
 package edu.ucsd.studentclock.model;
 
 import java.time.Clock;
+import java.time.Instant;
 import java.time.LocalDateTime;
 import java.util.List;
 
@@ -79,8 +80,24 @@ public class Model {
         return DateUtils.daysBetween(assignment.getStartDate(), assignment.getEndDate()) >= 0;
     }
 
-    public Assignment getAssignmentById(int assignId) {
-        return repo.getAssignmentById(assignId);
+    private Instant parseDate(String date) {
+
+        // if time is missing
+        if (date.endsWith("T")) {
+            date = date + "00:00:00";
+        }
+
+        // if there is no time at all
+        if (!date.contains("T")) {
+            date = date + "T00:00:00";
+        }
+
+        // Instant requires Z
+        if (!date.endsWith("Z")) {
+            date = date + "Z";
+        }
+
+        return Instant.parse(date);
     }
 
     public List<Assignment> getAssignments() {
