@@ -77,6 +77,7 @@ public class PriorityCalculationTest {
 
         model = new Model(repo);
         model.clearData();
+        model.setWeeklyHours(30);
 
         String mockTimeStr = "2026-03-04T09:00:00Z";
         ZoneId pst = ZoneId.of("America/Los_Angeles");
