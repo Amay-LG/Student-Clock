@@ -6,15 +6,31 @@ import java.util.List;
 
 import edu.ucsd.studentclock.repository.Repository;
 
-public class PriorityService implements IPriorityService{
+/**
+ * Computes assignment priority values based on schedule, expected progress,
+ * and recorded work time.
+ */
+public class PriorityService implements IPriorityService {
     private Repository repo;
     private ITimeService timeService;
 
-    public PriorityService (Repository repo, ITimeService timeService) {
+    /**
+     * Creates a priority service backed by the repository and time service.
+     *
+     * @param repo the repository used to read assignments and settings
+     * @param timeService the time service used to determine the current date
+     */
+    public PriorityService(Repository repo, ITimeService timeService) {
         this.repo = repo;
         this.timeService = timeService;
     }
 
+    /**
+     * Returns a percentage indicating how far behind schedule an assignment is.
+     *
+     * @param assignment the assignment to evaluate
+     * @return the priority percentage
+     */
     public double getPriorityPercent(Assignment assignment) {
         long daysToComplete = DateUtils.daysBetween(assignment.getStartDate(), assignment.getEndDate());
 
@@ -23,7 +39,6 @@ public class PriorityService implements IPriorityService{
 
         if (daysToComplete == 0) {
             return 100.0;
-            // return Double.POSITIVE_INFINITY;
         }
 
         Double priorityValue = getPriority(assignment);
@@ -40,18 +55,17 @@ public class PriorityService implements IPriorityService{
             expectedHrsCompleted = assignment.getEstimatedHours();
         }
 
-        double hrsStudied = (double) assignment.getTotalMinutesWorked() / 60;
-
-        System.out.println("Priority Value: " + priorityValue);
-        System.out.println("Expected hours completed: " + expectedHrsCompleted + ", Hours studied: " + hrsStudied);
-        
-        double pp = (1 - hrsStudied / expectedHrsCompleted) * 100;
-        System.out.println("Priority Percent: " + pp);
-
-        return pp;
+        double hrsStudied = assignment.getTotalMinutesWorked() / 60.0;
+        return (1 - hrsStudied / expectedHrsCompleted) * 100;
     }
 
-    public double getPriority(Assignment assignment){
+    /**
+     * Returns the current priority value for an assignment.
+     *
+     * @param assignment the assignment to evaluate
+     * @return the priority value, or an infinity sentinel for edge cases
+     */
+    public double getPriority(Assignment assignment) {
         String currDate = timeService.getTime();
 
         if (DateUtils.daysBetween(assignment.getStartDate(), assignment.getEndDate()) == 0) {
@@ -60,25 +74,23 @@ public class PriorityService implements IPriorityService{
 
         if (DateUtils.daysBetween(assignment.getStartDate(), currDate) < 0) {
             return Double.NEGATIVE_INFINITY;
-        } else if ((DateUtils.daysBetween(currDate, assignment.getEndDate()) <= 0) 
-                    && assignment.getLateDate() != null 
-                    && DateUtils.daysBetween(currDate, assignment.getLateDate()) >= 0) {
+        } else if ((DateUtils.daysBetween(currDate, assignment.getEndDate()) <= 0)
+                && assignment.getLateDate() != null
+                && DateUtils.daysBetween(currDate, assignment.getLateDate()) >= 0) {
             return Double.POSITIVE_INFINITY;
-        } 
-        else {
+        } else {
             double expectedHrsCompleted = calculateExpectedHours(assignment);
 
             if (expectedHrsCompleted > assignment.getEstimatedHours()) {
                 expectedHrsCompleted = assignment.getEstimatedHours();
             }
-            
-            double hrsStudied = (double) assignment.getTotalMinutesWorked() / 60;
 
+            double hrsStudied = assignment.getTotalMinutesWorked() / 60.0;
             return expectedHrsCompleted - hrsStudied;
         }
     }
 
-    private double calculateExpectedHours(Assignment assignment){
+    private double calculateExpectedHours(Assignment assignment) {
         long daysToComplete = DateUtils.daysBetween(assignment.getStartDate(), assignment.getEndDate());
 
         String currDate = timeService.getTime();
@@ -90,16 +102,12 @@ public class PriorityService implements IPriorityService{
 
         if (weeklyHours > 0 && totalDailyHrsNeeded > 0) {
             double assignmentWeight = (double) assignment.getEstimatedHours() / (totalDailyHrsNeeded * daysToComplete);
-            System.out.println("Assignment weight: " + assignmentWeight);
             double dailyHrs = weeklyHours / 7.0;
-            System.out.println("Daily hours (old): " + dailyHrs);
             if (dailyHrs < totalDailyHrsNeeded) {
                 dailyHrs = totalDailyHrsNeeded;
             }
 
-            System.out.println("Daily hours (new): " + dailyHrs);
             double assignmentDailyExpectedHrs = assignmentWeight * dailyHrs;
-            System.out.println("Hours that need to be completed daily for this assignment: " + assignmentDailyExpectedHrs);
             expectedHrsCompleted = assignmentDailyExpectedHrs * daysElapsed;
         } else {
             expectedHrsCompleted = (double) assignment.getEstimatedHours() * daysElapsed / daysToComplete;
@@ -123,13 +131,18 @@ public class PriorityService implements IPriorityService{
             if (daysToComplete > 0) {
                 totalDailyHrsNeeded += (double) assignment.getEstimatedHours() / daysToComplete;
             } else {
-                totalDailyHrsNeeded += assignment.getEstimatedHours(); 
+                totalDailyHrsNeeded += assignment.getEstimatedHours();
             }
         }
 
         return totalDailyHrsNeeded;
     }
 
+    /**
+     * Returns assignments currently active in the burndown window.
+     *
+     * @return the active assignments, or null if none qualify
+     */
     public List<Assignment> getBDAssignments() {
         if (repo.getAssignments() != null) {
             List<Assignment> validAssignments = new ArrayList<>();
@@ -140,8 +153,8 @@ public class PriorityService implements IPriorityService{
                 if (!start.isBefore(currentLocalTime)) {
                     continue;
                 }
-                // Not accounting for late days yet
-                Instant end = DateUtils.parseDate(a.getEndDate()); 
+
+                Instant end = DateUtils.parseDate(a.getEndDate());
                 if (!end.isAfter(currentLocalTime)) {
                     continue;
                 }
@@ -149,11 +162,11 @@ public class PriorityService implements IPriorityService{
                 validAssignments.add(a);
             }
 
-            if (validAssignments.size() > 0) {
+            if (!validAssignments.isEmpty()) {
                 return validAssignments;
             }
         }
-        
+
         return null;
     }
 }

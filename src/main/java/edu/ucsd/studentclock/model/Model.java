@@ -1,13 +1,14 @@
 package edu.ucsd.studentclock.model;
 
 import java.time.Clock;
-import java.time.Instant;
-import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
 
 import edu.ucsd.studentclock.repository.Repository;
 
+/**
+ * Coordinates repository access and domain services for the application.
+ */
 public class Model {
     private Repository repo;
     private ITimeService timeService;
@@ -15,8 +16,11 @@ public class Model {
     private IChartService chartService;
     private IStatsService statsService;
 
-
-    // default constructor with hardcoded instances of services
+    /**
+     * Creates a model with the default service implementations.
+     *
+     * @param repo the backing repository
+     */
     public Model(Repository repo) {
         this.repo = repo;
         this.timeService = new TimeService();
@@ -25,7 +29,15 @@ public class Model {
         this.statsService = new StatsService(repo, timeService);
     }
 
-    // constructing for testing with injected services
+    /**
+     * Creates a model with injected services, primarily for testing.
+     *
+     * @param repo the backing repository
+     * @param timeService the time service
+     * @param priorityService the priority service
+     * @param chartService the chart service
+     * @param statsService the statistics service
+     */
     public Model(Repository repo, ITimeService timeService, IPriorityService priorityService,
                  IChartService chartService, IStatsService statsService) {
         this.repo = repo;
@@ -35,8 +47,6 @@ public class Model {
         this.statsService = statsService;
     }
 
-    // time methods
-
     public void setClock(Clock clock) {
         timeService.setClock(clock);
     }
@@ -45,8 +55,12 @@ public class Model {
         return timeService.getTime();
     }
 
-    // course methods
-
+    /**
+     * Adds a course and assigns it the generated repository id on success.
+     *
+     * @param course the course to add
+     * @return true if the course was stored successfully
+     */
     public boolean addCourse(Course course) {
         int newId = repo.addCourse(course);
         if (newId == -1) return false;
@@ -61,6 +75,16 @@ public class Model {
     public List<Course> getCourses() {
         return repo.getCourses();
     }
+
+    /**
+     * Adds an assignment only if its date range is valid, then updates the
+     * in-memory course with the persisted assignment id.
+     *
+     * @param assignment the assignment to add
+     * @param seriesId the optional parent series id
+     * @param courseId the owning course id
+     * @return true if the assignment was stored successfully
+     */
     public boolean addAssignment(Assignment assignment, Integer seriesId, int courseId) {
         if (!validateAssignmentDate(assignment)) return false;
         int newId = repo.addAssignment(assignment, seriesId, courseId);
@@ -70,29 +94,14 @@ public class Model {
         return true;
     }
 
+    /**
+     * Checks that an assignment does not end before it starts.
+     *
+     * @param assignment the assignment to validate
+     * @return true when the assignment date range is valid
+     */
     public boolean validateAssignmentDate(Assignment assignment) {
         return DateUtils.daysBetween(assignment.getStartDate(), assignment.getEndDate()) >= 0;
-    }
-
-    private Instant parseDate(String date) {
-
-        // if time is missing
-        if (date.endsWith("T")) {
-            date = date + "00:00:00";
-        }
-
-        // if there is no time at all
-        if (!date.contains("T")) {
-            date = date + "T00:00:00";
-        }
-
-        // Instant requires Z
-        if (!date.endsWith("Z")) {
-            date = date + "Z";
-        }
-
-        return Instant.parse(date);
-
     }
 
     public List<Assignment> getAssignments() {
@@ -104,8 +113,13 @@ public class Model {
         repo.updateAssignmentDoneStatus(assignment.getId(), isDone);
     }
 
-    // series methods
-
+    /**
+     * Adds a series under the given course and assigns its generated id.
+     *
+     * @param series the series to add
+     * @param course the owning course
+     * @return true if the series was stored successfully
+     */
     public boolean addSeries(Series series, Course course) {
         int newId = repo.addSeries(series, course.getId());
         if (newId == -1) return false;
@@ -113,6 +127,13 @@ public class Model {
         return true;
     }
 
+    /**
+     * Adds a series under the given course id and assigns its generated id.
+     *
+     * @param series the series to add
+     * @param courseId the owning course id
+     * @return true if the series was stored successfully
+     */
     public boolean addSeries(Series series, int courseId) {
         int newId = repo.addSeries(series, courseId);
         if (newId == -1) return false;
@@ -124,8 +145,6 @@ public class Model {
         return repo.getSeries();
     }
 
-    // weekly hours methods
-
     public int getWeeklyHours() {
         return repo.getWeeklyHours();
     }
@@ -134,11 +153,12 @@ public class Model {
         repo.setWeeklyHours(hours);
     }
 
-    // time entry methods
-
+    /**
+     * Records a time entry and updates the assignment's accumulated minutes.
+     *
+     * @param entry the time entry to add
+     */
     public void addTimeEntry(TimeEntry entry) {
-        System.out.print("Adding entry: " + entry.getDurationMins() + " for assignment, " + entry.getAssignment().getName());
-        System.out.println("Start time: " + entry.getStartTime());
         repo.addTimeEntry(entry);
         entry.getAssignment().addMinutes(entry.getDurationMins());
     }
@@ -155,12 +175,9 @@ public class Model {
         return repo.getTotalAssignmentTime();
     }
 
-
     public int studyHrsRemaining() {
         return statsService.studyHrsRemaining();
     }
-
-    // priority methods
 
     public double getPriority(Assignment assignment) {
         return priorityService.getPriority(assignment);
@@ -169,8 +186,6 @@ public class Model {
     public double getPriorityPercent(Assignment assignment) {
         return priorityService.getPriorityPercent(assignment);
     }
-
-    // chart methods
 
     public List<ChartPoint> getChartPoints() {
         return chartService.getChartPoints();
@@ -200,12 +215,16 @@ public class Model {
         return DateUtils.daysBetween(startDate, endDate);
     }
 
-    // data methods
-
     public void clearData() {
         repo.clearData();
     }
 
+    /**
+     * Returns a clamped behind-schedule percentage in the range [0, 100].
+     *
+     * @param assignment the assignment to evaluate
+     * @return the clamped percentage value
+     */
     public int behindSchedule(Assignment assignment) {
         double percent = priorityService.getPriorityPercent(assignment);
         return (int) Math.max(0, Math.min(100, percent));
