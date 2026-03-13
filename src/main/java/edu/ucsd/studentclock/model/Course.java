@@ -63,6 +63,10 @@ public class Course {
         assignmentList.add(assignment);
     }
 
+    public void removeAssignment(Assignment assignment) {
+        assignmentList.remove(assignment);
+    }
+
     public void addSeries(Series series){
         seriesList.add(series);
     }

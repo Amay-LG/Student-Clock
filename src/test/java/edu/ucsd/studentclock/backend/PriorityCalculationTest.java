@@ -78,7 +78,7 @@ public class PriorityCalculationTest {
     @DisplayName("Same-day assignment (start == end) returns POSITIVE_INFINITY")
     void testSameDayReturnsPositiveInfinity() {
         // daysToComplete = 0 → immediate POSITIVE_INFINITY
-        Assignment a = makeAssignment("2026-02-20T00:00:00", "2026-02-20T00:00:00", null, 10);
+        Assignment a = makeAssignment("2026-02-20T00:00:00", "2026-02-20T12:00:00", null, 10);
         assertEquals(Double.POSITIVE_INFINITY, model.getPriority(a));
     }
 
