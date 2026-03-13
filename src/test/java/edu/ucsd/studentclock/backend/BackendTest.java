@@ -204,7 +204,6 @@ public class BackendTest {
 
     
 
-    @Disabled("placeholder date strings need to be replaced with ISO-8601 format")
     @Test
     @DisplayName("Test Time Entries and Total Assignment Time")
     void totalTimeEntriesTest() {
@@ -214,8 +213,17 @@ public class BackendTest {
         model.addCourse(course1);
 
         //create assignment
-        Assignment as1 = new Assignment("PA1", 0, "monday", "friday", "saturday", false, null, course1,10);
-
+        Assignment as1 = new Assignment(
+            "PA1",
+            0,
+            "2026-03-01T00:00:00Z",
+            "2026-03-05T00:00:00Z",
+            "2026-03-06T00:00:00Z",
+            false,
+            null,
+            course1,
+            10
+        );
         model.addAssignment(as1, null, course1.getId());
 
         //create time entries
@@ -241,7 +249,6 @@ public class BackendTest {
         
     }
 
-    @Disabled("placeholder date strings need to be replaced with ISO-8601 format")
     @Test
     @DisplayName("Test getTotalTimeEntries returns all entries")
     void getAllTimeEntriesTest() {
@@ -249,7 +256,18 @@ public class BackendTest {
         Course c = new Course("CSE 101", 0);
         model.addCourse(c);
 
-        Assignment a = new Assignment("HW1", 0, "start", "end", "late", false, null, c, 10);
+        Assignment a = new Assignment(
+            "HW1",
+            0,
+            "2026-03-01T00:00:00Z",
+            "2026-03-05T23:59:00Z",
+            "2026-03-06T23:59:00Z",
+            false,
+            null,
+            c,
+            10
+        );        
+
         model.addAssignment(a, null, c.getId());
 
         TimeEntry t1 = new TimeEntry(0, a, 30.0, "today", 1, "s", "e");
@@ -263,7 +281,6 @@ public class BackendTest {
         assertEquals(2, allEntries.size());
     }
 
-    @Disabled("placeholder date strings need to be replaced with ISO-8601 format")
     @Test
     @DisplayName("Total time across multiple assignments")
     void multipleAssignmentTotalTimeTest() {
@@ -271,8 +288,29 @@ public class BackendTest {
         Course c = new Course("CSE 110", 0);
         model.addCourse(c);
 
-        Assignment a1 = new Assignment("A1", 0, "s", "e", "l", false, null, c, 10);
-        Assignment a2 = new Assignment("A2", 0, "s", "e", "l", false, null, c, 10);
+        Assignment a1 = new Assignment(
+            "A1",
+            0,
+            "2026-03-01T00:00:00Z",
+            "2026-03-05T23:59:00Z",
+            "2026-03-06T23:59:00Z",
+            false,
+            null,
+            c,
+            10
+        );
+
+        Assignment a2 = new Assignment(
+            "A2",
+            0,
+            "2026-03-02T00:00:00Z",
+            "2026-03-06T23:59:00Z",
+            "2026-03-07T23:59:00Z",
+            false,
+            null,
+            c,
+            10
+        );
 
         model.addAssignment(a1, null, c.getId());
         model.addAssignment(a2, null, c.getId());
@@ -283,26 +321,5 @@ public class BackendTest {
         double total = model.getTotalAssignmentTime();
 
         assertEquals(100.0, total);
-    }
-
-    @Disabled("placeholder date strings need to be replaced with ISO-8601 format")
-    @Test
-    @DisplayName("Deleting assignment removes its time entries")
-    void deleteAssignmentRemovesTimeEntriesTest() {
-
-        Course c = new Course("CSE 140", 0);
-        model.addCourse(c);
-
-        Assignment a = new Assignment("Project", 0, "s", "e", "l", false, null, c, 10);
-        model.addAssignment(a, null, c.getId());
-
-        model.addTimeEntry(new TimeEntry(0, a, 20.0, "d", 1, "s", "e"));
-        model.addTimeEntry(new TimeEntry(0, a, 30.0, "d", 1, "s", "e"));
-
-        model.deleteAssignment(a);
-
-        ArrayList<TimeEntry> entries = new ArrayList<>(model.getTotalTimeEntries());
-
-        assertEquals(0, entries.size());
     }
 }

@@ -166,7 +166,6 @@ public class AssignmentView extends HBox {
         } else {
             statusDisplay = "On Track";
         }
-        System.out.println("Status: " + status);
 
         metaLabel.setText(
             "Due: " + dueDate +
