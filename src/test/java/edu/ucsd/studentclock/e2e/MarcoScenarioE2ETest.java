@@ -16,7 +16,6 @@ import edu.ucsd.studentclock.repository.Repository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.DisplayName;
-import org.junit.jupiter.api.Disabled;
 
 import java.time.Clock;
 import java.time.Instant;
@@ -252,35 +251,6 @@ public class MarcoScenarioE2ETest {
     }
 
     @Test
-    @DisplayName("Step 11: Series auto-starts next assignment")
-    @Disabled("Requires implementation of series auto-start logic in Model")
-    public void step11_seriesAutoStart() {
-        setupMarcoWeek();
-
-        // Complete HW1
-        Assignment hw1 = findAssignmentById(hw1Id);
-        logTimeEntry(hw1Id, "2026-02-20T18:00:00Z", "2026-02-20T22:00:00Z", 240.0, true); // Fri 10AM-2PM PST
-
-        // Simulate time passing to Sunday (HW1's late deadline)
-        // NOTE: This requires mock time (Story 14)
-
-        // After late deadline passes, series should auto-create HW2
-        // model.advanceTimeTo("2026-02-17T00:00:00Z"); // Requires mock time
-
-        // Check for HW2
-        List<Assignment> assignments = model.getAssignments();
-        long hw2Count = assignments.stream()
-            .filter(a -> a.getName().contains("HW2") || a.getSeries() != null)
-            .filter(a -> !a.isDone())
-            .count();
-
-        assertTrue(hw2Count > 0, "Series should auto-create HW2 after HW1's late deadline");
-
-        System.out.println("⚠️  Series auto-start requires mock time (Story 14) to fully test");
-        System.out.println("✅ Series structure in place for auto-start");
-    }
-
-    @Test
     @DisplayName("Step 12: Big Picture chart data validation")
     public void step12_bigPictureChartData() {
         setupMarcoWeek();
@@ -405,27 +375,6 @@ public class MarcoScenarioE2ETest {
         System.out.println("⚠️  Study status (Story 10) requires implementation");
         System.out.println("⚠️  Series auto-start (Story 6) requires implementation");
         System.out.println("\n💡 Lesson: Don't procrastinate! Marco barely survived.");
-    }
-
-    @Test
-    @DisplayName("Story 10: Overall study status calculation")
-    @Disabled("Story 10 not yet implemented")
-    public void story10_overallStudyStatus() {
-        setupMarcoWeek();
-        repo.setWeeklyHours(20);
-
-        // This would test the overall study status aggregation
-        // Expected behavior:
-        // - On Track: All assignments white/on schedule
-        // - Yellow: Some assignments behind (25-49%)
-        // - Orange: Multiple assignments behind or 50-74% overall
-        // - Red: Critical - 75%+ behind overall
-
-        // String status = model.getOverallStudyStatus();
-        // assertEquals("On Track", status, "Should start on track");
-
-        System.out.println("⚠️  Story 10 (Overall Study Status) not yet implemented");
-        System.out.println("📝 Needs: model.getOverallStudyStatus() method");
     }
 
     // ========== Helper Methods ==========

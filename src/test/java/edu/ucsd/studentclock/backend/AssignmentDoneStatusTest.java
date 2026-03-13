@@ -15,7 +15,6 @@ import edu.ucsd.studentclock.datasource.TimeEntrySQLDAO;
 import edu.ucsd.studentclock.datasource.WeeklyStudyHoursSQLDAO;
 
 import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.DisplayName;
 
@@ -491,53 +490,6 @@ public class AssignmentDoneStatusTest {
     // ========================================
     // 4. EDGE CASES AND MISC TESTS
     // ========================================
-
-    @Disabled
-    @Test
-    @DisplayName("Done status should persist after deleting other assignments")
-    void testDoneStatusPersistsAfterDeletingOtherAssignments() {
-        Assignment done = new Assignment(
-            "Keep This Done",
-            0,
-            "2026-02-16T09:00:00",
-            "2026-02-20T23:59:00",
-            null,
-            true,
-            series,
-            course,
-            10
-        );
-
-        Assignment toDelete = new Assignment(
-            "Delete This",
-            0,
-            "2026-02-17T09:00:00",
-            "2026-02-21T23:59:00",
-            null,
-            false,
-            series,
-            course,
-            10
-        );
-
-        model.addAssignment(done, series.getId(), course.getId());
-        model.addAssignment(toDelete, series.getId(), course.getId());
-
-        List<Assignment> assignments = model.getAssignments();
-        Assignment toDeletePersisted = assignments.stream()
-            .filter(a -> a.getName().equals("Delete This"))
-            .findFirst()
-            .orElse(null);
-
-        assertNotNull(toDeletePersisted);
-
-        // model.deleteAssignment(toDeletePersisted);
-
-        assignments = model.getAssignments();
-        assertEquals(1, assignments.size());
-        assertEquals("Keep This Done", assignments.get(0).getName());
-        assertTrue(assignments.get(0).isDone());
-    }
 
     @Test
     @DisplayName("Assignment without series should support done status")
