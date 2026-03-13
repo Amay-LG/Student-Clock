@@ -1,95 +1,96 @@
 package edu.ucsd.studentclock.repository;
 
-
-import edu.ucsd.studentclock.datasource.IDataSource;
-import edu.ucsd.studentclock.model.Assignment;
+import edu.ucsd.studentclock.datasource.ICourseDAO;
+import edu.ucsd.studentclock.datasource.ISeriesDAO;
+import edu.ucsd.studentclock.datasource.IAssignmentDAO;
+import edu.ucsd.studentclock.datasource.IWeeklyStudyHoursDAO;
+import edu.ucsd.studentclock.datasource.ITimeEntryDAO;
 import edu.ucsd.studentclock.model.Course;
 import edu.ucsd.studentclock.model.Series;
-import java.util.List;
+import edu.ucsd.studentclock.model.Assignment;
 import edu.ucsd.studentclock.model.TimeEntry;
+import java.util.List;
 
 public class Repository {
-    private IDataSource dataSource;
-    public Repository(IDataSource dataSource) {
-        this.dataSource = dataSource;
-    }
+    private ICourseDAO courseDAO;
+    private ISeriesDAO seriesDAO;
+    private IAssignmentDAO assignmentDAO;
+    private IWeeklyStudyHoursDAO weeklyStudyHoursDAO;
+    private ITimeEntryDAO timeEntryDAO;
 
-    public int addCourse(Course course) {
-        return dataSource.addCourse(course);
-    }
-
-    public double getTotalAssignmentTime() {
-        return dataSource.getTotalAssignmentTime();
+    public Repository(ICourseDAO courseDAO, ISeriesDAO seriesDAO, IAssignmentDAO assignmentDAO, IWeeklyStudyHoursDAO weeklyStudyHoursDAO, ITimeEntryDAO timeEntryDAO) {
+        this.courseDAO = courseDAO;
+        this.seriesDAO = seriesDAO;
+        this.assignmentDAO = assignmentDAO;
+        this.weeklyStudyHoursDAO = weeklyStudyHoursDAO;
+        this.timeEntryDAO = timeEntryDAO;
     }
 
     public List<Course> getCourses() {
-        return dataSource.getCourses();
-    }
-
-
-    public void deleteAssignment(int assignId) {
-        dataSource.deleteAssignment(assignId);
+        return courseDAO.getCourses();
     }
 
     public Course getCourseById(int id) {
-        return dataSource.getCourseById(id);
+        return courseDAO.getCourseById(id);
     }
 
-    public void deleteCourse(int courseId) {
-        dataSource.deleteCourse(courseId);
-    }
-
-    public int addSeries(Series series, int courseId) {
-        return dataSource.addSeries(series, courseId);
+    public int addCourse(Course course) {
+        return courseDAO.addCourse(course);
     }
 
     public List<Series> getSeries() {
-        return dataSource.getSeries();
-    }    
-
-    public void deleteSeries(int seriesId) {
-        dataSource.deleteSeries(seriesId);
+        return seriesDAO.getSeries();
     }
 
-    public int getWeeklyHours() {
-        return dataSource.getWeeklyHours();
-    }
-
-    public void setWeeklyHours(int hours) {
-        dataSource.setWeeklyHours(hours);
-    }
-
-    public int addAssignment(Assignment assignment, Integer seriesId, int courseId) {
-        return dataSource.addAssignment(assignment, seriesId, courseId);
+    public int addSeries(Series series, int courseId) {
+        return seriesDAO.addSeries(series, courseId);
     }
 
     public List<Assignment> getAssignments() {
-        return dataSource.getAssignments();
+        return assignmentDAO.getAssignments();
+    }
+    
+    public Assignment getAssignmentById(int assignId) {
+        return assignmentDAO.getAssignmentById(assignId);
+    }
+    
+    public int addAssignment(Assignment assignment, Integer seriesId, int courseId) {
+        return assignmentDAO.addAssignment(assignment, seriesId, courseId);
     }
 
     public void updateAssignmentDoneStatus(int id, boolean isDone) {
-        dataSource.updateAssignmentDoneStatus(id, isDone);
+        assignmentDAO.updateAssignmentDoneStatus(id, isDone);
     }
 
-
-    public void clearData() {
-        dataSource.clearDatabase();
+    public int getWeeklyHours() {
+        return weeklyStudyHoursDAO.getWeeklyHours();
     }
 
-    public int addTimeEntry(TimeEntry entry) {
-        return dataSource.addTimeEntry(entry);
+    public void setWeeklyHours(int hours) {
+        weeklyStudyHoursDAO.setWeeklyHours(hours);
     }
 
-    public List<TimeEntry> getTimeEntriesByAssignment(int assignmentId) {
-        return dataSource.getTimeEntriesByAssignment(assignmentId);
-    }
-
-
-    public Assignment getAssignmentById(int assignId) {
-        return dataSource.getAssignmentById(assignId);
+    public double getTotalAssignmentTime() {
+        return timeEntryDAO.getTotalAssignmentTime();
     }
 
     public List<TimeEntry> getTotalTimeEntries() {
-        return dataSource.getTotalTimeEntries();
+        return timeEntryDAO.getTotalTimeEntries();
+    }
+
+    public List<TimeEntry> getTimeEntriesByAssignment(int assignmentId) {
+        return timeEntryDAO.getTimeEntriesByAssignment(assignmentId);
+    }
+
+    public int addTimeEntry(TimeEntry entry) {
+        return timeEntryDAO.addTimeEntry(entry);
+    }
+
+    public void clearData() {
+        assignmentDAO.clearData();
+        seriesDAO.clearData();
+        courseDAO.clearData();
+        weeklyStudyHoursDAO.clearData();
+        timeEntryDAO.clearData();
     }
 }
