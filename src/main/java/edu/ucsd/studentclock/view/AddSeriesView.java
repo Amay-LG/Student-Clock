@@ -17,21 +17,37 @@ import javafx.scene.layout.GridPane;
 import javafx.scene.text.Text;
 import javafx.stage.Stage;
 
+/**
+ * View responsible for collecting input to create a new Series.
+ *
+ * A Series represents a recurring assignment pattern (e.g., weekly homework).
+ * This view gathers the parameters required to generate those assignments,
+ * while keeping business logic in the Presenter/Model layers.
+ */
 public class AddSeriesView extends GridPane {
 
+    /** Primary form actions */
     private Button addBtn = new Button("Add series");
     private Button cancelBtn = new Button("Cancel");
 
+    /** Window that contains this form */
     private Stage stage;
 
+    /** Input fields for series metadata */
     private TextField txtSeriesName;
     private TextField txtLateDays;
 
+    /** Course selector for associating the series with a course */
     private ComboBox<Course> courseComboBox;
 
+    /** Date inputs controlling the series scheduling */
     private DatePicker startDate;
     private DatePicker endDate;
+
+    /** Frequency (in days) between assignments in the series */
     private ComboBox<Integer> frequency;
+
+    /** Additional configuration for assignment generation */
     private TextField numAssignments;
     private TextField estimatedHours;
 
@@ -56,6 +72,11 @@ public class AddSeriesView extends GridPane {
 
         Text lblFrequency = new Text("Frequency (days)");
         frequency = new ComboBox<>();
+
+        /**
+         * Predefined frequency options simplify scheduling and avoid
+         * invalid inputs. These represent common assignment intervals.
+         */
         frequency.getItems().addAll(1, 3, 7, 14);
 
         Text lblNumAssignments = new Text("Number of assignments");
@@ -64,13 +85,20 @@ public class AddSeriesView extends GridPane {
         Text lblEstimatedHours = new Text("Estimated hours per assignment");
         estimatedHours = new TextField();
 
+        /**
+         * ButtonBar groups action buttons and provides consistent
+         * platform-specific layout behavior.
+         */
         ButtonBar btnBar = new ButtonBar();
         btnBar.getButtons().addAll(addBtn, cancelBtn);
 
+        /**
+         * GridPane organizes the form inputs into a structured layout
+         * while keeping the interface clean and readable.
+         */
         GridPane grid = new GridPane();
 
         grid.setStyle("-fx-background-color: #FFFFFF;");
-
         grid.setMinSize(400, 200);
 
         grid.setAlignment(Pos.CENTER);
@@ -109,14 +137,22 @@ public class AddSeriesView extends GridPane {
         stage.setScene(scene);
     }
 
+    /** Displays the window containing the series creation form */
     public void show() {
         stage.show();
     }
 
+    /** Hides the window */
     public void hide() {
         stage.hide();
     }
 
+    /**
+     * Populates the course dropdown.
+     *
+     * A custom ListCell ensures that the ComboBox displays the
+     * course name instead of the object's default toString().
+     */
     public void setCourses(List<Course> courses) {
 
         courseComboBox.getItems().clear();
@@ -147,14 +183,21 @@ public class AddSeriesView extends GridPane {
         });
     }
 
+    /** Returns the selected series start date */
     public LocalDate getStartDate() {
         return startDate.getValue();
     }
 
+    /** Returns the selected end date */
     public LocalDate getEndDate() {
         return endDate.getValue();
     }
 
+    /**
+     * Returns the selected assignment frequency in days.
+     * If no value is selected, 0 is returned to indicate
+     * that scheduling information is incomplete.
+     */
     public int getFrequency() {
 
         Integer value = frequency.getValue();
@@ -166,6 +209,10 @@ public class AddSeriesView extends GridPane {
         return value;
     }
 
+    /**
+     * Parses the number of assignments.
+     * Returns 0 if the input is invalid to prevent runtime errors.
+     */
     public int getNumAssignments() {
 
         try {
@@ -175,6 +222,10 @@ public class AddSeriesView extends GridPane {
         }
     }
 
+    /**
+     * Parses the estimated hours per assignment.
+     * Returns 0 when input is invalid or missing.
+     */
     public int getEstimatedHours() {
 
         try {
@@ -184,10 +235,15 @@ public class AddSeriesView extends GridPane {
         }
     }
 
+    /** Returns the selected Course object */
     public Course getSelectedCourse() {
         return courseComboBox.getValue();
     }
 
+    /**
+     * Returns the selected course ID.
+     * Returns -1 if no course has been selected.
+     */
     public int getSelectedCourseId() {
 
         Course course = courseComboBox.getValue();
@@ -199,10 +255,15 @@ public class AddSeriesView extends GridPane {
         return course.getId();
     }
 
+    /** Returns the series name entered by the user */
     public String getSeriesName() {
         return txtSeriesName.getText();
     }
 
+    /**
+     * Parses the number of late days allowed.
+     * Defaults to 0 if input cannot be parsed.
+     */
     public int getLateDays() {
 
         try {
@@ -212,6 +273,10 @@ public class AddSeriesView extends GridPane {
         }
     }
 
+    /**
+     * Clears all input fields so the form can be reused
+     * after a successful series creation.
+     */
     public void eraseText() {
 
         txtSeriesName.setText("");
@@ -225,10 +290,12 @@ public class AddSeriesView extends GridPane {
         courseComboBox.setValue(null);
     }
 
+    /** Provides access to the Add button for attaching event handlers */
     public Button getAddBtn() {
         return addBtn;
     }
 
+    /** Provides access to the Cancel button */
     public Button getCancelBtn() {
         return cancelBtn;
     }

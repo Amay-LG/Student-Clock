@@ -19,16 +19,35 @@ import javafx.scene.layout.GridPane;
 import javafx.scene.text.Text;
 import javafx.stage.Stage;
 
+/**
+ * View responsible for manually adding a time entry.
+ *
+ * This form allows users to specify a start and end timestamp using
+ * separate date and time inputs. The view exposes getters so the
+ * Presenter can retrieve values and perform validation without
+ * embedding business logic in the UI layer.
+ */
 public class AddTimeEntryView extends GridPane {
 
+    /** Window that contains this form */
     private Stage stage;
+
+    /** Primary actions available in the form */
     private Button addBtn = new Button("Add");
     private Button cancelBtn = new Button("Cancel");
+
+    /**
+     * Error label shown when the selected timestamps are invalid
+     * (e.g., missing values or negative duration).
+     */
     private Label errorLabel = new Label("Error: Invalid date or time");
 
+    /** Start timestamp components */
     private DatePicker startDate;
     private ComboBox<String> startHour;
     private ComboBox<String> startMin;
+
+    /** End timestamp components */
     private DatePicker endDate;
     private ComboBox<String> endHour;
     private ComboBox<String> endMin;
@@ -36,11 +55,19 @@ public class AddTimeEntryView extends GridPane {
     public AddTimeEntryView(Stage stage) {
         this.stage = stage;
 
+        /**
+         * Generate selectable hour values (00–23).
+         * Using formatted strings ensures consistent two-digit display.
+         */
         ObservableList<String> hours = FXCollections.observableArrayList();
         for (int i = 0; i < 24; i++){
             hours.add(String.format("%02d", i));
         } 
         
+        /**
+         * Generate selectable minute values (00–59).
+         * Restricting input prevents invalid manual entry.
+         */
         ObservableList<String> mins = FXCollections.observableArrayList();
         for (int i = 0; i < 60; i++){
             mins.add(String.format("%02d", i));
@@ -54,11 +81,20 @@ public class AddTimeEntryView extends GridPane {
         endHour = new ComboBox<>(hours);
         endMin = new ComboBox<>(mins);
 
+        /** Error message hidden until validation fails */
         errorLabel.setVisible(false);
 
+        /**
+         * ButtonBar ensures consistent button alignment across
+         * different operating systems.
+         */
         ButtonBar btnBar = new ButtonBar();
         btnBar.getButtons().addAll(addBtn, cancelBtn);
 
+        /**
+         * GridPane organizes the form inputs into rows and columns,
+         * providing a structured and readable layout.
+         */
         GridPane grid = new GridPane();
         grid.setStyle("-fx-background-color: #FFFFFF;");
 
@@ -90,22 +126,30 @@ public class AddTimeEntryView extends GridPane {
         stage.setScene(scene);
     }
 
+    /** Displays the window containing the form */
     public void show() {
         stage.show();
     }
 
+    /** Hides the window */
     public void hide() {
         stage.hide();
     }
 
+    /** Displays the validation error message */
     public void showErrorMsg() {
         errorLabel.setVisible(true);
     }
 
+    /** Hides the validation error message */
     public void hideErrorMsg() {
         errorLabel.setVisible(false);
     }
 
+    /**
+     * Clears all user input fields.
+     * Typically called after successfully creating a time entry.
+     */
     public void clearFields() {
         startDate.setValue(null);
         endDate.setValue(null);
@@ -115,6 +159,10 @@ public class AddTimeEntryView extends GridPane {
         endMin.setValue(null);
     }
 
+    /**
+     * Returns the selected start date as a string.
+     * Returns an empty string if no date was selected.
+     */
     public String getStartDateString() {
         if (startDate.getValue() == null) {
             return "";
@@ -122,30 +170,53 @@ public class AddTimeEntryView extends GridPane {
         return startDate.getValue().toString();
     }
 
+    /**
+     * Returns the selected end date as a string.
+     * Returns an empty string if no date was selected.
+     */
     public String getEndDateString() {
         if (endDate.getValue() == null) return "";
         return endDate.getValue().toString();
     }
 
+    /**
+     * Constructs a full ISO-8601 timestamp string for the start time.
+     * If any time component is missing, an empty string is returned.
+     */
     public String constructStartTimestamp() {
         if (startHour.getValue() == null || startMin.getValue() == null) {
             return "";
         }
-        return getStartDateString() + "T" + startHour.getValue() + ":" + startMin.getValue() + ":00Z";
+        return getStartDateString() + "T" + startHour.getValue() + ":" +
+               startMin.getValue() + ":00Z";
     }
 
+    /** Constructs a full ISO-8601 timestamp string for the end time */
     public String constructEndTimestamp() {
-        return getEndDateString() + "T" + endHour.getValue() + ":" + endMin.getValue() + ":00Z";
+        return getEndDateString() + "T" + endHour.getValue() + ":" +
+               endMin.getValue() + ":00Z";
     }
  
+    /** Provides access to the Add button for attaching event handlers */
     public Button getAddBtn() {
         return addBtn;
     }
 
+    /** Provides access to the Cancel button */
     public Button getCancelBtn() {
         return cancelBtn;
     }
 
+    /**
+     * Calculates the duration between the selected start and end timestamps.
+     *
+     * Returns:
+     *  - duration in minutes if valid
+     *  - -1 if timestamps are missing or the end occurs before the start
+     *
+     * The Presenter can use this return value to detect invalid input
+     * without throwing runtime exceptions.
+     */
     public double getDurationMinutes() {
         try {
             if (startDate.getValue() == null || endDate.getValue() == null || 
@@ -156,12 +227,18 @@ public class AddTimeEntryView extends GridPane {
 
             LocalDateTime start = LocalDateTime.of(
                 startDate.getValue(), 
-                LocalTime.of(Integer.parseInt(startHour.getValue()), Integer.parseInt(startMin.getValue()))
+                LocalTime.of(
+                    Integer.parseInt(startHour.getValue()),
+                    Integer.parseInt(startMin.getValue())
+                )
             );
 
             LocalDateTime end = LocalDateTime.of(
                 endDate.getValue(), 
-                LocalTime.of(Integer.parseInt(endHour.getValue()), Integer.parseInt(endMin.getValue()))
+                LocalTime.of(
+                    Integer.parseInt(endHour.getValue()),
+                    Integer.parseInt(endMin.getValue())
+                )
             );
 
             double diff = (double) ChronoUnit.MINUTES.between(start, end);
