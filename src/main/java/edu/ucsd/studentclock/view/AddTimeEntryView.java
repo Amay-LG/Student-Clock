@@ -59,11 +59,9 @@ public class AddTimeEntryView extends GridPane {
         ButtonBar btnBar = new ButtonBar();
         btnBar.getButtons().addAll(addBtn, cancelBtn);
 
-        cancelBtn.setOnAction(e -> hide());
-
-        this.setStyle("-fx-background-color: #FFFFFF;");
-
         GridPane grid = new GridPane();
+        grid.setStyle("-fx-background-color: #FFFFFF;");
+
         grid.setMinSize(550, 200); 
         grid.setAlignment(Pos.CENTER);
         grid.setHgap(10);
@@ -132,6 +130,9 @@ public class AddTimeEntryView extends GridPane {
 
     public String constructStartTimestamp() {
         System.out.println("DEBUG: View construct start timestamp: " + getStartDateString());
+        if (startHour.getValue() == null || startMin.getValue() == null) {
+            return "";
+        }
         return getStartDateString() + "T" + startHour.getValue() + ":" + startMin.getValue() + ":00Z";
     }
 

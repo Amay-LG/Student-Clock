@@ -1,6 +1,7 @@
 package edu.ucsd.studentclock.presenter;
 
 import edu.ucsd.studentclock.model.Model;
+import edu.ucsd.studentclock.model.Series;
 import edu.ucsd.studentclock.view.AddAssignView;
 import edu.ucsd.studentclock.view.AddCourseView;
 import edu.ucsd.studentclock.view.AddSeriesView;
@@ -97,32 +98,51 @@ public class FullViewPresenter extends AbstractPresenter<FullView> implements Ob
     }
 
     private void updateCourses() {
-        System.out.println("updateCourses called");
         this.view.clearCourses();
+
         List<Course> courses = model.getCourses();
-        System.out.println("Got " + courses.size() + " courses");
+
         for (Course course : courses) {
-            System.out.println("Course: " + course.getName() +
-                             " has " + course.getSeries().size() + " series and " +
-                             course.getAssignments().size() + " assignments");
-            this.view.addCoursePaneWithSeries(course, (assignment) -> {
-                // Calculate priority percentage for this assignment
-                double priorityValue = model.getPriority(assignment);
-                double priorityPercent;
-                if (priorityValue == Double.POSITIVE_INFINITY) {
-                    priorityPercent = 100; // Past due
-                } else if (priorityValue == Double.NEGATIVE_INFINITY) {
-                    priorityPercent = 0; // Not started
-                } else {
-                    priorityPercent = model.getPriorityPercent(assignment);
-                    System.out.println("Priority percent in FullViewPresenter: " + priorityPercent);
+
+            List<Series> seriesList = course.getSeries();
+            List<Assignment> allAssignments = course.getAssignments();
+
+            List<Assignment> standaloneAssignments = allAssignments.stream()
+                .filter(a -> a.getSeries() == null)
+                .toList();
+
+            this.view.addCoursePaneWithSeries(
+                course.getName(),
+                seriesList,
+                standaloneAssignments,
+                (assignment) -> {
+
+                    double priorityValue = model.getPriority(assignment);
+                    double priorityPercent;
+
+                    if (priorityValue == Double.POSITIVE_INFINITY) {
+                        priorityPercent = 100;
+                    } else if (priorityValue == Double.NEGATIVE_INFINITY) {
+                        priorityPercent = 0;
+                    } else {
+                        priorityPercent = model.getPriorityPercent(assignment);
+                    }
+
+                    AssignmentView assignView =
+                        new AssignmentView(
+                            assignment.getName(),
+                            assignment.getEndDate(),
+                            assignment.getEstimatedHours(),
+                            priorityPercent
+                        );
+
+                    assignView.updateMeta(assignment.getTotalHoursWorked(), assignment.getRemainingMinutes(), priorityPercent);
+
+                    new AssignmentPresenter(model, assignView, assignment);
+
+                    return assignView;
                 }
-
-                AssignmentView assignView = new AssignmentView(assignment, assignment.getName(), assignment.getEndDate(), assignment.getEstimatedHours(), priorityPercent);
-                new AssignmentPresenter(model, assignView, assignment);
-
-                return assignView;
-            });
+            );
         }
     }
 

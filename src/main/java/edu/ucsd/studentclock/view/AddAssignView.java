@@ -78,11 +78,6 @@ public class AddAssignView extends GridPane {
         ButtonBar btnBar = new ButtonBar();
         btnBar.getButtons().addAll(addBtn, cancelBtn);
 
-
-        cancelBtn.setOnAction(e->{
-            this.hide();
-        });
-
         this.setStyle("-fx-background-color: #FFFFFF;");
 
         GridPane grid = new GridPane();
@@ -124,7 +119,6 @@ public class AddAssignView extends GridPane {
         Scene scene = new Scene(grid);
         stage.setTitle("Add Assignment");
         stage.setScene(scene);
-        // stage.show();
     }
 
     // made method to explicitly show the stage when we want to

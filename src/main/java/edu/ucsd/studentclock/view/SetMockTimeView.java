@@ -85,9 +85,7 @@ public class SetMockTimeView extends GridPane{
         return date.getValue().toString();
     }
 
-    public String constructTimestamp() {
-        return getDateString() + "T" + hour.getValue() + ":" + min.getValue() + ":00Z";
-    }
+    //moved time stamp logic to presenter
 
     public Button getCurrTimeBtn() {
         return currTimeBtn;
@@ -95,6 +93,14 @@ public class SetMockTimeView extends GridPane{
 
     public Button getSetMockTimeBtn() {
         return setMockTimeBtn;
+    }
+
+    public String getHour() {
+        return hour.getValue();
+    }
+
+    public String getMinute() {
+        return min.getValue();
     }
 
 }

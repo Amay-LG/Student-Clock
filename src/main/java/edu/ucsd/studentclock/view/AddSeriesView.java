@@ -67,14 +67,12 @@ public class AddSeriesView extends GridPane {
         ButtonBar btnBar = new ButtonBar();
         btnBar.getButtons().addAll(addBtn, cancelBtn);
 
-        cancelBtn.setOnAction(e -> {
-            this.hide();
-        });
-
-        this.setStyle("-fx-background-color: #FFFFFF;");
-
         GridPane grid = new GridPane();
-        grid.setMinSize(450, 350);
+
+        grid.setStyle("-fx-background-color: #FFFFFF;");
+
+        grid.setMinSize(400, 200);
+
         grid.setAlignment(Pos.CENTER);
         grid.setHgap(10);
         grid.setVgap(10);

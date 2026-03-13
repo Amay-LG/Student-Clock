@@ -32,6 +32,7 @@ public class ModelBurnDownTest {
         repo = new Repository(dataSource);
         model = new Model(repo);
         model.clearData();
+        
     }
 
     // ==========================================
@@ -402,12 +403,16 @@ public class ModelBurnDownTest {
             assign2.getCourse().getId(), 
             false
         );
+        // Last point should correspond with current day
         ChartPoint fourth = new ChartPoint(
-            LocalDateTime.now().with(LocalTime.MIN), 
+            LocalDateTime.now(ZoneId.of("Z")).with(LocalTime.MIN), 
             19.25, 
             0, 
             false
         );
+
+        // assertEquals(0, fourth.getDate());
+
         ChartPoint[] expCp = {first, second, third, fourth};
         List<ChartPoint> actualCp = model.getChartPoints();
 
@@ -501,7 +506,7 @@ public class ModelBurnDownTest {
             false
         );
         ChartPoint sixth = new ChartPoint(
-            LocalDateTime.now().with(LocalTime.MIN), 
+            LocalDateTime.now(ZoneId.of("Z")).with(LocalTime.MIN), 
             17.0, 
             0, 
             false
@@ -618,7 +623,7 @@ public class ModelBurnDownTest {
             false
         );
         ChartPoint sixth = new ChartPoint(
-            LocalDateTime.now().with(LocalTime.MIN), 
+            LocalDateTime.now(ZoneId.of("Z")).with(LocalTime.MIN), 
             17.0, 
             0, 
             false

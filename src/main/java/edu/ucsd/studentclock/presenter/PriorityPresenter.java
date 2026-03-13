@@ -1,7 +1,6 @@
 package edu.ucsd.studentclock.presenter;
 
 import edu.ucsd.studentclock.model.*;
-import edu.ucsd.studentclock.view.AssignmentView;
 import edu.ucsd.studentclock.view.PriorityView;
 import edu.ucsd.studentclock.view.SettingsView;
 import edu.ucsd.studentclock.view.SetMockTimeView;
@@ -25,6 +24,7 @@ public class PriorityPresenter extends AbstractPresenter<PriorityView> implement
     private SetMockTimeView setMockTimeView;
     private SetMockTimePresenter setMockTimePresenter;
     private List<AssignmentPresenter> assignmentPresenters;
+    private PriorityAssignmentItemFactory assignmentItemFactory;
 
     // clock used to update the display every second
     private Timeline clock;
@@ -32,6 +32,7 @@ public class PriorityPresenter extends AbstractPresenter<PriorityView> implement
     public PriorityPresenter(Model model, PriorityView view) {
         super(model, view);
         assignmentPresenters = new ArrayList<>();
+        assignmentItemFactory = new PriorityAssignmentItemFactory(model);
         // This is a duplicate SettingsView - should only have one (future me problem)
         Stage popupSettings = new Stage();
         // Violating srp, probably will refactor later
@@ -39,20 +40,6 @@ public class PriorityPresenter extends AbstractPresenter<PriorityView> implement
         settingsView = new SettingsView(popupSettings);
         settingsPresenter = new SettingsPresenter(model, settingsView);
         settingsPresenter.addObserver(this);
-
-        settingsPresenter.setOnSave(() -> {
-            settingsView.disableText();
-            String studyHours = settingsView.getStudyHours();
-            int hrs;
-            try {
-                hrs = Integer.parseInt(studyHours);
-            } catch (NumberFormatException e) {
-                System.out.println("ERROR: Invalid input: '" + studyHours + "' is not a valid number.");
-                hrs = 0; // Could be anything, just need something to not crash.
-            }
-            model.setWeeklyHours(hrs); 
-            updateStudyHrs();
-        });
 
         Stage popupSetMockTime = new Stage();
         setMockTimeView = new SetMockTimeView(popupSetMockTime);
@@ -153,30 +140,15 @@ public class PriorityPresenter extends AbstractPresenter<PriorityView> implement
                 continue;
             }
 
-            // Create AssignmentView with calculated priority
-            AssignmentView assignView = new AssignmentView(
-                a,
-                a.getName(),
-                a.getEndDate(),
-                a.getEstimatedHours(),
-                priorityPercent
-            );
+            PriorityAssignmentItemFactory.PriorityAssignmentItem assignmentItem =
+                assignmentItemFactory.create(a, priorityPercent, this);
 
-            // Create AssignmentPresenter to wire everything up
-            // Edit: added PriorityPresenter as an Observer, 
-            // Assignment is added as a Subject to the SetMockTimePresenter
-            
-            // AssignmentPresenter ap = new AssignmentPresenter(model, assignView, a);
-            // ap.addObserver(this);
-            // setMockTimePresenter.addObserver(ap);
-
-            AssignmentPresenter ap = new AssignmentPresenter(model, assignView, a);
-            ap.addObserver(this);
+            AssignmentPresenter ap = assignmentItem.getAssignmentPresenter();
             assignmentPresenters.add(ap);
 
             // Add to view
             System.out.println("DEBUG: Adding assignment to view: " + a.getName() + " with priority percent: " + priorityPercent);
-            view.addAssignmentView(assignView);
+            view.addAssignmentView(assignmentItem.getAssignmentView());
         }
     }
 

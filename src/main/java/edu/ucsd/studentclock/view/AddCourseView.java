@@ -26,14 +26,10 @@ public class AddCourseView extends GridPane {
         txtCourseName = new TextField();
         ButtonBar btnBar = new ButtonBar();
         btnBar.getButtons().addAll(addBtn, cancelBtn);
-
-        cancelBtn.setOnAction(e->{
-            this.hide();
-        });
         
-        this.setStyle("-fx-background-color: #FFFFFF;");
-
         GridPane grid = new GridPane();
+        grid.setStyle("-fx-background-color: #FFFFFF;");
+
         grid.setMinSize(400, 100);
         grid.setAlignment(Pos.CENTER);
         grid.setHgap(10);
@@ -49,7 +45,6 @@ public class AddCourseView extends GridPane {
         Scene scene = new Scene(grid);
         stage.setTitle("Add Course");
         stage.setScene(scene);
-        // stage.show();
     }
 
     // made method to explicitly show the stage when we want to

@@ -23,6 +23,7 @@ public class AssignmentPresenter implements Subject {
     private Assignment assignment;
     private ClockInView clockInView;
     private ClockInViewPresenter clockInViewPresenter;
+    
     private AddTimeEntryView addTimeEntryView;
     private AddTimeEntryPresenter addTimeEntryPresenter;
     private List<Observer> observers = new ArrayList<>();
@@ -43,9 +44,9 @@ public class AssignmentPresenter implements Subject {
 
         Stage popUpClock = new Stage();
         this.clockInView = new ClockInView(popUpClock);
-        this.clockInView.setAssignment(view.getAssignment());
 
         clockInViewPresenter = new ClockInViewPresenter(model, this.clockInView);
+        clockInViewPresenter.setAssignment(this.assignment);
 
         clockInViewPresenter.setOnStop(() -> {
             refreshPriority();
@@ -62,7 +63,7 @@ public class AssignmentPresenter implements Subject {
                 popUpClock.initOwner(view.getScene().getWindow());
             }
 
-            clockInView.setTitle(view.getAssignment().getName());
+            clockInView.setTitle(assignment.getName());
 
             clockInView.show();
 
@@ -122,7 +123,11 @@ public class AssignmentPresenter implements Subject {
 
     public void refreshPriority() { //Changed to public so it can be called in PriorityPresenter
         double priorityPercent = model.getPriorityPercent(assignment);
-        view.updateStatus(priorityPercent);
+        view.updateMeta(
+            assignment.getTotalHoursWorked(),
+            assignment.getRemainingMinutes(),
+            priorityPercent
+        );
     }
 
     public void setOnClockIn(Runnable action) {

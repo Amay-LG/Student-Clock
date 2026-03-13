@@ -70,13 +70,23 @@ public class Model {
 
     private Instant parseDate(String date) {
 
-        if (date.contains("T")) {
-            return Instant.parse(date);
+        // if time is missing
+        if (date.endsWith("T")) {
+            date = date + "00:00:00";
         }
 
-        return LocalDate.parse(date)
-                .atStartOfDay(ZoneOffset.UTC)
-                .toInstant();
+        // if there is no time at all
+        if (!date.contains("T")) {
+            date = date + "T00:00:00";
+        }
+
+        // Instant requires Z
+        if (!date.endsWith("Z")) {
+            date = date + "Z";
+        }
+
+        return Instant.parse(date);
+
     }
 
     public boolean addSeries(Series series, Course course) {
