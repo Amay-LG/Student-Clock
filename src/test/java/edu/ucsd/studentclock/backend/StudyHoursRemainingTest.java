@@ -64,7 +64,6 @@ public class StudyHoursRemainingTest {
 
         model = new Model(repo);
         model.clearData();
-        model.addWeeklyHours();
 
         course = new Course("CSE 110", 0);
         model.addCourse(course);

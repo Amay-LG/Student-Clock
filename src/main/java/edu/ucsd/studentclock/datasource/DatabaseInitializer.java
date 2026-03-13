@@ -2,6 +2,8 @@ package edu.ucsd.studentclock.datasource;
 
 import java.sql.Connection;
 import java.sql.DriverManager;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
 import java.sql.Statement;
 import java.sql.SQLException;
 
@@ -59,7 +61,26 @@ public class DatabaseInitializer {
             statement.execute(createAssignmentsTable);
             statement.execute(createWeeklyHoursTable);
             statement.execute(createTimeEntriesTable);
+
+            setDefaultWeeklyStudyHours(connection);
         } catch (SQLException e) {
+            e.printStackTrace();
+        }
+    }
+    
+    private void setDefaultWeeklyStudyHours(Connection connection) {
+        String checkQuery = "SELECT COUNT(*) FROM study_time;";
+        String insertQuery = "INSERT INTO study_time(weekly_hours) VALUES(?);";
+
+        try (Statement statement = connection.createStatement(); 
+             ResultSet resultSet = statement.executeQuery(checkQuery)) {
+            if (resultSet.next() && resultSet.getInt(1) == 0) {
+                try (PreparedStatement preparedStatement = connection.prepareStatement(insertQuery)) {
+                    preparedStatement.setInt(1, 0);
+                    preparedStatement.executeUpdate();
+                }
+            }
+        } catch(SQLException e) {
             e.printStackTrace();
         }
     }

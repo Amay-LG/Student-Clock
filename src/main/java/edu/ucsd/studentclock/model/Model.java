@@ -118,10 +118,6 @@ public class Model {
         repo.updateAssignmentDoneStatus(assignment.getId(), isDone);
     }
 
-    public void addWeeklyHours() {
-        repo.addWeeklyHours();
-    }
-
     public int getWeeklyHours() {
         return repo.getWeeklyHours();
     }

@@ -96,7 +96,6 @@ public class MarcoScenarioE2ETest {
 
         model = new Model(repo);
         model.clearData();
-        model.addWeeklyHours();
 
         // Set mock time to Monday, February 16, 2026, 8:00 AM PST = 16:00 UTC
         model.setClock(Clock.fixed(Instant.parse("2026-02-16T16:00:00Z"), ZoneOffset.UTC));

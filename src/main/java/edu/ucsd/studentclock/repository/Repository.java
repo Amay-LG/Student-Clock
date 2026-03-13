@@ -62,10 +62,6 @@ public class Repository {
         assignmentDAO.updateAssignmentDoneStatus(id, isDone);
     }
 
-    public void addWeeklyHours() {
-        weeklyStudyHoursDAO.addWeeklyHours();
-    }
-
     public int getWeeklyHours() {
         return weeklyStudyHoursDAO.getWeeklyHours();
     }
