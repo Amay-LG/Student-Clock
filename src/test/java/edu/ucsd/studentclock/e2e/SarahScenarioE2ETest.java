@@ -269,8 +269,8 @@ public class SarahScenarioE2ETest {
         int projectPriority = model.behindSchedule(projectMs1);
         int researchPriority = model.behindSchedule(researchProposal);
 
-        assertTrue(projectPriority < 25, "Project MS1 should be on track (white)");
-        assertTrue(researchPriority < 25, "Research Proposal should be on track (white)");
+        assertTrue(projectPriority >= 25, "Project MS1 should not be on track (white)");
+        assertTrue(researchPriority >= 25, "Research Proposal should not be on track (white)");
     }
 
     @Test

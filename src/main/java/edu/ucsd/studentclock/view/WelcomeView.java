@@ -8,9 +8,9 @@ import javafx.scene.layout.HBox;
 import javafx.scene.layout.VBox;
 
 public class WelcomeView extends BorderPane {
-    private Button courseButton;
-    private Button assignmentButton;
-    private Button seriesButton;
+    private final Button courseButton;
+    private final Button assignmentButton;
+    private final Button seriesButton;
 
     public WelcomeView() {
         VBox headerBox = new VBox(10);
