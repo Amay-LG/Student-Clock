@@ -61,13 +61,6 @@ public class Model {
     public List<Course> getCourses() {
         return repo.getCourses();
     }
-
-    public void deleteCourse(Course course) {
-        repo.deleteCourse(course.getId());
-    }
-
-    // assignment methods
-
     public boolean addAssignment(Assignment assignment, Integer seriesId, int courseId) {
         if (!validateAssignmentDate(assignment)) return false;
         int newId = repo.addAssignment(assignment, seriesId, courseId);
@@ -111,13 +104,6 @@ public class Model {
         repo.updateAssignmentDoneStatus(assignment.getId(), isDone);
     }
 
-    public void deleteAssignment(Assignment assignment) {
-        repo.deleteAssignment(assignment.getId());
-        assignment.getCourse().removeAssignment(assignment);
-    }
-
-
-
     // series methods
 
     public boolean addSeries(Series series, Course course) {
@@ -136,10 +122,6 @@ public class Model {
 
     public List<Series> getSeries() {
         return repo.getSeries();
-    }
-
-    public void deleteSeries(Series series) {
-        repo.deleteSeries(series.getId());
     }
 
     // weekly hours methods

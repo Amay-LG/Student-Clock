@@ -2,7 +2,17 @@ package edu.ucsd.studentclock.backend;
 
 import edu.ucsd.studentclock.model.*;
 import edu.ucsd.studentclock.repository.Repository;
-import edu.ucsd.studentclock.datasource.SQLDataSource;
+import edu.ucsd.studentclock.datasource.AssignmentSQLDAO;
+import edu.ucsd.studentclock.datasource.CourseSQLDAO;
+import edu.ucsd.studentclock.datasource.DatabaseInitializer;
+import edu.ucsd.studentclock.datasource.IAssignmentDAO;
+import edu.ucsd.studentclock.datasource.ICourseDAO;
+import edu.ucsd.studentclock.datasource.ISeriesDAO;
+import edu.ucsd.studentclock.datasource.ITimeEntryDAO;
+import edu.ucsd.studentclock.datasource.IWeeklyStudyHoursDAO;
+import edu.ucsd.studentclock.datasource.SeriesSQLDAO;
+import edu.ucsd.studentclock.datasource.TimeEntrySQLDAO;
+import edu.ucsd.studentclock.datasource.WeeklyStudyHoursSQLDAO;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -18,10 +28,15 @@ import java.time.ZoneId;
 // NOTE: Tests marked with (*) assume today is 2026-02-20.
 // The in-progress date range is 2026-02-10 to 2026-03-02 (10 days elapsed, 20 total).
 public class PriorityCalculationTest {
-    private Course course;
-    private SQLDataSource dataSource;
+    private DatabaseInitializer databaseInitializer;
+    private ICourseDAO courseDAO;
+    private ISeriesDAO seriesDAO;
+    private IAssignmentDAO assignmentDAO;
+    private IWeeklyStudyHoursDAO weeklyStudyHoursDAO;
+    private ITimeEntryDAO timeEntryDAO;
     private Repository repo;
     private Model model;
+    private Course course;
 
     // Assignment in progress: started 10 days ago, due 10 days from now (as of 2026-02-20)
     private static final String START_IN_PROGRESS = "2026-02-22T00:00:00";
@@ -37,10 +52,32 @@ public class PriorityCalculationTest {
 
     @BeforeEach
     void setup() {
-        dataSource = new SQLDataSource();
-        repo = new Repository(dataSource);
+        databaseInitializer = new DatabaseInitializer();
+        databaseInitializer.initialize();
+        
+        courseDAO = new CourseSQLDAO();
+        seriesDAO = new SeriesSQLDAO();
+        assignmentDAO = new AssignmentSQLDAO();
+        weeklyStudyHoursDAO = new WeeklyStudyHoursSQLDAO();
+        timeEntryDAO = new TimeEntrySQLDAO();
+
+        courseDAO.setSeriesDAO(seriesDAO);
+        courseDAO.setTimeEntryDAO(timeEntryDAO);
+
+        seriesDAO.setCourseDAO(courseDAO);
+        seriesDAO.setTimeEntryDAO(timeEntryDAO);
+
+        assignmentDAO.setCourseDAO(courseDAO);
+        assignmentDAO.setSeriesDAO(seriesDAO);
+        assignmentDAO.setTimeEntryDAO(timeEntryDAO);
+
+        timeEntryDAO.setAssignmentDAO(assignmentDAO);
+
+        repo = new Repository(courseDAO, seriesDAO, assignmentDAO, weeklyStudyHoursDAO, timeEntryDAO);
+
         model = new Model(repo);
         model.clearData();
+        model.setWeeklyHours(30);
 
         String mockTimeStr = "2026-03-04T09:00:00Z";
         ZoneId pst = ZoneId.of("America/Los_Angeles");
